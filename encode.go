@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"context"
 	"errors"
 	"fmt"
 	"io"
@@ -11,6 +12,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 )
 
@@ -37,7 +39,9 @@ func works(c codec) bool {
 	a := append([]string{"-v", "error", "-nostdin"}, c.pre...)
 	a = append(a, "-f", "lavfi", "-i", "color=c=red:s=320x240:r=30:d=0.2,format=yuv420p", "-vf", c.vf, "-c:v", c.name)
 	a = append(append(a, c.out...), "-f", "null", "-")
-	p := exec.Command("ffmpeg", a...)
+	ctx, done := context.WithTimeout(context.Background(), 15*time.Second) // ไดรเวอร์การ์ดจอบางเครื่องค้างตอนลอง
+	defer done()
+	p := exec.CommandContext(ctx, "ffmpeg", a...)
 	quiet(p)
 	return p.Run() == nil
 }
@@ -65,6 +69,7 @@ func pick(soft bool) (codec, error) {
 
 type encoder struct {
 	mu        sync.Mutex
+	run       atomic.Pointer[os.Process] // ให้ cancel หยุด ffmpeg ได้ แม้ frame ถือ mu ค้างอยู่ระหว่างเขียน
 	cmd       *exec.Cmd
 	in        io.WriteCloser
 	errs      bytes.Buffer
@@ -135,7 +140,7 @@ func (e *encoder) start(path string, w, h, fps int, soft bool, mix string) (any,
 	e.errs.Reset()
 	e.cmd = exec.Command("ffmpeg", a...)
 	quiet(e.cmd)
-	e.cmd.Stderr = &e.errs
+	e.cmd.Stderr, e.cmd.WaitDelay = &e.errs, 2*time.Second
 	if e.in, err = e.cmd.StdinPipe(); err == nil {
 		err = e.cmd.Start()
 	}
@@ -143,6 +148,7 @@ func (e *encoder) start(path string, w, h, fps int, soft bool, mix string) (any,
 		e.cmd = nil
 		return nil, err
 	}
+	e.run.Store(e.cmd.Process)
 	e.out, e.part, e.mix, e.frames, e.w, e.h = path, partOf(path), mix, 0, w, h
 	if len(e.buf) != w*h*4 {
 		e.buf, e.yuv = make([]byte, w*h*4), make([]byte, w*h*3/2)
@@ -166,6 +172,7 @@ func (e *encoder) frame(r io.Reader, n int) error {
 	toI420(e.yuv, e.buf, e.w, e.h)
 	for range n {
 		if _, err := e.in.Write(e.yuv); err != nil {
+			e.drop() // ffmpeg ต้องจบก่อน จึงอ่านข้อความผิดพลาดได้ครบ
 			return errors.New("ตัวเข้ารหัสหยุดกลางทาง " + tail(e.errs.Bytes()))
 		}
 		e.frames++
@@ -182,6 +189,7 @@ func (e *encoder) end() (any, error) {
 	e.in.Close()
 	err := e.cmd.Wait()
 	e.cmd = nil
+	e.run.Store(nil)
 	os.Remove(e.mix)
 	if err != nil {
 		os.Remove(e.part)
@@ -199,15 +207,23 @@ func (e *encoder) end() (any, error) {
 }
 
 func (e *encoder) cancel() {
+	if p := e.run.Load(); p != nil {
+		p.Kill() // frame ที่เขียนค้างอยู่จะหลุดออกมาและคืน mu
+	}
 	e.mu.Lock()
 	defer e.mu.Unlock()
-	if e.cmd == nil {
-		return
+	if e.cmd != nil {
+		e.drop()
 	}
+}
+
+// drop ปิด ffmpeg และลบไฟล์ที่ทำค้าง ผู้เรียกถือ mu อยู่
+func (e *encoder) drop() {
 	e.cmd.Process.Kill()
 	e.in.Close()
 	e.cmd.Wait()
 	e.cmd = nil
+	e.run.Store(nil)
 	time.Sleep(20 * time.Millisecond)
 	os.Remove(e.part)
 	os.Remove(e.mix)

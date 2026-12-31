@@ -44,6 +44,25 @@ type ai struct {
 	base string
 }
 
+var (
+	errStop   = errors.New("stop")
+	errSlow   = errors.New("AI ตอบช้าเกินไป ลองอีกครั้ง")
+	chatWait  = 3 * time.Minute
+	voiceWait = 2 * time.Minute
+)
+
+// lost ใช้เมื่อคำขอไปถึง OpenRouter แล้วแต่ไม่ได้คำตอบที่ใช้ได้
+// ผู้ให้บริการทำงานต่อและคิดเงินเต็มแม้เรายกเลิก หน้าจอจึงต้องนับค่าใช้จ่ายแบบประมาณ
+func lost(ctx context.Context, err error) obj {
+	switch ctx.Err() {
+	case context.Canceled:
+		err = errStop
+	case context.DeadlineExceeded:
+		err = errSlow
+	}
+	return obj{"lost": true, "cost": 0, "text": "", "bad": err.Error()}
+}
+
 func (a *App) load() settings {
 	s := defaults()
 	if b, err := os.ReadFile(a.dir("settings.json")); err == nil {
@@ -148,10 +167,10 @@ func (a *App) call(ctx context.Context, path string, body any) (*http.Response, 
 	r, err := http.DefaultClient.Do(q)
 	if err != nil {
 		if errors.Is(err, context.Canceled) {
-			return nil, errors.New("stop")
+			return nil, errStop
 		}
 		if errors.Is(err, context.DeadlineExceeded) {
-			return nil, errors.New("AI ตอบช้าเกินไป ลองอีกครั้ง")
+			return nil, errSlow
 		}
 		return nil, errors.New("ต่อกับ OpenRouter ไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองอีกครั้ง")
 	}
@@ -204,7 +223,7 @@ func (a *App) chat(body io.Reader) (any, error) {
 	if in.Kind == "draft" || in.Kind == "draw" {
 		model = s.Draft
 	}
-	ctx, done := a.begin(3 * time.Minute)
+	ctx, done := a.begin(chatWait)
 	defer done()
 	r, err := a.call(ctx, "/chat/completions", obj{
 		"model": model, "max_tokens": min(max(in.Max, 500), 16000),
@@ -213,6 +232,9 @@ func (a *App) chat(body io.Reader) (any, error) {
 		"provider":        obj{"require_parameters": true},
 		"usage":           obj{"include": true},
 	})
+	if err == errStop || err == errSlow {
+		return lost(ctx, err), nil
+	}
 	if err != nil {
 		return nil, err
 	}
@@ -230,10 +252,7 @@ func (a *App) chat(body io.Reader) (any, error) {
 		}
 	}
 	if err := json.NewDecoder(io.LimitReader(r.Body, 8<<20)).Decode(&out); err != nil {
-		if ctx.Err() != nil {
-			return nil, errors.New("stop")
-		}
-		return nil, errors.New("คำตอบจาก AI ไม่สมบูรณ์ ลองอีกครั้ง")
+		return lost(ctx, errors.New("คำตอบจาก AI ไม่สมบูรณ์ ลองอีกครั้ง")), nil
 	}
 	if out.Error != nil {
 		return nil, httpErr(out.Error.Code, out.Error.Message)
@@ -279,9 +298,12 @@ func (a *App) voice(body io.Reader) (any, error) {
 			return obj{"id": id, "dur": float64(st.Size()-44) / float64(binary.LittleEndian.Uint32(b[28:])), "cost": 0, "same": true}, nil
 		}
 	}
-	ctx, done := a.begin(2 * time.Minute)
+	ctx, done := a.begin(voiceWait)
 	defer done()
 	r, err := a.call(ctx, "/audio/speech", obj{"model": s.Voice, "input": in.Text, "voice": s.Name, "instructions": s.Tone, "response_format": "pcm"})
+	if err == errStop || err == errSlow {
+		return lost(ctx, err), nil
+	}
 	if err != nil {
 		return nil, err
 	}
@@ -289,10 +311,10 @@ func (a *App) voice(body io.Reader) (any, error) {
 	ct, par, _ := mime.ParseMediaType(r.Header.Get("Content-Type"))
 	pcm, err := io.ReadAll(io.LimitReader(r.Body, 64<<20))
 	if err != nil {
-		return nil, errors.New("รับเสียงมาไม่ครบ ลองอีกครั้ง")
+		return lost(ctx, errors.New("รับเสียงมาไม่ครบ ลองอีกครั้ง")), nil
 	}
 	if strings.Contains(ct, "json") || len(pcm) < 2000 {
-		return nil, errors.New("AI ไม่ได้ส่งเสียงกลับมา ลองอีกครั้ง")
+		return lost(ctx, errors.New("AI ไม่ได้ส่งเสียงกลับมา ลองอีกครั้ง")), nil
 	}
 	rate, ch := 24000, 1 // ค่าของ Gemini TTS
 	if v, err := strconv.Atoi(par["rate"]); err == nil && v >= 8000 && v <= 192000 {

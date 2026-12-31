@@ -28,7 +28,7 @@ return c.startRendering()})();
 const plan=()=>{const out=[];let a=0;for(const[i,s]of S.scenes.entries()){const prev=S.scenes[i-1]||null;const f0=Math.round(a*FPS),f1=Math.round((a+s.sec)*FPS);let last=null;for(let f=f0;f<f1;f++){const t=(f-f0)/FPS,k=phase(s,t);if(last&&last.k===k)last.n++;else out.push(last={s,t,n:1,k,prev:t<TR?prev:null})}a+=s.sec}return out};
 const exportVideo=async o=>{const t0=performance.now(),v=o.dir==='v',W=v?1080:1920,H=v?1920:1080,keep=S.dir;const P=plan(),total=P.reduce((a,p)=>a+p.n,0);if(!total)throw Error('คลิปนี้ยังไม่มีฉาก');for(const s of S.scenes)await ready(s,0);
 o.on(0,'กำลังเตรียมเสียง');const au=await mix2(),web=INFO.os==='windows'||!INFO.ffmpeg;let r,err;const tries=web?['web',...(INFO.ffmpeg?['hw','sw']:[])]:['hw','sw'];
-for(const w of tries){if(o.stop())throw Error('stop');try{r=await(w==='web'?webExport:pipeExport)({...o,W,H,P,total,au,soft:w==='sw'});err=null;break}catch(e){await api('x/cancel').catch(()=>{});if(e.message==='stop')throw e;err=e}}
+for(const w of tries){if(o.stop())throw Error('stop');try{r=await(w==='web'?webExport:pipeExport)({...o,W,H,P,total,au,soft:w==='sw'});err=null;break}catch(e){await api('x/cancel').catch(()=>{});if(o.stop()||e.message==='stop')throw Error('stop');err=e}}
 if(err)throw err;return{...r,frames:total,drawn:P.length,sec:(performance.now()-t0)/1000}};
 const stage=(W,H,o)=>{const c=document.createElement('canvas');c.width=W;c.height=H;c.getContext('2d',o);return c};
 const say=(o,i,done)=>o.on(done/o.total,`ฉาก ${S.scenes.indexOf(o.P[i].s)+1} จาก ${S.scenes.length}`);

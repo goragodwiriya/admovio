@@ -187,12 +187,12 @@ func (a *App) route(w http.ResponseWriter, r *http.Request, p string) (any, erro
 	case "recent":
 		return obj{"list": a.recent()}, nil
 	case "recent/open":
-		l := a.recent()
-		i, err := strconv.Atoi(q.Get("i"))
-		if err != nil || i < 0 || i >= len(l) {
-			return nil, errors.New("ไม่พบงานนี้")
+		// อ้างด้วยชื่อไฟล์ เพราะลำดับเลื่อนได้เมื่อมีไฟล์ถูกลบ และเปิดได้เฉพาะไฟล์ในรายการ
+		f := q.Get("path")
+		if !slices.Contains(a.recent(), f) {
+			return nil, errors.New("ไม่พบไฟล์งานนี้ อาจถูกย้ายหรือลบไปแล้ว")
 		}
-		return a.openProject(l[i])
+		return a.openProject(f)
 	case "open":
 		f, err := a.ask("open", "", "")
 		if err != nil || f == "" {

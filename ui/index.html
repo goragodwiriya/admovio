@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Admovio</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' wails: http://wails.localhost; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self' ws: ipc: wails:; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' wails: http://wails.localhost; style-src 'self' 'unsafe-inline' wails: http://wails.localhost; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self' ws: ipc: wails:; object-src 'none'; base-uri 'none'">
 <link rel="stylesheet" href="app.css">
 </head>
 <body>
@@ -26,6 +26,5 @@
 <script src="export.js"></script>
 <script src="app.js"></script>
 <script src="ai.js"></script>
-<script>boot()</script>
 </body>
 </html>
