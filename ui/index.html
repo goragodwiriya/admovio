@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>Admovio</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' 'unsafe-inline' wails: http://wails.localhost; img-src 'self' blob: data:; media-src 'self' blob:; connect-src 'self' ws: ipc: wails:; object-src 'none'; base-uri 'none'">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<aside id="menu">
+<div class="logo"><img src="icon.svg" width="28" height="28" alt=""><strong id="appn"></strong></div>
+<nav aria-label="ขั้นตอน" id="nav"></nav>
+<div id="rec"></div>
+<div id="money"></div>
+</aside>
+<div id="app">
+<header><span id="title"></span><div id="tools"></div></header>
+<main id="main"></main>
+</div>
+<dialog id="dlg" aria-labelledby="dt"></dialog>
+<div id="toast" role="status" hidden></div>
+<script src="scene.js"></script>
+<script src="themes.js"></script>
+<script src="svgmove.js"></script>
+<script src="export.js"></script>
+<script src="app.js"></script>
+<script src="ai.js"></script>
+<script>boot()</script>
+</body>
+</html>

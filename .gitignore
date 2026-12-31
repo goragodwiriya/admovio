@@ -1,0 +1,6 @@
+dist/
+build/bin/
+build/windows/
+build/darwin/
+frontend/
+__pycache__/

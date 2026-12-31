@@ -1,0 +1,544 @@
+package main
+
+import (
+	"archive/zip"
+	"bytes"
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"net/http"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"regexp"
+	"runtime"
+	"strconv"
+	"strings"
+	"time"
+
+	"github.com/wailsapp/wails/v2/pkg/options"
+	wr "github.com/wailsapp/wails/v2/pkg/runtime"
+)
+
+const (
+	maxBody    = 2 << 30
+	maxProject = 1 << 30
+	clipFPS    = 15
+	clipMax    = 30 // วินาที
+)
+
+type job struct {
+	In, Out, Dir string
+	Plan         json.RawMessage `json:",omitempty"` // งานจาก MCP
+	Files        []string        `json:"-"`
+	Names        []string        `json:",omitempty"`
+	Save, Sheet  string          `json:",omitempty"`
+}
+
+type App struct {
+	ctx     context.Context
+	root    string
+	initial string
+	job     *job
+	enc     encoder
+	rec     recorder
+	ai      ai
+	exit    int
+	result  string
+}
+
+func newApp() (*App, error) {
+	d := os.Getenv("ADMOVIO_HOME")
+	if d == "" {
+		c, err := os.UserConfigDir()
+		if err != nil {
+			return nil, err
+		}
+		d = filepath.Join(c, "admovio")
+		// ก่อนรุ่น 0.5.0 โปรแกรมชื่อ Chakdee ใช้โฟลเดอร์เดิมต่อ คีย์ การตั้งค่า และงานล่าสุดจึงไม่หาย
+		if old := filepath.Join(c, "chakdee"); !exists(d) && exists(old) {
+			d = old
+		}
+	}
+	a := &App{root: d}
+	a.ai.base = "https://openrouter.ai/api/v1"
+	if v := os.Getenv("ADMOVIO_AI"); v != "" {
+		a.ai.base = v
+	}
+	return a, os.MkdirAll(a.dir("assets"), 0o700)
+}
+
+func exists(p string) bool { _, err := os.Stat(p); return err == nil }
+
+// isProject รับไฟล์งานนามสกุลเดิม .chak ด้วย
+func isProject(p string) bool {
+	e := strings.ToLower(filepath.Ext(p))
+	return e == ".admovio" || e == ".chak"
+}
+
+func (a *App) dir(p ...string) string { return filepath.Join(append([]string{a.root}, p...)...) }
+
+// ชื่อไฟล์ที่ยอมรับ ไม่มี / หรือ .. จึงออกนอกโฟลเดอร์ไม่ได้
+var assetName = regexp.MustCompile(`^[a-z0-9]{1,40}(-\d{4})?\.(img|jpg|snd|svg)$`)
+var assetID = regexp.MustCompile(`^[a-z0-9]{1,40}$`)
+
+func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	r.Body = http.MaxBytesReader(w, r.Body, maxBody)
+	p := strings.TrimPrefix(r.URL.Path, "/api/")
+	w.Header().Set("Cache-Control", "no-store")
+	v, err := a.route(w, r, p)
+	if err != nil {
+		w.Header().Set("Content-Type", "text/plain; charset=utf-8")
+		w.WriteHeader(400)
+		io.WriteString(w, err.Error())
+		return
+	}
+	if v != nil {
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(v)
+	}
+}
+
+type obj = map[string]any
+
+func (a *App) route(w http.ResponseWriter, r *http.Request, p string) (any, error) {
+	q := r.URL.Query()
+	if name, ok := strings.CutPrefix(p, "asset/"); ok {
+		if !assetName.MatchString(name) {
+			return nil, errors.New("ชื่อไฟล์ไม่ถูกต้อง")
+		}
+		f := a.dir("assets", name)
+		if r.Method == http.MethodPost {
+			return obj{"ok": true}, writeFrom(f, r.Body)
+		}
+		b, err := os.ReadFile(f)
+		if err != nil {
+			return nil, errors.New("ไม่พบไฟล์ภาพ")
+		}
+		w.Header().Set("Content-Type", "application/octet-stream")
+		w.Write(b)
+		return nil, nil
+	}
+	if id, ok := strings.CutPrefix(p, "video/"); ok && r.Method == http.MethodPost {
+		return a.video(id, r.Body)
+	}
+	if p == "ai" || strings.HasPrefix(p, "ai/") {
+		return a.aiRoute(p, r)
+	}
+	switch p {
+	case "rec/start":
+		return obj{}, a.rec.start(a.dir("rec.wav"))
+	case "rec/stop":
+		b, err := a.rec.stop(a.dir("rec.wav"))
+		if err == nil {
+			w.Header().Set("Content-Type", "audio/wav")
+			w.Write(b)
+		}
+		return nil, err
+	case "job/file":
+		i, err := strconv.Atoi(q.Get("i"))
+		if err != nil || a.job == nil || i < 0 || i >= len(a.job.Files) {
+			return nil, errors.New("ไม่พบไฟล์ของงาน")
+		}
+		b, err := os.ReadFile(a.job.Files[i])
+		if err != nil {
+			return nil, errors.New("เปิดไฟล์ไม่ได้ " + filepath.Base(a.job.Files[i]))
+		}
+		w.Header().Set("Content-Type", "application/octet-stream")
+		w.Write(b)
+		return nil, nil
+	case "x/image":
+		f := q.Get("path")
+		if e := strings.ToLower(filepath.Ext(f)); e != ".jpg" && e != ".png" {
+			return nil, errors.New("ชื่อไฟล์ภาพไม่ถูกต้อง")
+		}
+		return obj{}, writeUser(f, r.Body)
+	case "info":
+		_, ff := exec.LookPath("ffmpeg")
+		exe, _ := os.Executable()
+		return obj{"exe": exe, "os": runtime.GOOS, "version": version, "ffmpeg": ff == nil, "job": a.job, "cores": runtime.NumCPU()}, nil
+	case "auto":
+		if r.Method == http.MethodPost {
+			return obj{"ok": true}, writeFrom(a.dir("auto.json"), r.Body)
+		}
+		if a.job != nil || a.initial != "" {
+			f := a.initial
+			if a.job != nil {
+				f = a.job.In
+			}
+			a.initial = ""
+			return a.openProject(f)
+		}
+		b, err := os.ReadFile(a.dir("auto.json"))
+		if err != nil || !json.Valid(b) {
+			return obj{}, nil
+		}
+		a.tidy(b)
+		return obj{"doc": json.RawMessage(b)}, nil
+	case "recent":
+		return obj{"list": a.recent()}, nil
+	case "recent/open":
+		l := a.recent()
+		i, err := strconv.Atoi(q.Get("i"))
+		if err != nil || i < 0 || i >= len(l) {
+			return nil, errors.New("ไม่พบงานนี้")
+		}
+		return a.openProject(l[i])
+	case "open":
+		f, err := a.ask("open", "", "")
+		if err != nil || f == "" {
+			return obj{}, err
+		}
+		return a.openProject(f)
+	case "save":
+		b, err := io.ReadAll(r.Body)
+		if err != nil {
+			return nil, err
+		}
+		f := q.Get("path")
+		if f == "" {
+			if f, err = a.ask("save", q.Get("name")+".admovio", ".admovio"); err != nil || f == "" {
+				return obj{}, err
+			}
+		}
+		err = a.saveProject(f, b)
+		if err == nil {
+			a.remember(f)
+		}
+		return obj{"path": f}, err
+	case "where":
+		if q.Get("k") == "cover" {
+			f, err := a.ask("cover", q.Get("name")+".jpg", ".jpg")
+			return obj{"path": f}, err
+		}
+		f, err := a.ask("video", q.Get("name")+".mp4", ".mp4")
+		return obj{"path": f}, err
+	case "reveal":
+		reveal(q.Get("path"))
+		return obj{}, nil
+	case "pcm":
+		return nil, a.pcm(w, r.Body)
+	case "x/start":
+		n := func(k string) int { v, _ := strconv.Atoi(q.Get(k)); return v }
+		return a.enc.start(q.Get("path"), n("w"), n("h"), n("fps"), q.Get("soft") == "1", a.dir())
+	case "x/audio":
+		return obj{}, writeFrom(a.dir("mix.pcm"), r.Body)
+	case "x/frame":
+		n, _ := strconv.Atoi(q.Get("n"))
+		return obj{}, a.enc.frame(r.Body, n)
+	case "x/end":
+		return a.enc.end()
+	case "x/file":
+		off, _ := strconv.ParseInt(q.Get("off"), 10, 64)
+		return obj{}, a.enc.chunk(q.Get("path"), off, r.Body, q.Get("last") == "1")
+	case "x/cancel":
+		a.enc.cancel()
+		return obj{}, nil
+	case "job/done":
+		b, _ := io.ReadAll(r.Body)
+		if a.result != "" {
+			os.WriteFile(a.result, b, 0o600)
+		}
+		fmt.Println(string(b))
+		if q.Get("ok") != "1" {
+			a.exit = 1
+		}
+		if a.ctx != nil {
+			go func() { time.Sleep(100 * time.Millisecond); wr.Quit(a.ctx) }()
+		}
+		return obj{}, nil
+	}
+	return nil, errors.New("ไม่รู้จักคำสั่ง " + p)
+}
+
+// second รับงานจากการเปิดโปรแกรมซ้ำ แล้วใช้หน้าต่างเดิม
+func (a *App) second(d options.SecondInstanceData) {
+	wr.WindowUnminimise(a.ctx)
+	wr.Show(a.ctx)
+	for _, f := range d.Args {
+		if isProject(f) {
+			if !filepath.IsAbs(f) {
+				f = filepath.Join(d.WorkingDirectory, f)
+			}
+			a.initial = f
+			wr.EventsEmit(a.ctx, "open")
+			return
+		}
+	}
+}
+
+func (a *App) ask(kind, name, ext string) (string, error) {
+	if a.ctx == nil {
+		return os.Getenv("ADMOVIO_" + strings.ToUpper(kind)), nil
+	}
+	proj := wr.FileFilter{DisplayName: "งานวิดีโอ (*.admovio)", Pattern: "*.admovio;*.chak"}
+	if kind == "open" {
+		return wr.OpenFileDialog(a.ctx, wr.OpenDialogOptions{Title: "เปิดงาน", Filters: []wr.FileFilter{proj}})
+	}
+	name = regexp.MustCompile(`[\\/:*?"<>|\x00-\x1f]`).ReplaceAllString(name, "-")
+	if kind == "video" {
+		proj = wr.FileFilter{DisplayName: "วิดีโอ MP4 (*.mp4)", Pattern: "*.mp4"}
+	}
+	if kind == "cover" {
+		proj = wr.FileFilter{DisplayName: "ภาพ JPEG (*.jpg)", Pattern: "*.jpg"}
+	}
+	f, err := wr.SaveFileDialog(a.ctx, wr.SaveDialogOptions{Title: "บันทึก", DefaultFilename: name, Filters: []wr.FileFilter{proj}, CanCreateDirectories: true})
+	if err == nil && f != "" && !strings.EqualFold(filepath.Ext(f), ext) {
+		f += ext
+	}
+	return f, err
+}
+
+// เขียนลงไฟล์ชั่วคราวก่อน ไฟล์เดิมจึงไม่เสียถ้าดับกลางทาง
+func writeFrom(path string, r io.Reader) error {
+	t, err := os.CreateTemp(filepath.Dir(path), ".tmp-*")
+	if err != nil {
+		return err
+	}
+	_, err = io.Copy(t, r)
+	if e := t.Close(); err == nil {
+		err = e
+	}
+	if err == nil {
+		err = os.Rename(t.Name(), path)
+	}
+	if err != nil {
+		os.Remove(t.Name())
+	}
+	return err
+}
+
+// writeUser เขียนไฟล์ที่ผู้ใช้ขอ ให้สิทธิ์เหมือนไฟล์ทั่วไป ไม่ใช่ 0600 แบบไฟล์ภายใน
+func writeUser(path string, r io.Reader) error {
+	if err := writeFrom(path, r); err != nil {
+		return err
+	}
+	return os.Chmod(path, 0o644)
+}
+
+type docAssets struct {
+	Assets map[string]struct {
+		N   int
+		K   string
+		Svg bool
+	} `json:"assets"`
+}
+
+func assetFiles(doc []byte) ([]string, error) {
+	var d docAssets
+	if err := json.Unmarshal(doc, &d); err != nil {
+		return nil, err
+	}
+	var out []string
+	for id, v := range d.Assets {
+		if !assetID.MatchString(id) || v.N > clipFPS*clipMax+1 {
+			return nil, errors.New("ข้อมูลภาพในงานไม่ถูกต้อง")
+		}
+		switch v.K {
+		case "video":
+			for i := 1; i <= v.N; i++ {
+				out = append(out, fmt.Sprintf("%s-%04d.jpg", id, i))
+			}
+		case "sound":
+			out = append(out, id+".snd")
+		default:
+			out = append(out, id+".img")
+			if v.Svg {
+				out = append(out, id+".svg")
+			}
+		}
+	}
+	return out, nil
+}
+
+// tidy ลบภาพและเสียงในที่พักของโปรแกรมที่งานล่าสุดไม่ใช้แล้วเกิน 7 วัน
+func (a *App) tidy(doc []byte) {
+	files, err := assetFiles(doc)
+	if err != nil {
+		return
+	}
+	keep := map[string]bool{}
+	for _, f := range files {
+		keep[f] = true
+	}
+	es, _ := os.ReadDir(a.dir("assets"))
+	for _, e := range es {
+		if i, err := e.Info(); err == nil && !keep[e.Name()] && time.Since(i.ModTime()) > 7*24*time.Hour {
+			os.Remove(a.dir("assets", e.Name()))
+		}
+	}
+}
+
+func (a *App) saveProject(path string, doc []byte) error {
+	files, err := assetFiles(doc)
+	if err != nil {
+		return err
+	}
+	pr, pw := io.Pipe()
+	go func() {
+		z := zip.NewWriter(pw)
+		w, err := z.Create("project.json")
+		if err == nil {
+			_, err = w.Write(doc)
+		}
+		for _, n := range files {
+			if err != nil {
+				break
+			}
+			var b []byte
+			if b, err = os.ReadFile(a.dir("assets", n)); err != nil {
+				err = errors.New("ไฟล์ภาพหรือเสียงของงานหายไป")
+				break
+			}
+			var w io.Writer
+			if w, err = z.CreateHeader(&zip.FileHeader{Name: "assets/" + n, Method: zip.Store}); err == nil {
+				_, err = w.Write(b)
+			}
+		}
+		if e := z.Close(); err == nil {
+			err = e
+		}
+		pw.CloseWithError(err)
+	}()
+	return writeUser(path, pr)
+}
+
+// projectDoc อ่านเฉพาะแผนฉากในไฟล์งาน
+func projectDoc(path string) ([]byte, error) {
+	z, err := zip.OpenReader(path)
+	if err != nil {
+		return nil, errors.New("cannot open this project")
+	}
+	defer z.Close()
+	f, err := z.Open("project.json")
+	if err != nil {
+		return nil, errors.New("cannot open this project")
+	}
+	defer f.Close()
+	return io.ReadAll(io.LimitReader(f, 8<<20))
+}
+
+func (a *App) openProject(path string) (any, error) {
+	z, err := zip.OpenReader(path)
+	if err != nil {
+		return nil, errors.New("เปิดไฟล์นี้ไม่ได้ ไม่ใช่งานของAdmovioหรือไฟล์เสีย")
+	}
+	defer z.Close()
+	var doc []byte
+	var left int64 = maxProject
+	for _, f := range z.File {
+		n, ok := strings.CutPrefix(f.Name, "assets/")
+		if f.Name != "project.json" && (!ok || !assetName.MatchString(n)) {
+			continue
+		}
+		r, err := f.Open()
+		if err != nil {
+			return nil, err
+		}
+		b, err := io.ReadAll(io.LimitReader(r, left+1))
+		r.Close()
+		if left -= int64(len(b)); err != nil || left < 0 {
+			return nil, errors.New("ไฟล์งานเสียหรือใหญ่เกินไป")
+		}
+		if ok {
+			err = writeFrom(a.dir("assets", n), bytes.NewReader(b))
+		} else {
+			doc = b
+		}
+		if err != nil {
+			return nil, err
+		}
+	}
+	if !json.Valid(doc) {
+		return nil, errors.New("ไฟล์งานไม่มีข้อมูลโปรเจ็กต์")
+	}
+	a.remember(path)
+	return obj{"doc": json.RawMessage(doc), "path": path}, nil
+}
+
+// recent คืนงานที่เปิดหรือบันทึกล่าสุดซึ่งไฟล์ยังอยู่
+func (a *App) recent() []string {
+	var l, out []string
+	b, _ := os.ReadFile(a.dir("recent.json"))
+	json.Unmarshal(b, &l)
+	for _, f := range l {
+		if _, err := os.Stat(f); err == nil {
+			out = append(out, f)
+		}
+	}
+	return out
+}
+
+func (a *App) remember(f string) {
+	if a.job != nil {
+		return
+	}
+	if p, err := filepath.Abs(f); err == nil {
+		f = p
+	}
+	l := []string{f}
+	for _, x := range a.recent() {
+		if x != f && len(l) < 12 {
+			l = append(l, x)
+		}
+	}
+	b, _ := json.Marshal(l)
+	writeFrom(a.dir("recent.json"), bytes.NewReader(b))
+}
+
+// video แตกคลิปเป็นภาพนิ่ง 15 ภาพต่อวินาที ตัวอย่างและไฟล์จริงจึงใช้ภาพชุดเดียวกัน
+func (a *App) video(id string, body io.Reader) (any, error) {
+	if !assetID.MatchString(id) {
+		return nil, errors.New("ชื่อไฟล์ไม่ถูกต้อง")
+	}
+	if _, err := exec.LookPath("ffmpeg"); err != nil {
+		return obj{"n": 0}, nil // หน้าจอจะแตกภาพเอง
+	}
+	t := a.dir("in-" + id)
+	defer os.Remove(t)
+	if err := writeFrom(t, body); err != nil {
+		return nil, err
+	}
+	c := exec.Command("ffmpeg", "-v", "error", "-nostdin", "-y", "-i", t, "-t", strconv.Itoa(clipMax), "-an",
+		"-vf", fmt.Sprintf("fps=%d,scale='min(1280,iw)':'min(1280,ih)':force_original_aspect_ratio=decrease:force_divisible_by=2", clipFPS), "-q:v", "3", a.dir("assets", id+"-%04d.jpg"))
+	quiet(c)
+	if err := c.Run(); err != nil {
+		return nil, errors.New("ไฟล์คลิปเสียหรือไม่รองรับ")
+	}
+	m, _ := filepath.Glob(a.dir("assets", id+"-*.jpg"))
+	if len(m) == 0 {
+		return nil, errors.New("ไม่พบภาพในคลิปนี้")
+	}
+	return obj{"n": len(m)}, nil
+}
+
+// pcm แปลงไฟล์เสียงเป็น s16le 48 kHz สเตอริโอ
+func (a *App) pcm(w http.ResponseWriter, body io.Reader) error {
+	if _, err := exec.LookPath("ffmpeg"); err != nil {
+		return errors.New("no-ffmpeg")
+	}
+	t := a.dir("in-pcm")
+	defer os.Remove(t)
+	if err := writeFrom(t, body); err != nil {
+		return err
+	}
+	c := exec.Command("ffmpeg", "-v", "error", "-nostdin", "-i", t, "-t", "900", "-vn", "-f", "s16le", "-ar", "48000", "-ac", "2", "-")
+	quiet(c)
+	o, err := c.Output()
+	if err != nil || len(o) == 0 {
+		return errors.New("อ่านไฟล์เสียงนี้ไม่ได้")
+	}
+	w.Header().Set("Content-Type", "application/octet-stream")
+	w.Write(o)
+	return nil
+}
+
+func tail(b []byte) string {
+	s := strings.TrimSpace(string(b))
+	if len(s) > 300 {
+		s = s[len(s)-300:]
+	}
+	return strings.ToValidUTF8(s, "")
+}

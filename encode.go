@@ -1,0 +1,219 @@
+package main
+
+import (
+	"bytes"
+	"errors"
+	"fmt"
+	"io"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strconv"
+	"sync"
+	"time"
+)
+
+// ชุดเข้ารหัส H.264 เรียงจากการ์ดจอไปซีพียู ตัวแรกที่ใช้ได้จริงในเครื่องคือตัวที่ใช้
+type codec struct {
+	name     string
+	pre, out []string
+	vf       string
+}
+
+var codecs = []codec{
+	{"h264_nvenc", nil, []string{"-preset", "p4", "-rc", "vbr", "-cq", "21", "-b:v", "0"}, "null"},
+	{"h264_vaapi", []string{"-vaapi_device", "/dev/dri/renderD128"}, []string{"-qp", "21"}, "format=nv12,hwupload"},
+	{"libx264", nil, []string{"-preset", "veryfast", "-crf", "18"}, "null"},
+	{"libopenh264", nil, []string{"-b:v", "10M"}, "null"},
+}
+
+var probe struct {
+	sync.Mutex
+	hw, sw *codec
+}
+
+func works(c codec) bool {
+	a := append([]string{"-v", "error", "-nostdin"}, c.pre...)
+	a = append(a, "-f", "lavfi", "-i", "color=c=red:s=320x240:r=30:d=0.2,format=yuv420p", "-vf", c.vf, "-c:v", c.name)
+	a = append(append(a, c.out...), "-f", "null", "-")
+	p := exec.Command("ffmpeg", a...)
+	quiet(p)
+	return p.Run() == nil
+}
+
+func pick(soft bool) (codec, error) {
+	probe.Lock()
+	defer probe.Unlock()
+	slot, list := &probe.hw, codecs
+	if soft {
+		slot, list = &probe.sw, codecs[2:]
+	}
+	if *slot == nil {
+		for _, c := range list {
+			if works(c) {
+				*slot = &c
+				break
+			}
+		}
+	}
+	if *slot == nil {
+		return codec{}, errors.New("ไม่พบตัวเข้ารหัส H.264 ให้ติดตั้ง ffmpeg ก่อน")
+	}
+	return **slot, nil
+}
+
+type encoder struct {
+	mu        sync.Mutex
+	cmd       *exec.Cmd
+	in        io.WriteCloser
+	errs      bytes.Buffer
+	out, part string
+	buf, yuv  []byte
+	w, h      int
+	frames    int
+}
+
+func partOf(path string) string {
+	return filepath.Join(filepath.Dir(path), "."+filepath.Base(path)+".part.mp4")
+}
+
+func checkOut(path string) error {
+	if !filepath.IsAbs(path) && os.Getenv("ADMOVIO_DEV") == "" {
+		if p, err := filepath.Abs(path); err != nil || p == "" {
+			return errors.New("ที่เก็บไฟล์ไม่ถูกต้อง")
+		}
+	}
+	if filepath.Ext(path) != ".mp4" && filepath.Ext(path) != ".MP4" {
+		return errors.New("ชื่อไฟล์ต้องลงท้ายด้วย .mp4")
+	}
+	return nil
+}
+
+func (e *encoder) start(path string, w, h, fps int, soft bool, root string) (any, error) {
+	e.cancel()
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	if err := checkOut(path); err != nil {
+		return nil, err
+	}
+	if w < 16 || h < 16 || w > 4096 || h > 4096 || w%2+h%2 != 0 || fps < 1 || fps > 60 {
+		return nil, errors.New("ขนาดวิดีโอไม่ถูกต้อง")
+	}
+	c, err := pick(soft)
+	if err != nil {
+		return nil, err
+	}
+	a := append([]string{"-v", "error", "-nostdin", "-y"}, c.pre...)
+	a = append(a, "-f", "rawvideo", "-pix_fmt", "yuv420p", "-color_range", "tv", "-colorspace", "bt709", "-s", fmt.Sprintf("%dx%d", w, h), "-r", strconv.Itoa(fps), "-i", "pipe:0",
+		"-f", "s16le", "-ar", "48000", "-ac", "2", "-i", filepath.Join(root, "mix.pcm"),
+		"-map", "0:v", "-map", "1:a", "-vf", c.vf, "-c:v", c.name)
+	a = append(append(a, c.out...), "-g", strconv.Itoa(fps*2), "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv",
+		"-c:a", "aac", "-b:a", "160k", "-shortest", "-movflags", "+faststart", partOf(path))
+	e.errs.Reset()
+	e.cmd = exec.Command("ffmpeg", a...)
+	quiet(e.cmd)
+	e.cmd.Stderr = &e.errs
+	if e.in, err = e.cmd.StdinPipe(); err == nil {
+		err = e.cmd.Start()
+	}
+	if err != nil {
+		e.cmd = nil
+		return nil, err
+	}
+	e.out, e.part, e.frames, e.w, e.h = path, partOf(path), 0, w, h
+	if len(e.buf) != w*h*4 {
+		e.buf, e.yuv = make([]byte, w*h*4), make([]byte, w*h*3/2)
+	}
+	return obj{"codec": c.name}, nil
+}
+
+// frame รับภาพหนึ่งครั้งแล้วเขียนซ้ำ n ครั้ง ช่วงที่ภาพนิ่งจึงไม่ต้องวาดหรือส่งใหม่
+func (e *encoder) frame(r io.Reader, n int) error {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	if e.cmd == nil {
+		return errors.New("ยังไม่ได้เริ่มส่งออก")
+	}
+	if n < 1 || n > 20000 {
+		return errors.New("จำนวนภาพไม่ถูกต้อง")
+	}
+	if _, err := io.ReadFull(r, e.buf); err != nil {
+		return errors.New("ได้ภาพมาไม่ครบ")
+	}
+	toI420(e.yuv, e.buf, e.w, e.h)
+	for range n {
+		if _, err := e.in.Write(e.yuv); err != nil {
+			return errors.New("ตัวเข้ารหัสหยุดกลางทาง " + tail(e.errs.Bytes()))
+		}
+		e.frames++
+	}
+	return nil
+}
+
+func (e *encoder) end() (any, error) {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	if e.cmd == nil {
+		return nil, errors.New("ยังไม่ได้เริ่มส่งออก")
+	}
+	e.in.Close()
+	err := e.cmd.Wait()
+	e.cmd = nil
+	if err != nil {
+		os.Remove(e.part)
+		return nil, errors.New("เข้ารหัสไม่สำเร็จ " + tail(e.errs.Bytes()))
+	}
+	if err = os.Rename(e.part, e.out); err != nil {
+		os.Remove(e.part)
+		return nil, err
+	}
+	st, err := os.Stat(e.out)
+	if err != nil {
+		return nil, err
+	}
+	return obj{"frames": e.frames, "bytes": st.Size()}, nil
+}
+
+func (e *encoder) cancel() {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	if e.cmd == nil {
+		return
+	}
+	e.cmd.Process.Kill()
+	e.in.Close()
+	e.cmd.Wait()
+	e.cmd = nil
+	time.Sleep(20 * time.Millisecond)
+	os.Remove(e.part)
+}
+
+// chunk รับ MP4 ที่หน้าจอเข้ารหัสเองแล้ว (ทางของ Windows)
+func (e *encoder) chunk(path string, off int64, r io.Reader, last bool) error {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	if err := checkOut(path); err != nil {
+		return err
+	}
+	flag := os.O_WRONLY | os.O_CREATE
+	if off == 0 {
+		flag |= os.O_TRUNC
+	}
+	f, err := os.OpenFile(partOf(path), flag, 0o644)
+	if err != nil {
+		return err
+	}
+	if _, err = f.Seek(off, io.SeekStart); err == nil {
+		_, err = io.Copy(f, r)
+	}
+	if e := f.Close(); err == nil {
+		err = e
+	}
+	if err == nil && last {
+		err = os.Rename(partOf(path), path)
+	}
+	if err != nil {
+		os.Remove(partOf(path))
+	}
+	return err
+}

@@ -1,0 +1,237 @@
+package main
+
+import (
+	"bufio"
+	"bytes"
+	"encoding/base64"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
+	"time"
+)
+
+// admovio mcp: ให้ผู้ช่วย AI เช่น Kit สั่งสร้างวิดีโอได้ พูดกันทาง stdin/stdout บรรทัดละข้อความ
+// ตัวนี้ไม่วาดเอง แต่เปิดโปรแกรมเดียวกันแบบซ่อนหน้าต่างให้ทำงาน ภาพจึงตรงกับที่เห็นในโปรแกรม
+
+const sceneHelp = `Scene types: hook (opening line in title), logo (app name in title, one line in sub), screen (screenshot or screen recording in media, short title beside it), full (a picture that fills the frame in media, title over it, sub), duo (two pictures in media and media2, title), list (title, up to 5 items), steps (title, up to 5 items in order), cards (title, up to 6 items written as Heading: detail), compare (title, exactly 2 items: before, after), chat (up to 5 short messages in items, question and answer in turn), number (a figure in title, what it means in sub), chart (title, items written as Label: number), quote (words of a real customer in title, who said it in sub), price (plan in title, price in sub, what is included in items), cta (call to action in title, link in sub). Keep titles under 40 characters. sec is 2 to 12 (up to 30 for a recording). voice is the narration, about 13 Thai characters a second. Never invent prices, figures or features.`
+
+const sceneSchema = `{"type":"array","minItems":1,"maxItems":40,"items":{"type":"object","properties":{"type":{"type":"string","enum":["hook","logo","screen","full","duo","list","steps","cards","compare","chat","number","chart","quote","price","cta"]},"title":{"type":"string"},"sub":{"type":"string"},"items":{"type":"array","items":{"type":"string"}},"voice":{"type":"string"},"sec":{"type":"number"},"media":{"type":"string","description":"Full path of a picture, video or animated SVG (SMIL or CSS, no scripts), for screen, full and duo"},"media2":{"type":"string","description":"Second picture, for duo"},"frame":{"type":"string","enum":["auto","none","phone","browser"],"description":"Frame around the picture"},"sound":{"type":"string","description":"Full path of a narration sound file for this scene"},"zoom":{"type":"array","items":{"type":"number"},"description":"[x, y, width, height] of the part to zoom to, as fractions 0 to 1 of the picture"}},"required":["type","title"]}}`
+
+const videoProps = `"name":{"type":"string","description":"Name of the app being promoted"},"scenes":` + sceneSchema + `,"direction":{"type":"string","enum":["h","v"],"description":"h is 1920x1080, v is 1080x1920"},"style":{"type":"string","enum":["clean","dark","bold","grad","soft","tech","paper","mini","neon","split","wave","stripe"]},"template":{"type":"string","enum":["launch","modern","howto","story","chat","tech","promo","review","update","shop","data","neon"],"description":"Ready-made look: sets style, colors, music and transitions that you leave out"},"primary":{"type":"string","description":"Main color, #rrggbb"},"accent":{"type":"string","description":"Second color, #rrggbb"},"logo":{"type":"string","description":"Full path of the logo picture"},"music":{"type":"string","description":"bright, calm, beat, none, or the full path of a sound file"},"subtitles":{"type":"boolean","description":"Show the narration as subtitles"}`
+
+var mcpTools = json.RawMessage(`[
+{"name":"create_video","description":` + quote("Make an app promo video on this computer and save it as MP4, with a project file next to it that the user can open and edit in Admovio. Use preview_video first and look at the picture. "+sceneHelp) + `,"inputSchema":{"type":"object","properties":{` + videoProps + `,"output":{"type":"string","description":"Full path of the MP4 file to write"},"overwrite":{"type":"boolean","description":"Replace the files if they exist"},"ai_voice":{"type":"boolean","description":"Have Admovio speak the narration with its own OpenRouter key. This costs the user money, so ask them first"}},"required":["name","scenes","output"]},"annotations":{"title":"Create video","readOnlyHint":false,"destructiveHint":true,"openWorldHint":false}},
+{"name":"preview_video","description":` + quote("Draw one picture of every scene, without saving a video. Same fields as create_video. "+sceneHelp) + `,"inputSchema":{"type":"object","properties":{` + videoProps + `},"required":["name","scenes"]},"annotations":{"title":"Preview video","readOnlyHint":true,"openWorldHint":false}},
+{"name":"read_project","description":"Read the scenes of a Admovio project file (.admovio).","inputSchema":{"type":"object","properties":{"path":{"type":"string"}},"required":["path"]},"annotations":{"title":"Read project","readOnlyHint":true,"openWorldHint":false}}
+]`)
+
+func quote(s string) string { b, _ := json.Marshal(s); return string(b) }
+
+type rpc struct {
+	ID     json.RawMessage `json:"id"`
+	Method string          `json:"method"`
+	Params struct {
+		Name      string          `json:"name"`
+		Arguments json.RawMessage `json:"arguments"`
+		Protocol  string          `json:"protocolVersion"`
+	} `json:"params"`
+}
+
+func serveMCP(a *App, in io.Reader, out io.Writer) error {
+	rd, w := bufio.NewReaderSize(in, 1<<16), json.NewEncoder(out)
+	for {
+		line, err := rd.ReadBytes('\n')
+		if len(bytes.TrimSpace(line)) > 0 {
+			var m rpc
+			if json.Unmarshal(line, &m) != nil {
+				w.Encode(obj{"jsonrpc": "2.0", "id": nil, "error": obj{"code": -32700, "message": "parse error"}})
+			} else if len(m.ID) > 0 && string(m.ID) != "null" {
+				res, e := a.mcp(m)
+				if e != nil {
+					w.Encode(obj{"jsonrpc": "2.0", "id": m.ID, "error": obj{"code": -32601, "message": e.Error()}})
+				} else {
+					w.Encode(obj{"jsonrpc": "2.0", "id": m.ID, "result": res})
+				}
+			}
+		}
+		if err == io.EOF {
+			return nil
+		}
+		if err != nil {
+			return err
+		}
+	}
+}
+
+func (a *App) mcp(m rpc) (any, error) {
+	switch m.Method {
+	case "initialize":
+		v := m.Params.Protocol
+		if v == "" {
+			v = "2025-06-18"
+		}
+		return obj{"protocolVersion": v, "capabilities": obj{"tools": obj{}}, "serverInfo": obj{"name": "admovio", "version": version}}, nil
+	case "ping":
+		return obj{}, nil
+	case "tools/list":
+		return obj{"tools": mcpTools}, nil
+	case "tools/call":
+		c, err := a.tool(m.Params.Name, m.Params.Arguments)
+		if err != nil {
+			return obj{"isError": true, "content": []obj{{"type": "text", "text": err.Error()}}}, nil
+		}
+		return obj{"content": c}, nil
+	}
+	return nil, errors.New("method not found")
+}
+
+func (a *App) tool(name string, args json.RawMessage) ([]obj, error) {
+	say := func(s string) obj { return obj{"type": "text", "text": s} }
+	switch name {
+	case "read_project":
+		var in struct{ Path string }
+		if json.Unmarshal(args, &in) != nil || !isProject(in.Path) {
+			return nil, errors.New("path must be a .admovio file")
+		}
+		b, err := projectDoc(in.Path)
+		if err != nil {
+			return nil, err
+		}
+		return []obj{say(string(b))}, nil
+	case "create_video", "preview_video":
+		var in struct {
+			Output    string
+			Overwrite bool
+		}
+		if err := json.Unmarshal(args, &in); err != nil {
+			return nil, err
+		}
+		j := jobFile{Plan: args}
+		t, err := os.MkdirTemp("", "admovio-")
+		if err != nil {
+			return nil, err
+		}
+		defer os.RemoveAll(t)
+		if name == "preview_video" {
+			j.Sheet = filepath.Join(t, "sheet.jpg")
+		} else {
+			if !filepath.IsAbs(in.Output) || !strings.EqualFold(filepath.Ext(in.Output), ".mp4") {
+				return nil, errors.New("output must be a full path that ends in .mp4")
+			}
+			if st, err := os.Stat(filepath.Dir(in.Output)); err != nil || !st.IsDir() {
+				return nil, errors.New("the folder of output does not exist")
+			}
+			j.Out = in.Output
+			j.Save = strings.TrimSuffix(in.Output, filepath.Ext(in.Output)) + ".admovio"
+			for _, f := range []string{j.Out, j.Save} {
+				if _, err := os.Stat(f); err == nil && !in.Overwrite {
+					return nil, fmt.Errorf("%s exists. Choose another name, or set overwrite when the user agrees", f)
+				}
+			}
+		}
+		b, _ := json.Marshal(j)
+		f := filepath.Join(t, "job.json")
+		if err := os.WriteFile(f, b, 0o600); err != nil {
+			return nil, err
+		}
+		res, err := runSelf(f)
+		if err != nil {
+			return nil, err
+		}
+		if j.Sheet != "" {
+			p, err := os.ReadFile(j.Sheet)
+			if err != nil {
+				return nil, errors.New("no picture was made")
+			}
+			return []obj{{"type": "image", "mimeType": "image/jpeg", "data": base64.StdEncoding.EncodeToString(p)}, say(res)}, nil
+		}
+		return []obj{say(fmt.Sprintf("Saved %s\nProject the user can edit in Admovio: %s\n%s", j.Out, j.Save, res))}, nil
+	}
+	return nil, errors.New("unknown tool " + name)
+}
+
+func runSelf(job string) (string, error) {
+	exe, err := os.Executable()
+	if err != nil {
+		return "", err
+	}
+	// ผลอ่านจากไฟล์ เพราะโปรแกรมหน้าต่างบน Windows อาจไม่มี stdout
+	c := exec.Command(exe, "--job", job)
+	quiet(c)
+	var e bytes.Buffer
+	c.Stderr = &e
+	if err := c.Start(); err != nil {
+		return "", err
+	}
+	t := time.AfterFunc(15*time.Minute, func() { c.Process.Kill() })
+	err = c.Wait()
+	t.Stop()
+	b, rerr := os.ReadFile(job + ".result")
+	if err != nil || rerr != nil {
+		if len(b) > 0 {
+			return "", errors.New(string(b))
+		}
+		return "", errors.New("Admovio could not run: " + tail(e.Bytes()))
+	}
+	return string(b), nil
+}
+
+type jobFile struct {
+	Plan             json.RawMessage
+	Out, Save, Sheet string
+}
+
+// readJob อ่านงานจาก MCP และเก็บรายชื่อไฟล์ที่แผนอ้างถึง หน้าจอขอได้เฉพาะไฟล์ในรายชื่อนี้
+func (a *App) readJob(f string) error {
+	b, err := os.ReadFile(f)
+	if err != nil {
+		return err
+	}
+	var j jobFile
+	if err := json.Unmarshal(b, &j); err != nil {
+		return err
+	}
+	var p map[string]any
+	if err := json.Unmarshal(j.Plan, &p); err != nil {
+		return err
+	}
+	a.job = &job{Out: j.Out, Save: j.Save, Sheet: j.Sheet}
+	a.result = f + ".result"
+	ref := func(m map[string]any, k string) error {
+		s, _ := m[k].(string)
+		if s == "" || (k == "music" && !filepath.IsAbs(s)) {
+			return nil
+		}
+		st, err := os.Stat(s)
+		if err != nil || !st.Mode().IsRegular() || !filepath.IsAbs(s) {
+			os.WriteFile(a.result, []byte(k+": file not found, use a full path: "+s), 0o600)
+			return errors.New("file not found")
+		}
+		m[k] = len(a.job.Files)
+		a.job.Files = append(a.job.Files, s)
+		a.job.Names = append(a.job.Names, filepath.Base(s))
+		return nil
+	}
+	for _, k := range []string{"logo", "music"} {
+		if err := ref(p, k); err != nil {
+			return err
+		}
+	}
+	sc, _ := p["scenes"].([]any)
+	for _, s := range sc {
+		if m, ok := s.(map[string]any); ok {
+			for _, k := range []string{"media", "media2", "sound"} {
+				if err := ref(m, k); err != nil {
+					return err
+				}
+			}
+		}
+	}
+	a.job.Plan, err = json.Marshal(p)
+	return err
+}

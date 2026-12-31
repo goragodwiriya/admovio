@@ -1,0 +1,70 @@
+"""เปิดโปรแกรมจริง สั่งผ่าน MCP ให้ดูตัวอย่างและสร้าง MP4 แล้วตรวจไฟล์ ใช้ทั้ง Windows และ Linux
+python tests/smoke.py <โปรแกรม> <โฟลเดอร์ผลลัพธ์>"""
+import base64, json, math, os, pathlib, struct, subprocess, sys, wave, zlib
+
+exe, out = str(pathlib.Path(sys.argv[1]).resolve()), pathlib.Path(sys.argv[2]).resolve()
+out.mkdir(parents=True, exist_ok=True)
+sys.stdout.reconfigure(encoding="utf-8")
+env = dict(os.environ, ADMOVIO_HOME=str(out / "home"))
+
+
+def png(path, w, h):
+    row = lambda y: b"\0" + b"".join(bytes((x * 255 // w, y * 255 // h, 160)) for x in range(w))
+    chunk = lambda t, d: struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d))
+    path.write_bytes(b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 2, 0, 0, 0)) + chunk(b"IDAT", zlib.compress(b"".join(map(row, range(h))))) + chunk(b"IEND", b""))
+
+
+def tone(path):
+    with wave.open(str(path), "wb") as f:
+        f.setparams((1, 2, 24000, 0, "NONE", ""))
+        f.writeframes(b"".join(struct.pack("<h", int(9000 * math.sin(i / 12))) for i in range(48000)))
+
+
+png(out / "จอ 1.png", 900, 600)
+tone(out / "เสียง.wav")
+p = subprocess.Popen([exe, "mcp"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, env=env)
+n = 0
+
+
+def call(method, **params):
+    global n
+    n += 1
+    p.stdin.write((json.dumps({"jsonrpc": "2.0", "id": n, "method": method, "params": params}) + "\n").encode())
+    p.stdin.flush()
+    r = json.loads(p.stdout.readline().decode())
+    assert r["id"] == n and "result" in r, r
+    return r["result"]
+
+
+print(call("initialize", protocolVersion="2025-06-18")["serverInfo"])
+video = dict(name="คิวดี", primary="#0b7285", music="bright", subtitles=True, scenes=[
+    dict(type="hook", title="รอคิวนานไหม", voice="เคยยืนรอคิวนานไหม", sec=2, sound=str(out / "เสียง.wav")),
+    dict(type="screen", title="เห็นทุกคิวในจอเดียว", media=str(out / "จอ 1.png"), zoom=[.5, .5, .4, .4], sec=3),
+    dict(type="screen", title="SVG จาก Laisen", media=str(pathlib.Path(__file__).with_name("laisen.svg").resolve()), sec=2),
+    dict(type="cta", title="ลองใช้ฟรี", sub="example.com", sec=2)])
+r = call("tools/call", name="preview_video", arguments=video)
+assert not r.get("isError"), r
+(out / "preview.jpg").write_bytes(base64.b64decode(r["content"][0]["data"]))
+pic = str(out / "จอ 1.png")
+r = call("tools/call", name="preview_video", arguments=dict(name="คิวดี", template="tech", scenes=[
+    dict(type="full", title="ภาพเต็มจอ", media=pic), dict(type="duo", title="สองภาพ", media=pic, media2=pic),
+    dict(type="steps", title="เริ่มใช้", items=["โหลด", "สมัคร", "ใช้เลย"]), dict(type="cards", title="ช่วยอะไร", items=["เร็ว: ไม่ต้องรอ", "ง่าย: ใช้ได้ทันที"]),
+    dict(type="chat", items=["ใช้ยากไหม", "ไม่ยากเลย"]), dict(type="chart", title="ผู้ใช้", items=["ม.ค.: 40", "ก.พ.: 90"]),
+    dict(type="quote", title="ใช้ดีมาก", sub="ร้านตัวอย่าง"), dict(type="price", title="รายเดือน", sub="99 บาท", items=["ใช้ได้ทุกฟีเจอร์"])]))
+assert not r.get("isError"), r
+(out / "templates.jpg").write_bytes(base64.b64decode(r["content"][0]["data"]))
+for d in "hv":
+    f = out / f"คลิป {d}.mp4"
+    r = call("tools/call", name="create_video", arguments=dict(video, direction=d, output=str(f), overwrite=True))
+    text = r["content"][0]["text"]
+    print(text)
+    assert not r.get("isError") and f.stat().st_size > 50000
+    info = json.loads(text.splitlines()[-1])
+    assert info["frames"] == 270 and info["drawn"] >= 180, info  # ฉาก SVG ต้องวาดใหม่ทุกเฟรม
+    if os.name == "nt":
+        assert info["codec"] == "webcodecs", info  # ต้องไม่พึ่ง ffmpeg
+    b = f.read_bytes()
+    assert b"avc1" in b and b"mp4a" in b and b[4:8] == b"ftyp"
+p.stdin.close()
+assert p.wait(10) == 0
+print("ผ่าน")

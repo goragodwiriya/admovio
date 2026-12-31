@@ -1,0 +1,362 @@
+package main
+
+import (
+	"bytes"
+	"context"
+	"crypto/sha256"
+	"encoding/base64"
+	"encoding/binary"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"mime"
+	"net/http"
+	"net/url"
+	"os"
+	"strconv"
+	"strings"
+	"sync"
+	"time"
+)
+
+// AI ทั้งหมดผ่าน OpenRouter ด้วยคีย์ของผู้ใช้ คีย์อยู่ฝั่งนี้เท่านั้น หน้าจอไม่เคยได้รับ
+type settings struct {
+	Key   string  `json:"key,omitempty"` // เข้ารหัสด้วย DPAPI บน Windows
+	Draft string  `json:"draft"`
+	Edit  string  `json:"edit"`
+	Voice string  `json:"voice"`
+	Name  string  `json:"name"` // ชื่อเสียงพากย์
+	Tone  string  `json:"tone"`
+	Cap   float64 `json:"cap"` // บาทต่อคลิป
+	Rate  float64 `json:"rate"`
+}
+
+func defaults() settings {
+	return settings{Draft: "anthropic/claude-sonnet-5.6", Edit: "anthropic/claude-haiku-5.5", Voice: "google/gemini-3.8-flash-tts", Name: "Kore",
+		Tone: "พูดภาษาไทยแบบคลิปแนะนำแอป น้ำเสียงเป็นมิตร ชัดถ้อยชัดคำ", Cap: 10, Rate: 33.97}
+}
+
+type ai struct {
+	mu   sync.Mutex
+	stop context.CancelFunc
+	base string
+}
+
+func (a *App) load() settings {
+	s := defaults()
+	if b, err := os.ReadFile(a.dir("settings.json")); err == nil {
+		json.Unmarshal(b, &s)
+	}
+	return s
+}
+
+func (a *App) store(s settings) error {
+	b, err := json.MarshalIndent(s, "", "  ")
+	if err != nil {
+		return err
+	}
+	return writeFrom(a.dir("settings.json"), bytes.NewReader(b)) // CreateTemp ให้สิทธิ์ 0600
+}
+
+func (a *App) key() string {
+	if k := a.load().Key; k != "" {
+		if b, err := base64.StdEncoding.DecodeString(k); err == nil {
+			if p, err := unprotect(b); err == nil {
+				return string(p)
+			}
+		}
+	}
+	return os.Getenv("OPENROUTER_API_KEY")
+}
+
+func (a *App) aiRoute(p string, r *http.Request) (any, error) {
+	switch p {
+	case "ai":
+		s := a.load()
+		if r.Method == http.MethodPost {
+			var in struct {
+				settings
+				NewKey *string `json:"newKey"`
+			}
+			in.settings = s
+			if err := json.NewDecoder(io.LimitReader(r.Body, 1<<16)).Decode(&in); err != nil {
+				return nil, err
+			}
+			k := s.Key
+			s, d := in.settings, defaults()
+			s.Key = k
+			for _, v := range []struct{ to, or *string }{{&s.Draft, &d.Draft}, {&s.Edit, &d.Edit}, {&s.Voice, &d.Voice}, {&s.Name, &d.Name}} {
+				if *v.to = strings.TrimSpace(*v.to); *v.to == "" {
+					*v.to = *v.or
+				}
+			}
+			s.Cap, s.Rate = min(max(s.Cap, 0), 100000), min(max(s.Rate, 1), 1000)
+			if in.NewKey != nil {
+				if s.Key = ""; strings.TrimSpace(*in.NewKey) != "" {
+					b, err := protect([]byte(strings.TrimSpace(*in.NewKey)))
+					if err != nil {
+						return nil, err
+					}
+					s.Key = base64.StdEncoding.EncodeToString(b)
+				}
+			}
+			if err := a.store(s); err != nil {
+				return nil, err
+			}
+		}
+		s = a.load()
+		s.Key = ""
+		return obj{"has": a.key() != "", "set": s}, nil
+	case "ai/stop":
+		a.ai.mu.Lock()
+		defer a.ai.mu.Unlock()
+		if a.ai.stop != nil {
+			a.ai.stop()
+		}
+		return obj{}, nil
+	case "ai/chat":
+		return a.chat(r.Body)
+	case "ai/voice":
+		return a.voice(r.Body)
+	}
+	return nil, errors.New("ไม่รู้จักคำสั่ง " + p)
+}
+
+func (a *App) call(ctx context.Context, path string, body any) (*http.Response, error) {
+	k := a.key()
+	if k == "" {
+		return nil, errors.New("ยังไม่ได้ใส่คีย์ AI")
+	}
+	var rd io.Reader
+	method := http.MethodGet
+	if body != nil {
+		b, err := json.Marshal(body)
+		if err != nil {
+			return nil, err
+		}
+		rd, method = bytes.NewReader(b), http.MethodPost
+	}
+	q, err := http.NewRequestWithContext(ctx, method, a.ai.base+path, rd)
+	if err != nil {
+		return nil, err
+	}
+	q.Header.Set("Authorization", "Bearer "+k)
+	q.Header.Set("Content-Type", "application/json")
+	q.Header.Set("X-Title", "Admovio")
+	r, err := http.DefaultClient.Do(q)
+	if err != nil {
+		if errors.Is(err, context.Canceled) {
+			return nil, errors.New("stop")
+		}
+		if errors.Is(err, context.DeadlineExceeded) {
+			return nil, errors.New("AI ตอบช้าเกินไป ลองอีกครั้ง")
+		}
+		return nil, errors.New("ต่อกับ OpenRouter ไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองอีกครั้ง")
+	}
+	if r.StatusCode == http.StatusOK {
+		return r, nil
+	}
+	defer r.Body.Close()
+	var e struct{ Error struct{ Message string } }
+	json.NewDecoder(io.LimitReader(r.Body, 1<<16)).Decode(&e)
+	return nil, httpErr(r.StatusCode, e.Error.Message)
+}
+
+func httpErr(code int, msg string) error {
+	switch code {
+	case 401:
+		return errors.New("คีย์ AI ใช้ไม่ได้ ตรวจในหน้าตั้งค่า")
+	case 402:
+		return errors.New("เงินใน OpenRouter ไม่พอ เติมเงินก่อน")
+	case 429:
+		return errors.New("เรียก AI ถี่เกินไป รอสักครู่แล้วลองอีกครั้ง")
+	}
+	if len([]rune(msg)) > 160 {
+		msg = string([]rune(msg)[:160])
+	}
+	return fmt.Errorf("AI ตอบว่าทำไม่ได้ (%d) %s", code, msg)
+}
+
+// begin เริ่มงาน AI ใหม่ และจำวิธียกเลิกไว้ให้ปุ่มยกเลิก
+func (a *App) begin(d time.Duration) (context.Context, context.CancelFunc) {
+	ctx, c := context.WithTimeout(context.Background(), d)
+	a.ai.mu.Lock()
+	a.ai.stop = c
+	a.ai.mu.Unlock()
+	return ctx, c
+}
+
+func (a *App) chat(body io.Reader) (any, error) {
+	var in struct {
+		Kind   string
+		System string
+		User   any
+		Schema any
+		Max    int
+	}
+	if err := json.NewDecoder(io.LimitReader(body, 32<<20)).Decode(&in); err != nil {
+		return nil, err
+	}
+	s := a.load()
+	model := s.Edit
+	if in.Kind == "draft" || in.Kind == "draw" {
+		model = s.Draft
+	}
+	ctx, done := a.begin(3 * time.Minute)
+	defer done()
+	r, err := a.call(ctx, "/chat/completions", obj{
+		"model": model, "max_tokens": min(max(in.Max, 500), 16000),
+		"messages":        []obj{{"role": "system", "content": in.System}, {"role": "user", "content": in.User}},
+		"response_format": obj{"type": "json_schema", "json_schema": obj{"name": "plan", "strict": true, "schema": in.Schema}},
+		"provider":        obj{"require_parameters": true},
+		"usage":           obj{"include": true},
+	})
+	if err != nil {
+		return nil, err
+	}
+	defer r.Body.Close()
+	var out struct {
+		Choices []struct {
+			FinishReason string `json:"finish_reason"`
+			Message      struct{ Content string }
+			Error        *struct{ Message string }
+		}
+		Usage struct{ Cost float64 }
+		Error *struct {
+			Code    int
+			Message string
+		}
+	}
+	if err := json.NewDecoder(io.LimitReader(r.Body, 8<<20)).Decode(&out); err != nil {
+		if ctx.Err() != nil {
+			return nil, errors.New("stop")
+		}
+		return nil, errors.New("คำตอบจาก AI ไม่สมบูรณ์ ลองอีกครั้ง")
+	}
+	if out.Error != nil {
+		return nil, httpErr(out.Error.Code, out.Error.Message)
+	}
+	// มีค่าใช้จ่ายแล้ว ส่งกลับไปให้นับแม้คำตอบใช้ไม่ได้
+	res := obj{"cost": out.Usage.Cost, "model": model, "text": ""}
+	if len(out.Choices) == 0 {
+		res["bad"] = "AI ไม่ได้ตอบอะไรกลับมา ลองอีกครั้ง"
+		return res, nil
+	}
+	c := out.Choices[0]
+	switch {
+	case c.Error != nil:
+		res["bad"] = httpErr(0, c.Error.Message).Error()
+	case c.FinishReason == "length":
+		res["bad"] = "คำตอบยาวเกินไป ลองลดรายละเอียดแล้วสั่งใหม่"
+	case c.FinishReason == "content_filter":
+		res["bad"] = "AI ปฏิเสธคำขอนี้ ลองเปลี่ยนคำ"
+	default:
+		res["text"] = c.Message.Content
+	}
+	return res, nil
+}
+
+// voice สร้างเสียงพากย์หนึ่งฉาก บทกับเสียงเดิมใช้ไฟล์เดิม ไม่เสียเงินซ้ำ
+func (a *App) voice(body io.Reader) (any, error) {
+	var in struct{ Text string }
+	if err := json.NewDecoder(io.LimitReader(body, 1<<16)).Decode(&in); err != nil {
+		return nil, err
+	}
+	in.Text = strings.TrimSpace(in.Text)
+	if in.Text == "" || len([]rune(in.Text)) > 1000 {
+		return nil, errors.New("บทพากย์ว่างหรือยาวเกินไป")
+	}
+	s := a.load()
+	h := sha256.Sum256([]byte(strings.Join([]string{s.Voice, s.Name, s.Tone, in.Text}, "\x00")))
+	id := "v" + hex.EncodeToString(h[:12])
+	f := a.dir("assets", id+".snd")
+	if st, err := os.Stat(f); err == nil && st.Size() > 44 {
+		now := time.Now()
+		os.Chtimes(f, now, now)
+		if b, err := os.ReadFile(f); err == nil && bytes.HasPrefix(b, []byte("RIFF")) {
+			return obj{"id": id, "dur": float64(st.Size()-44) / float64(binary.LittleEndian.Uint32(b[28:])), "cost": 0, "same": true}, nil
+		}
+	}
+	ctx, done := a.begin(2 * time.Minute)
+	defer done()
+	r, err := a.call(ctx, "/audio/speech", obj{"model": s.Voice, "input": in.Text, "voice": s.Name, "instructions": s.Tone, "response_format": "pcm"})
+	if err != nil {
+		return nil, err
+	}
+	defer r.Body.Close()
+	ct, par, _ := mime.ParseMediaType(r.Header.Get("Content-Type"))
+	pcm, err := io.ReadAll(io.LimitReader(r.Body, 64<<20))
+	if err != nil {
+		return nil, errors.New("รับเสียงมาไม่ครบ ลองอีกครั้ง")
+	}
+	if strings.Contains(ct, "json") || len(pcm) < 2000 {
+		return nil, errors.New("AI ไม่ได้ส่งเสียงกลับมา ลองอีกครั้ง")
+	}
+	rate, ch := 24000, 1 // ค่าของ Gemini TTS
+	if v, err := strconv.Atoi(par["rate"]); err == nil && v >= 8000 && v <= 192000 {
+		rate = v
+	}
+	if v, err := strconv.Atoi(par["channels"]); err == nil && (v == 1 || v == 2) {
+		ch = v
+	}
+	if !bytes.HasPrefix(pcm, []byte("RIFF")) {
+		pcm = wav(pcm, rate, ch)
+	}
+	if err := writeFrom(f, bytes.NewReader(pcm)); err != nil {
+		return nil, err
+	}
+	dur := float64(len(pcm)-44) / float64(max(1, binary.LittleEndian.Uint32(pcm[28:])))
+	cost, exact := a.spent(ctx, r.Header.Get("X-Generation-Id"))
+	if !exact {
+		cost = dur * 25 * 18e-6 // 25 โทเค็นต่อวินาที ราคาปี 2027
+	}
+	return obj{"id": id, "dur": dur, "cost": cost, "exact": exact}, nil
+}
+
+// spent ถามค่าใช้จ่ายจริงของเสียง เพราะคำตอบเป็นเสียงล้วน ไม่มีราคามาด้วย
+func (a *App) spent(ctx context.Context, id string) (float64, bool) {
+	if id == "" {
+		return 0, false
+	}
+	for range 3 {
+		select {
+		case <-ctx.Done():
+			return 0, false
+		case <-time.After(400 * time.Millisecond):
+		}
+		r, err := a.call(ctx, "/generation?id="+url.QueryEscape(id), nil)
+		if err != nil {
+			continue
+		}
+		var o struct {
+			Data struct {
+				Cost *float64 `json:"total_cost"`
+			}
+		}
+		err = json.NewDecoder(io.LimitReader(r.Body, 1<<20)).Decode(&o)
+		r.Body.Close()
+		if err == nil && o.Data.Cost != nil {
+			return *o.Data.Cost, true
+		}
+	}
+	return 0, false
+}
+
+func wav(pcm []byte, rate, ch int) []byte {
+	b := make([]byte, 44, 44+len(pcm))
+	copy(b, "RIFF")
+	binary.LittleEndian.PutUint32(b[4:], uint32(36+len(pcm)))
+	copy(b[8:], "WAVEfmt ")
+	binary.LittleEndian.PutUint32(b[16:], 16)
+	binary.LittleEndian.PutUint16(b[20:], 1)
+	binary.LittleEndian.PutUint16(b[22:], uint16(ch))
+	binary.LittleEndian.PutUint32(b[24:], uint32(rate))
+	binary.LittleEndian.PutUint32(b[28:], uint32(rate*ch*2))
+	binary.LittleEndian.PutUint16(b[32:], uint16(ch*2))
+	binary.LittleEndian.PutUint16(b[34:], 16)
+	copy(b[36:], "data")
+	binary.LittleEndian.PutUint32(b[40:], uint32(len(pcm)))
+	return append(b, pcm...)
+}

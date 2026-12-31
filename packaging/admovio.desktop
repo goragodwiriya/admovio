@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Admovio
+GenericName=Promo video maker
+GenericName[th]=โปรแกรมทำวิดีโอโปรโมตแอป
+Exec=admovio %f
+Icon=admovio
+Terminal=false
+Categories=AudioVideo;Video;AudioVideoEditing;
+Keywords=video;mp4;promo;วิดีโอ;ตัดต่อ;
+StartupWMClass=admovio

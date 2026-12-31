@@ -1,0 +1,8 @@
+{
+  "$schema": "https://wails.io/schemas/config.v2.json",
+  "name": "admovio",
+  "outputfilename": "Admovio",
+  "frontend:install": "",
+  "frontend:build": "",
+  "info": { "companyName": "goragodwiriya", "productName": "Admovio", "productVersion": "0.5.0" }
+}
