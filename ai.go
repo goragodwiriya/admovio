@@ -291,12 +291,17 @@ func (a *App) voice(body io.Reader) (any, error) {
 	h := sha256.Sum256([]byte(strings.Join([]string{s.Voice, s.Name, s.Tone, in.Text}, "\x00")))
 	id := "v" + hex.EncodeToString(h[:12])
 	f := a.dir("assets", id+".snd")
-	if st, err := os.Stat(f); err == nil && st.Size() > 44 {
+	if b, err := os.ReadFile(f); err == nil && len(b) > 44 {
+		// ก่อนหน้านี้ MP3 ถูกเก็บไว้ใต้หัว WAV เล่นแล้วเป็นเสียงซ่า เอาหัวออกแล้วใช้ต่อได้ ไม่ต้องจ่ายซ้ำ
+		if bytes.HasPrefix(b, []byte("RIFF")) && packed("", b[44:]) {
+			b = b[44:]
+			if err := writeFrom(f, bytes.NewReader(b)); err != nil {
+				return nil, err
+			}
+		}
 		now := time.Now()
 		os.Chtimes(f, now, now)
-		if b, err := os.ReadFile(f); err == nil && bytes.HasPrefix(b, []byte("RIFF")) {
-			return obj{"id": id, "dur": float64(st.Size()-44) / float64(binary.LittleEndian.Uint32(b[28:])), "cost": 0, "same": true}, nil
-		}
+		return obj{"id": id, "dur": wavDur(b), "cost": 0, "same": true}, nil
 	}
 	ctx, done := a.begin(voiceWait)
 	defer done()
@@ -323,16 +328,20 @@ func (a *App) voice(body io.Reader) (any, error) {
 	if v, err := strconv.Atoi(par["channels"]); err == nil && (v == 1 || v == 2) {
 		ch = v
 	}
-	if !bytes.HasPrefix(pcm, []byte("RIFF")) {
+	if !bytes.HasPrefix(pcm, []byte("RIFF")) && !packed(ct, pcm) {
 		pcm = wav(pcm, rate, ch)
 	}
 	if err := writeFrom(f, bytes.NewReader(pcm)); err != nil {
 		return nil, err
 	}
-	dur := float64(len(pcm)-44) / float64(max(1, binary.LittleEndian.Uint32(pcm[28:])))
+	dur := wavDur(pcm)
 	cost, exact := a.spent(ctx, r.Header.Get("X-Generation-Id"))
 	if !exact {
-		cost = dur * 25 * 18e-6 // 25 โทเค็นต่อวินาที ราคาปี 2027
+		sec := dur
+		if sec == 0 {
+			sec = float64(len([]rune(in.Text))) / 13 // ยังไม่รู้ความยาว ประมาณจากบท
+		}
+		cost = sec * 25 * 18e-6 // 25 โทเค็นต่อวินาที ราคาปี 2027
 	}
 	return obj{"id": id, "dur": dur, "cost": cost, "exact": exact}, nil
 }
@@ -364,6 +373,27 @@ func (a *App) spent(ctx context.Context, id string) (float64, bool) {
 		}
 	}
 	return 0, false
+}
+
+// packed บอกว่าเป็นไฟล์เสียงที่มีรูปแบบของตัวเอง เช่น MP3 บางโมเดลส่งมาแม้ขอ pcm
+func packed(ct string, b []byte) bool {
+	switch ct {
+	case "audio/mpeg", "audio/mp3", "audio/ogg", "audio/opus", "audio/aac", "audio/flac", "audio/mp4", "audio/webm":
+		return true
+	}
+	switch http.DetectContentType(b) {
+	case "audio/mpeg", "application/ogg", "video/mp4", "video/webm":
+		return true
+	}
+	return bytes.HasPrefix(b, []byte("fLaC"))
+}
+
+// wavDur คืนความยาวเป็นวินาที ไฟล์ชนิดอื่นคืน 0 ให้หน้าจอถอดรหัสแล้ววัดเอง
+func wavDur(b []byte) float64 {
+	if len(b) <= 44 || !bytes.HasPrefix(b, []byte("RIFF")) {
+		return 0
+	}
+	return float64(len(b)-44) / float64(max(1, binary.LittleEndian.Uint32(b[28:])))
 }
 
 func wav(pcm []byte, rate, ch int) []byte {

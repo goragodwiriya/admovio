@@ -3,6 +3,7 @@ package main
 import (
 	"archive/zip"
 	"bytes"
+	"encoding/binary"
 	"encoding/json"
 	"math"
 	"net/http"
@@ -285,5 +286,114 @@ func TestAILost(t *testing.T) {
 				t.Errorf("%s หยุดเอง=%v ตอบบางส่วน=%v: %d %s", c.path, c.stop, e, code, b)
 			}
 		}
+	}
+}
+
+func zipFile(t *testing.T, files ...string) string {
+	t.Helper()
+	p := filepath.Join(t.TempDir(), "งานคนอื่น.admovio")
+	f, err := os.Create(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	z := zip.NewWriter(f)
+	for i := 0; i < len(files); i += 2 {
+		w, _ := z.Create(files[i])
+		w.Write([]byte(files[i+1]))
+	}
+	z.Close()
+	f.Close()
+	return p
+}
+
+// งานจากคนอื่นใช้รหัสสื่อซ้ำกับของเรา ไฟล์ของเราต้องไม่เปลี่ยน และงานที่เปิดต้องได้ภาพของตัวเอง
+func TestOpenNeverOverwrites(t *testing.T) {
+	a := testApp(t)
+	put := func(n, v string) { os.WriteFile(a.dir("assets", n), []byte(v), 0o600) }
+	get := func(n string) string { b, _ := os.ReadFile(a.dir("assets", n)); return string(b) }
+	put("mine.img", "ORIGINAL")
+	put("same.img", "SAME")
+	const doc = `{"S":{"name":"mine","logo":"mine","music":"song","pics":["mine","same"],"blur":{"mine":[[0,0,1,1]]},"scenes":[{"title":"mine","asset":"mine","asset2":"same","snd":"song"}]},"assets":{"mine":{"K":"image"},"same":{"K":"image"},"song":{"K":"sound"}}}`
+	p := zipFile(t, "assets/mine.img", "THEIRS", "assets/same.img", "SAME", "assets/song.snd", "SONG", "assets/extra.img", "ไม่อยู่ในแผน", "project.json", doc)
+	var first string
+	for range 2 {
+		v, err := a.openProject(p)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var d struct {
+			S struct {
+				Name, Logo, Music string
+				Pics              []string
+				Blur              map[string]any
+				Scenes            []struct{ Title, Asset, Asset2, Snd string }
+			}
+			Assets map[string]any
+		}
+		if err := json.Unmarshal(v.(obj)["doc"].(json.RawMessage), &d); err != nil {
+			t.Fatal(err)
+		}
+		id, sc := d.S.Logo, d.S.Scenes[0]
+		if id == "mine" || !assetID.MatchString(id) || first != "" && id != first {
+			t.Fatalf("รหัสใหม่ %q ครั้งแรก %q", id, first)
+		}
+		first = id
+		if d.S.Name != "mine" || sc.Title != "mine" || sc.Asset != id || sc.Asset2 != "same" || sc.Snd != "song" || d.S.Music != "song" ||
+			!slices.Equal(d.S.Pics, []string{id, "same"}) || d.S.Blur[id] == nil || d.Assets[id] == nil || d.Assets["mine"] != nil {
+			t.Fatalf("%+v", d)
+		}
+		if get("mine.img") != "ORIGINAL" || get(id+".img") != "THEIRS" || get("song.snd") != "SONG" || exists(a.dir("assets", "extra.img")) {
+			t.Fatal("ไฟล์สื่อไม่ถูกต้อง")
+		}
+	}
+	for _, bad := range []string{"ไม่ใช่ json", `{"assets":{"../x":{"K":"image"}}}`} {
+		if _, err := a.openProject(zipFile(t, "assets/new.img", "X", "project.json", bad)); err == nil || exists(a.dir("assets", "new.img")) {
+			t.Fatal("ไฟล์งานเสียต้องเปิดไม่ได้และไม่ทิ้งไฟล์ไว้", err)
+		}
+	}
+}
+
+// โมเดลที่ส่ง MP3 แม้ขอ pcm ต้องเก็บตามจริง ใช้ซ้ำได้โดยไม่จ่ายใหม่ และซ่อมไฟล์ที่รุ่นก่อนเก็บผิด
+func TestVoicePacked(t *testing.T) {
+	a := testApp(t)
+	t.Setenv("OPENROUTER_API_KEY", "x")
+	mp3, hits, ct := append([]byte("ID3"), make([]byte, 5000)...), 0, "audio/mpeg"
+	body := mp3
+	s := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		hits++
+		w.Header().Set("Content-Type", ct)
+		w.Write(body)
+	}))
+	defer s.Close()
+	a.ai.base = s.URL
+	say := func(text string) (r struct {
+		ID        string
+		Dur, Cost float64
+		Same      bool
+	}) {
+		code, b := call(a, "POST", "ai/voice", []byte(`{"Text":"`+text+`"}`))
+		if err := json.Unmarshal(b, &r); code != 200 || err != nil {
+			t.Fatalf("%d %s", code, b)
+		}
+		return
+	}
+	r := say("หนึ่ง")
+	f := a.dir("assets", r.ID+".snd")
+	if b, _ := os.ReadFile(f); !bytes.Equal(b, mp3) || r.Dur != 0 || r.Cost <= 0 {
+		t.Fatalf("%+v", r)
+	}
+	os.WriteFile(f, wav(mp3, 24000, 1), 0o600)
+	if r = say("หนึ่ง"); !r.Same || hits != 1 {
+		t.Fatalf("%+v เรียก %d ครั้ง", r, hits)
+	}
+	if b, _ := os.ReadFile(f); !bytes.Equal(b, mp3) {
+		t.Fatal("ไม่ได้ซ่อมไฟล์เดิม")
+	}
+	ct, body = "audio/pcm;rate=24000", make([]byte, 48000)
+	for i := range 24000 {
+		binary.LittleEndian.PutUint16(body[i*2:], uint16(i%200))
+	}
+	if r = say("สอง"); math.Abs(r.Dur-1) > .01 {
+		t.Fatalf("pcm ต้องยาว 1 วินาที %+v", r)
 	}
 }

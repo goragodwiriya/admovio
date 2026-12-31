@@ -4,9 +4,12 @@ import (
 	"archive/zip"
 	"bytes"
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"hash/crc32"
 	"io"
 	"net/http"
 	"os"
@@ -449,42 +452,143 @@ func projectDoc(path string) ([]byte, error) {
 	return io.ReadAll(io.LimitReader(f, 8<<20))
 }
 
+// openProject ตรวจแผนงานก่อนแตะไฟล์ในเครื่อง และไม่เขียนทับสื่อที่มีอยู่
+// รหัสสื่อที่ซ้ำกับของเดิมแต่เนื้อหาต่างกันจะได้รหัสใหม่ในงานที่เปิด
 func (a *App) openProject(path string) (any, error) {
 	z, err := zip.OpenReader(path)
 	if err != nil {
-		return nil, errors.New("เปิดไฟล์นี้ไม่ได้ ไม่ใช่งานของAdmovioหรือไฟล์เสีย")
+		return nil, errors.New("เปิดไฟล์นี้ไม่ได้ ไม่ใช่งานของ Admovio หรือไฟล์เสีย")
 	}
 	defer z.Close()
-	var doc []byte
+	broken := errors.New("ไฟล์งานเสียหรือใหญ่เกินไป")
 	var left int64 = maxProject
-	for _, f := range z.File {
-		n, ok := strings.CutPrefix(f.Name, "assets/")
-		if f.Name != "project.json" && (!ok || !assetName.MatchString(n)) {
-			continue
-		}
+	read := func(f *zip.File) ([]byte, error) {
 		r, err := f.Open()
 		if err != nil {
-			return nil, err
+			return nil, broken
 		}
+		defer r.Close()
 		b, err := io.ReadAll(io.LimitReader(r, left+1))
-		r.Close()
 		if left -= int64(len(b)); err != nil || left < 0 {
-			return nil, errors.New("ไฟล์งานเสียหรือใหญ่เกินไป")
+			return nil, broken
 		}
-		if ok {
-			err = writeFrom(a.dir("assets", n), bytes.NewReader(b))
-		} else {
-			doc = b
-		}
-		if err != nil {
-			return nil, err
+		return b, nil
+	}
+	var doc []byte
+	media := map[string]*zip.File{}
+	for _, f := range z.File {
+		if n, ok := strings.CutPrefix(f.Name, "assets/"); ok {
+			media[n] = f
+		} else if f.Name == "project.json" {
+			if doc, err = read(f); err != nil {
+				return nil, err
+			}
 		}
 	}
 	if !json.Valid(doc) {
 		return nil, errors.New("ไฟล์งานไม่มีข้อมูลโปรเจ็กต์")
 	}
+	names, err := assetFiles(doc) // รับเฉพาะไฟล์ที่แผนงานใช้
+	if err != nil {
+		return nil, err
+	}
+	slices.Sort(names)
+	clash, sums := map[string]string{}, map[string]string{}
+	for _, n := range names {
+		if f := media[n]; f != nil {
+			id := n[:strings.IndexAny(n, "-.")]
+			sums[id] += fmt.Sprintf("%s %d %08x\n", n, f.UncompressedSize64, f.CRC32)
+			if p := a.dir("assets", n); exists(p) && !sameFile(p, f) {
+				clash[id] = ""
+			}
+		}
+	}
+	for id := range clash {
+		h := sha256.Sum256([]byte(sums[id])) // เปิดงานเดิมซ้ำได้รหัสเดิม
+		clash[id] = "r" + hex.EncodeToString(h[:12])
+	}
+	if len(clash) > 0 {
+		if doc, err = renameAssets(doc, clash); err != nil {
+			return nil, err
+		}
+	}
+	for _, n := range names {
+		f := media[n]
+		if f == nil {
+			continue
+		}
+		if id := n[:strings.IndexAny(n, "-.")]; clash[id] != "" {
+			n = clash[id] + n[len(id):]
+		}
+		p := a.dir("assets", n)
+		if exists(p) {
+			if !sameFile(p, f) {
+				return nil, broken
+			}
+			now := time.Now()
+			os.Chtimes(p, now, now)
+			continue
+		}
+		b, err := read(f)
+		if err == nil {
+			err = writeFrom(p, bytes.NewReader(b))
+		}
+		if err != nil {
+			return nil, err
+		}
+	}
 	a.remember(path)
 	return obj{"doc": json.RawMessage(doc), "path": path}, nil
+}
+
+// sameFile เทียบไฟล์ในเครื่องกับไฟล์ในงานด้วยขนาดและ CRC
+func sameFile(p string, f *zip.File) bool {
+	b, err := os.ReadFile(p)
+	return err == nil && uint64(len(b)) == f.UncompressedSize64 && crc32.ChecksumIEEE(b) == f.CRC32
+}
+
+// renameAssets เปลี่ยนรหัสสื่อในแผนงาน เฉพาะช่องที่อ้างถึงสื่อ ข้อความของผู้ใช้ไม่ถูกแตะ
+func renameAssets(doc []byte, to map[string]string) ([]byte, error) {
+	var d map[string]any
+	if err := json.Unmarshal(doc, &d); err != nil {
+		return nil, err
+	}
+	keys := func(v any) {
+		m, _ := v.(map[string]any)
+		for id, n := range to {
+			if x, ok := m[id]; ok {
+				delete(m, id)
+				m[n] = x
+			}
+		}
+	}
+	name := func(v any) any {
+		if s, ok := v.(string); ok && to[s] != "" {
+			return to[s]
+		}
+		return v
+	}
+	set := func(m map[string]any, ks ...string) {
+		for _, k := range ks {
+			if v, ok := m[k]; ok {
+				m[k] = name(v)
+			}
+		}
+	}
+	keys(d["assets"])
+	s, _ := d["S"].(map[string]any)
+	keys(s["blur"])
+	set(s, "logo", "music")
+	pics, _ := s["pics"].([]any)
+	for i := range pics {
+		pics[i] = name(pics[i])
+	}
+	scenes, _ := s["scenes"].([]any)
+	for _, x := range scenes {
+		m, _ := x.(map[string]any)
+		set(m, "asset", "asset2", "snd")
+	}
+	return json.Marshal(d)
 }
 
 // recent คืนงานที่เปิดหรือบันทึกล่าสุดซึ่งไฟล์ยังอยู่
