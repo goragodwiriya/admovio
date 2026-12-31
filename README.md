@@ -11,6 +11,7 @@ go install github.com/wailsapp/wails/v2/cmd/wails@v2.17.4   # ใช้ทำไ
 packaging/build.sh linux      # dist/admovio_*_amd64.deb
 packaging/build.sh windows    # dist/Admovio-*-windows-x64.exe
 go test -tags dev,webkit2_41 .
+go build -tags dev,webkit2_41 -o dist/admovio-dev . && node tests/ui.mjs dist/admovio-dev   # ทดสอบหน้าจอ ใช้ Chrome
 ```
 
 ## ให้ Kit หรือผู้ช่วย AI อื่นสั่งงาน
@@ -26,7 +27,7 @@ go test -tags dev,webkit2_41 .
 | ไฟล์ | หน้าที่ |
 |---|---|
 | `ui/scene.js` | วาดฉาก ใช้ทั้งตัวอย่างและไฟล์จริง |
-| `ui/themes.js` | สไตล์ แบบฉาก และแม่แบบทั้งคลิป เพิ่มแม่แบบใหม่ที่ `TEMPLATES` |
+| `ui/themes.js` | สไตล์ แบบฉาก และแม่แบบทั้งคลิป เพิ่มแม่แบบใหม่ที่ `TEMPLATES` และเพิ่มชื่อใน `mcp.go` |
 | `ui/svgmove.js` | SVG เคลื่อนไหวแบบ SMIL และ CSS ทีละเฟรม |
 | `ui/export.js` | เสียง เพลงในตัว และการส่งออก MP4 |
 | `ui/ai.js` | แชตกับ AI วางเรื่อง แก้ฉาก วาด SVG เสียงพากย์ และงานจาก MCP |

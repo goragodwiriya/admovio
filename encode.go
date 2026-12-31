@@ -9,6 +9,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"strconv"
+	"strings"
 	"sync"
 	"time"
 )
@@ -68,6 +69,7 @@ type encoder struct {
 	in        io.WriteCloser
 	errs      bytes.Buffer
 	out, part string
+	mix       string
 	buf, yuv  []byte
 	w, h      int
 	frames    int
@@ -75,6 +77,27 @@ type encoder struct {
 
 func partOf(path string) string {
 	return filepath.Join(filepath.Dir(path), "."+filepath.Base(path)+".part.mp4")
+}
+
+// place ย้ายไฟล์ที่ทำเสร็จไปที่ปลายทาง ถ้าทับไม่ได้ เช่น คลิปเดิมเปิดค้างอยู่ จะใช้ชื่อข้าง ๆ แทน งานที่เรนเดอร์แล้วจึงไม่หาย
+func place(part, out string) (string, error) {
+	err := os.Rename(part, out)
+	if err == nil {
+		return out, nil
+	}
+	ext := filepath.Ext(out)
+	for i := 2; i < 100; i++ {
+		alt := fmt.Sprintf("%s (%d)%s", strings.TrimSuffix(out, ext), i, ext)
+		if exists(alt) {
+			continue
+		}
+		if os.Rename(part, alt) == nil {
+			return alt, nil
+		}
+		break
+	}
+	os.Remove(part)
+	return "", err
 }
 
 func checkOut(path string) error {
@@ -89,7 +112,7 @@ func checkOut(path string) error {
 	return nil
 }
 
-func (e *encoder) start(path string, w, h, fps int, soft bool, root string) (any, error) {
+func (e *encoder) start(path string, w, h, fps int, soft bool, mix string) (any, error) {
 	e.cancel()
 	e.mu.Lock()
 	defer e.mu.Unlock()
@@ -105,7 +128,7 @@ func (e *encoder) start(path string, w, h, fps int, soft bool, root string) (any
 	}
 	a := append([]string{"-v", "error", "-nostdin", "-y"}, c.pre...)
 	a = append(a, "-f", "rawvideo", "-pix_fmt", "yuv420p", "-color_range", "tv", "-colorspace", "bt709", "-s", fmt.Sprintf("%dx%d", w, h), "-r", strconv.Itoa(fps), "-i", "pipe:0",
-		"-f", "s16le", "-ar", "48000", "-ac", "2", "-i", filepath.Join(root, "mix.pcm"),
+		"-f", "s16le", "-ar", "48000", "-ac", "2", "-i", mix,
 		"-map", "0:v", "-map", "1:a", "-vf", c.vf, "-c:v", c.name)
 	a = append(append(a, c.out...), "-g", strconv.Itoa(fps*2), "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv",
 		"-c:a", "aac", "-b:a", "160k", "-shortest", "-movflags", "+faststart", partOf(path))
@@ -120,7 +143,7 @@ func (e *encoder) start(path string, w, h, fps int, soft bool, root string) (any
 		e.cmd = nil
 		return nil, err
 	}
-	e.out, e.part, e.frames, e.w, e.h = path, partOf(path), 0, w, h
+	e.out, e.part, e.mix, e.frames, e.w, e.h = path, partOf(path), mix, 0, w, h
 	if len(e.buf) != w*h*4 {
 		e.buf, e.yuv = make([]byte, w*h*4), make([]byte, w*h*3/2)
 	}
@@ -159,19 +182,20 @@ func (e *encoder) end() (any, error) {
 	e.in.Close()
 	err := e.cmd.Wait()
 	e.cmd = nil
+	os.Remove(e.mix)
 	if err != nil {
 		os.Remove(e.part)
 		return nil, errors.New("เข้ารหัสไม่สำเร็จ " + tail(e.errs.Bytes()))
 	}
-	if err = os.Rename(e.part, e.out); err != nil {
-		os.Remove(e.part)
-		return nil, err
-	}
-	st, err := os.Stat(e.out)
+	out, err := place(e.part, e.out)
 	if err != nil {
 		return nil, err
 	}
-	return obj{"frames": e.frames, "bytes": st.Size()}, nil
+	st, err := os.Stat(out)
+	if err != nil {
+		return nil, err
+	}
+	return obj{"frames": e.frames, "bytes": st.Size(), "path": out}, nil
 }
 
 func (e *encoder) cancel() {
@@ -186,14 +210,15 @@ func (e *encoder) cancel() {
 	e.cmd = nil
 	time.Sleep(20 * time.Millisecond)
 	os.Remove(e.part)
+	os.Remove(e.mix)
 }
 
-// chunk รับ MP4 ที่หน้าจอเข้ารหัสเองแล้ว (ทางของ Windows)
-func (e *encoder) chunk(path string, off int64, r io.Reader, last bool) error {
+// chunk รับ MP4 ที่หน้าจอเข้ารหัสเองแล้ว (ทางของ Windows) ก้อนสุดท้ายคืนชื่อไฟล์ที่บันทึกจริง
+func (e *encoder) chunk(path string, off int64, r io.Reader, last bool) (string, error) {
 	e.mu.Lock()
 	defer e.mu.Unlock()
 	if err := checkOut(path); err != nil {
-		return err
+		return "", err
 	}
 	flag := os.O_WRONLY | os.O_CREATE
 	if off == 0 {
@@ -201,7 +226,7 @@ func (e *encoder) chunk(path string, off int64, r io.Reader, last bool) error {
 	}
 	f, err := os.OpenFile(partOf(path), flag, 0o644)
 	if err != nil {
-		return err
+		return "", err
 	}
 	if _, err = f.Seek(off, io.SeekStart); err == nil {
 		_, err = io.Copy(f, r)
@@ -209,11 +234,12 @@ func (e *encoder) chunk(path string, off int64, r io.Reader, last bool) error {
 	if e := f.Close(); err == nil {
 		err = e
 	}
-	if err == nil && last {
-		err = os.Rename(partOf(path), path)
-	}
 	if err != nil {
 		os.Remove(partOf(path))
+		return "", err
 	}
-	return err
+	if last {
+		return place(partOf(path), path)
+	}
+	return path, nil
 }

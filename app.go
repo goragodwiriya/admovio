@@ -14,6 +14,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"runtime"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -79,6 +80,9 @@ func isProject(p string) bool {
 }
 
 func (a *App) dir(p ...string) string { return filepath.Join(append([]string{a.root}, p...)...) }
+
+// mix คือเสียงรวมของการส่งออก แยกตามโปรเซส งานจาก MCP จึงไม่ทับเสียงของหน้าต่างที่เปิดอยู่
+func (a *App) mix() string { return a.dir(fmt.Sprintf("mix-%d.pcm", os.Getpid())) }
 
 // ชื่อไฟล์ที่ยอมรับ ไม่มี / หรือ .. จึงออกนอกโฟลเดอร์ไม่ได้
 var assetName = regexp.MustCompile(`^[a-z0-9]{1,40}(-\d{4})?\.(img|jpg|snd|svg)$`)
@@ -163,20 +167,23 @@ func (a *App) route(w http.ResponseWriter, r *http.Request, p string) (any, erro
 		if r.Method == http.MethodPost {
 			return obj{"ok": true}, writeFrom(a.dir("auto.json"), r.Body)
 		}
-		if a.job != nil || a.initial != "" {
-			f := a.initial
-			if a.job != nil {
-				f = a.job.In
-			}
-			a.initial = ""
-			return a.openProject(f)
+		if a.job != nil {
+			return a.openProject(a.job.In)
 		}
+		// open บอกหน้าจอว่ามีไฟล์รอเปิด หน้าจอถามเรื่องงานที่ยังไม่บันทึกก่อนแล้วค่อยขอ initial
+		open := a.initial != ""
 		b, err := os.ReadFile(a.dir("auto.json"))
 		if err != nil || !json.Valid(b) {
-			return obj{}, nil
+			return obj{"open": open}, nil
 		}
 		a.tidy(b)
-		return obj{"doc": json.RawMessage(b)}, nil
+		return obj{"doc": json.RawMessage(b), "open": open}, nil
+	case "initial":
+		f := a.initial
+		if a.initial = ""; f == "" {
+			return obj{}, nil
+		}
+		return a.openProject(f)
 	case "recent":
 		return obj{"list": a.recent()}, nil
 	case "recent/open":
@@ -203,11 +210,11 @@ func (a *App) route(w http.ResponseWriter, r *http.Request, p string) (any, erro
 				return obj{}, err
 			}
 		}
-		err = a.saveProject(f, b)
+		missing, err := a.saveProject(f, b)
 		if err == nil {
 			a.remember(f)
 		}
-		return obj{"path": f}, err
+		return obj{"path": f, "missing": missing}, err
 	case "where":
 		if q.Get("k") == "cover" {
 			f, err := a.ask("cover", q.Get("name")+".jpg", ".jpg")
@@ -222,9 +229,9 @@ func (a *App) route(w http.ResponseWriter, r *http.Request, p string) (any, erro
 		return nil, a.pcm(w, r.Body)
 	case "x/start":
 		n := func(k string) int { v, _ := strconv.Atoi(q.Get(k)); return v }
-		return a.enc.start(q.Get("path"), n("w"), n("h"), n("fps"), q.Get("soft") == "1", a.dir())
+		return a.enc.start(q.Get("path"), n("w"), n("h"), n("fps"), q.Get("soft") == "1", a.mix())
 	case "x/audio":
-		return obj{}, writeFrom(a.dir("mix.pcm"), r.Body)
+		return obj{}, writeFrom(a.mix(), r.Body)
 	case "x/frame":
 		n, _ := strconv.Atoi(q.Get("n"))
 		return obj{}, a.enc.frame(r.Body, n)
@@ -232,7 +239,8 @@ func (a *App) route(w http.ResponseWriter, r *http.Request, p string) (any, erro
 		return a.enc.end()
 	case "x/file":
 		off, _ := strconv.ParseInt(q.Get("off"), 10, 64)
-		return obj{}, a.enc.chunk(q.Get("path"), off, r.Body, q.Get("last") == "1")
+		f, err := a.enc.chunk(q.Get("path"), off, r.Body, q.Get("last") == "1")
+		return obj{"path": f}, err
 	case "x/cancel":
 		a.enc.cancel()
 		return obj{}, nil
@@ -369,14 +377,36 @@ func (a *App) tidy(doc []byte) {
 			os.Remove(a.dir("assets", e.Name()))
 		}
 	}
+	// ไฟล์พักที่ค้างจากครั้งที่โปรแกรมดับกลางทาง
+	for _, p := range []string{"in-*", "mix-*.pcm", "mix.pcm"} {
+		l, _ := filepath.Glob(a.dir(p))
+		for _, f := range l {
+			if i, err := os.Stat(f); err == nil && time.Since(i.ModTime()) > 24*time.Hour {
+				os.Remove(f)
+			}
+		}
+	}
 }
 
-func (a *App) saveProject(path string, doc []byte) error {
-	files, err := assetFiles(doc)
+// saveProject คืนรหัสของสื่อที่ไฟล์หายไป งานส่วนที่เหลือยังบันทึกได้ตามปกติ
+func (a *App) saveProject(path string, doc []byte) ([]string, error) {
+	all, err := assetFiles(doc)
 	if err != nil {
-		return err
+		return nil, err
+	}
+	var files, missing []string
+	for _, n := range all {
+		if exists(a.dir("assets", n)) {
+			files = append(files, n)
+			continue
+		}
+		id := n[:strings.IndexAny(n, "-.")]
+		if !slices.Contains(missing, id) {
+			missing = append(missing, id)
+		}
 	}
 	pr, pw := io.Pipe()
+	defer pr.Close() // เขียนปลายทางไม่ได้ ตัวบีบอัดต้องหยุดด้วย
 	go func() {
 		z := zip.NewWriter(pw)
 		w, err := z.Create("project.json")
@@ -389,7 +419,6 @@ func (a *App) saveProject(path string, doc []byte) error {
 			}
 			var b []byte
 			if b, err = os.ReadFile(a.dir("assets", n)); err != nil {
-				err = errors.New("ไฟล์ภาพหรือเสียงของงานหายไป")
 				break
 			}
 			var w io.Writer
@@ -402,7 +431,7 @@ func (a *App) saveProject(path string, doc []byte) error {
 		}
 		pw.CloseWithError(err)
 	}()
-	return writeUser(path, pr)
+	return missing, writeUser(path, pr)
 }
 
 // projectDoc อ่านเฉพาะแผนฉากในไฟล์งาน
@@ -519,9 +548,18 @@ func (a *App) pcm(w http.ResponseWriter, body io.Reader) error {
 	if _, err := exec.LookPath("ffmpeg"); err != nil {
 		return errors.New("no-ffmpeg")
 	}
-	t := a.dir("in-pcm")
+	// ชื่อไม่ซ้ำ คำขอที่มาพร้อมกันจึงไม่ได้เสียงของกันและกัน
+	f, err := os.CreateTemp(a.dir(), "in-pcm-*")
+	if err != nil {
+		return err
+	}
+	t := f.Name()
 	defer os.Remove(t)
-	if err := writeFrom(t, body); err != nil {
+	_, err = io.Copy(f, body)
+	if e := f.Close(); err == nil {
+		err = e
+	}
+	if err != nil {
 		return err
 	}
 	c := exec.Command("ffmpeg", "-v", "error", "-nostdin", "-i", t, "-t", "900", "-vn", "-f", "s16le", "-ar", "48000", "-ac", "2", "-")
