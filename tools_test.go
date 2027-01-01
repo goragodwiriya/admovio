@@ -89,18 +89,27 @@ func TestSubtitleFile(t *testing.T) {
 	}
 }
 
-// ผู้ช่วย AI ต้องไม่เขียนทับไฟล์ซับเดิมโดยไม่ได้ถามผู้ใช้
-func TestMCPSubtitleExists(t *testing.T) {
+// ผู้ช่วย AI ต้องไม่เขียนทับไฟล์ซับหรือภาพปกเดิมโดยไม่ได้ถามผู้ใช้
+func TestMCPExtraFileExists(t *testing.T) {
 	a := testApp(t)
-	d := t.TempDir()
-	f := filepath.Join(d, "คลิป.srt")
-	os.WriteFile(f, []byte("ของเดิม"), 0o600)
-	args, _ := json.Marshal(obj{"name": "x", "scenes": []obj{}, "output": filepath.Join(d, "คลิป.mp4"), "subtitle_file": true})
-	if _, err := a.tool("create_video", args); err == nil || !strings.Contains(err.Error(), "คลิป.srt exists") {
-		t.Errorf("ได้ %v", err)
-	}
-	if b, _ := os.ReadFile(f); string(b) != "ของเดิม" {
-		t.Error("ไฟล์ซับเดิมเปลี่ยน")
+	for _, c := range []struct {
+		name string
+		opt  obj
+	}{{"คลิป.srt", obj{"subtitle_file": true}}, {"คลิป.jpg", obj{"cover": obj{"title": "พาดหัว"}}}} {
+		d := t.TempDir()
+		f := filepath.Join(d, c.name)
+		os.WriteFile(f, []byte("ของเดิม"), 0o600)
+		v := obj{"name": "x", "scenes": []obj{}, "output": filepath.Join(d, "คลิป.mp4")}
+		for k, x := range c.opt {
+			v[k] = x
+		}
+		args, _ := json.Marshal(v)
+		if _, err := a.tool("create_video", args); err == nil || !strings.Contains(err.Error(), c.name+" exists") {
+			t.Errorf("%s ได้ %v", c.name, err)
+		}
+		if b, _ := os.ReadFile(f); string(b) != "ของเดิม" {
+			t.Errorf("%s เดิมเปลี่ยน", c.name)
+		}
 	}
 }
 

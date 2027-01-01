@@ -126,4 +126,13 @@ var en = map[string]string{
 	"ไฟล์นี้ไม่ใช่ไฟล์สำรองของ Admovio หรือไฟล์เสีย":     "This is not an Admovio backup, or the file is damaged",
 	"ไฟล์สำรองนี้มาจากรุ่นที่ใหม่กว่า อัปเดตโปรแกรมก่อน": "This backup is from a newer version. Update Admovio first",
 	"เลือกไฟล์สำรองก่อน":                                 "Choose a backup file first",
+	// เอกสารและภาพปก
+	"ไฟล์นี้เป็นแบบเก่าหรือมีรหัสผ่าน เปิดใน Word หรือ PowerPoint แล้วบันทึกเป็น .docx หรือ .pptx ก่อน": "This file is in an old format or has a password. Open it in Word or PowerPoint and save it as .docx or .pptx first",
+	"เปิดเอกสารนี้ไม่ได้ ไฟล์อาจเสีย":                                                                   "This document could not be opened. The file may be damaged",
+	"ใช้ไฟล์ .pdf, .docx, .pptx, .txt หรือ .md":                                                         "Use a .pdf, .docx, .pptx, .txt or .md file",
+	"เอกสารนี้ไม่มีข้อความให้อ่าน":                                                                      "This document has no text to read",
+	"โน้ตผู้บรรยาย":                     "Speaker notes",
+	"เอกสารใหญ่เกิน 80 MB":              "The document is larger than 80 MB",
+	"บอกก่อนว่าอยากได้ภาพอะไร":          "Say what the picture should show first",
+	"AI ไม่ได้ส่งภาพกลับมา ลองอีกครั้ง": "AI sent no picture back. Try again",
 }

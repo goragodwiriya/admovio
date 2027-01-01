@@ -2,6 +2,18 @@
 
 Admovio makes short promo videos for people who don't edit video. Tell AI what clip you want, or pick one of 32 templates and type your own words. You get an MP4 in landscape, portrait, 4:5 or square.
 
+## New in 0.12.0
+
+- **Clips from a document.** Add a PDF, Word, PowerPoint or text file and choose the pages to use. AI plans an explainer or a promo from them. Scanned pages are read as pictures.
+- **A long topic in 3 to 5 episodes.** AI outlines the series, you edit it, and the app makes one episode after another with the same look and the same pictures.
+- **Cover pictures.** AI writes four headlines and draws a background. The app sets the text itself, so you can fix every word. You can also use your own picture, and save the cover in any of the four sizes.
+- **Pronunciation.** Tell the app how a name or term is said. The narration follows it, and the text on screen stays as you wrote it. Your brand remembers it for the next clip.
+- **Two voices.** Have AI write the narration as a conversation between two people, or choose the voice of each scene yourself.
+- **New diagrams.** Timelines, cycles and stacked layers, plus a code scene that highlights the lines being explained.
+- **YouTube chapters,** ready to copy into the video description. No AI needed.
+- **Translations that keep the length.** If the translated clip would run over, the script is shortened in the same step.
+- **Thai lines break between words.** A list of 26,000 Thai words keeps compound and borrowed words whole, and you can add your own.
+
 ## New in 0.11.0
 
 - **Clips that fit the length you asked for.** When a clip runs over, the app says by how much. Press *Fit to length* and AI shortens only the longest scenes and voices only those again. In a real test, a 108-second clip came down to 89 seconds for a 90-second target, for under 1 baht.
@@ -84,6 +96,18 @@ This is an early version. On Windows it passes automated tests but has had littl
 **[หน้าแนะนำ มีคลิปให้ลองทำในหน้าเว็บ](https://goragodwiriya.github.io/admovio/)**
 
 Admovio เป็นโปรแกรมทำวิดีโอสั้นสำหรับคนที่ตัดต่อไม่เป็น เล่าให้ AI ฟังว่าอยากได้คลิปอะไร หรือเลือกจาก 32 แม่แบบแล้วใส่ข้อความเอง ได้ไฟล์ MP4 แนวนอน แนวตั้ง 4:5 หรือจัตุรัส
+
+### ใหม่ในรุ่น 0.12.0
+
+- **ทำคลิปจากเอกสาร** ใส่ไฟล์ PDF, Word, PowerPoint หรือไฟล์ข้อความ เลือกหน้าที่จะใช้ แล้ว AI วางเป็นคลิปสอนหรือคลิปโปรโมต หน้าที่สแกนมา AI อ่านจากภาพ
+- **แบ่งเรื่องยาวเป็น 3 ถึง 5 ตอน** AI วางเค้าทั้งชุดให้แก้ก่อน แล้วโปรแกรมทำต่อกันทีละตอน ทุกตอนหน้าตาเหมือนกันและใช้ภาพชุดเดียวกัน
+- **ภาพปก** AI คิดพาดหัวให้สี่แบบและวาดพื้นหลัง ตัวหนังสือโปรแกรมวางเอง จึงแก้ได้ทุกคำ ใช้ภาพของคุณเองก็ได้ บันทึกได้ครบทั้งสี่ขนาด
+- **กำหนดคำอ่าน** บอกว่าชื่อหรือศัพท์อ่านว่าอย่างไร เสียงพากย์อ่านตามนั้น ตัวหนังสือบนจอยังเป็นคำเดิม แบรนด์จำไว้ใช้กับคลิปหน้าให้ด้วย
+- **สองเสียง** ให้ AI เขียนบทพากย์เป็นสองคนคุยกัน หรือเลือกเสียงเองทีละฉาก
+- **แผนภาพแบบใหม่** มีเส้นเวลา วงจร และชั้นซ้อนกัน กับฉากโค้ดที่เน้นบรรทัดที่กำลังอธิบาย
+- **สารบัญ YouTube** พร้อมคัดลอกไปวางในคำอธิบายวิดีโอ ไม่ใช้ AI
+- **แปลแล้วยาวเท่าเดิม** ถ้าแปลแล้วยาวเกิน บทถูกย่อให้ในขั้นตอนเดียวกัน
+- **ขึ้นบรรทัดใหม่ไม่ผ่ากลางคำ** ใช้รายการคำไทย 26,000 คำ คำประสมและคำยืมจึงอยู่ครบคำ เพิ่มคำของคุณเองได้
 
 ### ใหม่ในรุ่น 0.11.0
 

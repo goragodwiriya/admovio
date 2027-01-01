@@ -35,12 +35,25 @@ Choose *Explainer, fully animated* on the first page and type what you want to t
 - **Picture library.** In the diagram window, press *Save all to picture library* and use the same pictures in other clips. Their main and accent colors change to match the new clip. AI looks in the library first when it plans an explainer, so you don't pay to draw the same thing twice. You can add your own SVG and picture files on the *Pictures* page.
 - **Fact check.** *Check facts* makes AI read every line again. It lists what is wrong, misleading or uncertain, with new text you can accept or ignore. Add up to two links you trust and it compares the clip with those pages. A quote is shown only if it really appears on the page. AI can still miss mistakes.
 - **Sounds.** New explainers have quiet sounds when pictures appear and arrows arrive. Turn them off in the *Whole clip* tab.
+- **Layouts.** Besides the usual flow, a diagram can be a timeline, a cycle or stacked layers. AI picks one, and you can change it in the *This scene* tab.
+- **Code.** A code scene shows up to 4,000 characters of code and highlights the lines being explained. Long code scrolls by itself.
 - **Without AI.** *Build a diagram yourself* starts with three empty parts. Add your own SVG or picture to each.
 
-## Length and language
+## Documents, series and covers
+
+- **From a document.** Press *Add a document* on the first page and choose a PDF, `.docx`, `.pptx`, `.txt` or `.md` file. Pick the pages and the pictures to use, then send. AI reads up to 24,000 characters for one clip. Pages that are scans have no text, so AI reads pictures of them, up to 12 pages. Files with a password have to be saved without one first.
+- **Episodes.** *Split into episodes, and your series* divides a long topic or document into 3 to 5 explainers. Edit the outline first. Then the app makes one episode at a time, each as its own project, and later episodes use the pictures of earlier ones. If one fails, the finished ones stay and you can go on from there.
+- **Cover picture.** In the *Whole clip* tab, AI writes four headlines and draws a background, and shows the estimated price first. The app sets the headline itself, so you can edit it and it stays sharp. The background can also be your own picture, a part of your diagram or a whole scene, which needs no AI. Save it as a JPG in landscape, portrait, 4:5 or square.
+- **YouTube chapters.** *Captions and chapters* lists the time of each topic, ready to paste into the video description. YouTube needs at least three chapters of 10 seconds or more.
+
+## Length, language and voice
 
 - **Fit to length.** If a clip runs more than a few seconds over the length you chose, the app says so. *Fit to length* first cuts silence, then AI shortens the longest scenes and only those are voiced again. Sound you recorded yourself is never replaced. One undo brings everything back.
-- **Translate.** *Translate* in the *Whole clip* tab makes a Thai clip English, or an English clip Thai, as a new project. Titles, labels, subtitles and narration are translated. The pictures stay the same, so text inside a screenshot or a photo is not translated.
+- **Translate.** *Translate* in the *Whole clip* tab makes a Thai clip English, or an English clip Thai, as a new project. Titles, labels, subtitles and narration are translated. The narration is kept to the length of the original unless you choose another one. The pictures stay the same, so text inside a screenshot or a photo is not translated.
+
+- **Two voices.** Tick *Two voices talking* before you send and AI writes the narration as a conversation: one person asks, the other explains. You can also choose the voice of each scene yourself.
+- **Pronunciation.** In *Pronunciation and special words*, write how a name or term is said, such as nginx = engine x. Only the narration changes. The text on screen and the subtitles keep your spelling. With a brand, the list is used in its next clips too.
+- **Thai line breaks.** Thai has no spaces between words, so the app uses a list of 26,000 words to avoid breaking a line inside one. Words you add to the list above are never split.
 
 ## Brands, sizes and batches
 
@@ -70,6 +83,7 @@ Choose *Explainer, fully animated* on the first page and type what you want to t
 
 - AI runs through [OpenRouter](https://openrouter.ai) with your own key. The app shows an estimated price first, and stops when one clip passes a limit you set (10 baht to start with). You can add a monthly limit too.
 - When you use AI, your story, the script and the words in the scenes go to OpenRouter and the model provider. Pictures you attach in the chat are reduced and sent too, unless you untick *Show my pictures to AI*.
+- When you add a document, the text of the pages you chose and the pictures you ticked are sent. A cover sends the story and the text of the clip, and then a description of the background.
 - The sound of a video goes to OpenRouter to be turned into text when you press *Make subtitles from speech*. In the chat it also happens for videos you attach. The box then reads *Send pictures and video sound to AI*, and no sound is sent if you untick it.
 - What the AI remembers about the topic, the text and pictures of a web page you link to, and what it finds in your knowledge base are sent the same way.
 - A fact check also sends the text of the pages you link to for it. The names of the pictures in your library are sent when AI plans an explainer.
@@ -80,7 +94,7 @@ Choose *Explainer, fully animated* on the first page and type what you want to t
 
 ## Let an AI assistant make clips
 
-`admovio mcp` is an MCP server over stdio with the tools `preview_video`, `create_video` and `read_project`. Give `brand` the name of a saved brand to use its look, `media_start` to begin partway through a long video, and `subtitle_words` for word-by-word subtitles. Videos are silent unless you set `media_sound`, and `ai_subtitles` makes subtitles from what is said in them, which uses AI. Set `kind` to `teach` for an animated explainer: list the pictures in `parts`, as SVG text, a file, or the name of a picture in the user's library, and show them step by step in scenes of type `board`. `ai_draw` lets Admovio's AI draw the parts that have no picture, and `subtitle_file` also saves an `.srt`. Admovio draws in a hidden window, so you need to be logged in to the desktop. On a Linux computer without a screen, install `xvfb`.
+`admovio mcp` is an MCP server over stdio with the tools `preview_video`, `create_video` and `read_project`. Give `brand` the name of a saved brand to use its look, `media_start` to begin partway through a long video, and `subtitle_words` for word-by-word subtitles. Videos are silent unless you set `media_sound`, and `ai_subtitles` makes subtitles from what is said in them, which uses AI. Set `kind` to `teach` for an animated explainer: list the pictures in `parts`, as SVG text, a file, or the name of a picture in the user's library, and show them step by step in scenes of type `board`. `ai_draw` lets Admovio's AI draw the parts that have no picture, and `subtitle_file` also saves an `.srt`. `look` sets the layout of a diagram, and a scene of type `code` takes `code` and the `lines` to highlight. `pronounce` says how words are read, `speaker` and `second_voice` give a scene another voice, and `cover` saves a cover picture next to the video. The result also lists YouTube chapters. Admovio draws in a hidden window, so you need to be logged in to the desktop. On a Linux computer without a screen, install `xvfb`.
 
 ```json
 {"mcpServers": {"admovio": {"command": "/usr/bin/admovio", "args": ["mcp"]}}}
@@ -110,10 +124,13 @@ node tests/manage.mjs dist/admovio-dev
 node tests/daily.mjs dist/admovio-dev
 node tests/teach.mjs dist/admovio-dev
 node tests/tools.mjs dist/admovio-dev
+node tests/studio.mjs dist/admovio-dev
 node tests/site.mjs dist/site
 ```
 
 Pictures on the website come from the app: `node packaging/site-shots.mjs dist/admovio-dev`, then `node packaging/site-clip.mjs dist/admovio`.
+
+`ui/words.js` and pdf.js in `ui/vendor` are made by `packaging/thai-words.mjs` and `packaging/pdfjs.mjs`. Each script says where its source comes from.
 
 Release: change `version` in `main.go` and the text in `.github/release.md`, commit, then push the tag `v<version>`. CI builds, tests and publishes the files. The website is published on every push to `main` that changes it.
 
@@ -128,6 +145,11 @@ Release: change `version` in `main.go` and the text in `.github/release.md`, com
 | `ui/library.js` `projects.go` | The project library, the trash and real AI cost |
 | `ui/spend.js` `spend.go` | The AI spending log and the monthly limit |
 | `ui/board.js` | Diagram scenes of explainer clips, and saving them as SVG |
+| `ui/look.js` | Timeline, cycle and layer diagrams, and code scenes |
+| `ui/doc.js` `docs.go` | Reading PDF, Word and PowerPoint files |
+| `ui/series.js` | Series of episodes |
+| `ui/cover.js` | Cover pictures |
+| `ui/say.js` `ui/words.js` | Pronunciation and the second voice, and the list of Thai words |
 | `ui/shelf.js` | The picture library |
 | `ui/fit.js` | Keeping a clip to the length the user chose |
 | `ui/text.js` | Translating a clip, and `.srt` files |
@@ -138,7 +160,7 @@ Release: change `version` in `main.go` and the text in `.github/release.md`, com
 | `ui/hear.js` | Subtitles from speech |
 | `ui/cut.js` `video.go` | Reading long videos and choosing a part |
 | `ui/brand.js` | Brands, and swapping words in a clip |
-| `ui/post.js` | Openings, captions and results |
+| `ui/post.js` | Openings, captions, YouTube chapters and results |
 | `ui/batch.js` `table.go` `update.go` | Clips from a table, and the new version notice |
 | `ui/know.js` `kb.go` `web.go` | Memory, the knowledge base over MCP, and reading web pages |
 | `ui/lang.js` `lang.go` | English for every text. The Thai text in the code is the key. Tests fail when one is missing |

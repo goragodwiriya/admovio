@@ -232,8 +232,8 @@ func (a *App) route(w http.ResponseWriter, r *http.Request, p string) (any, erro
 		return a.openProject(f)
 	case "spend":
 		return a.spendRoute(r)
-	case "memory", "brands", "plans", "pieces":
-		// ความจำของ AI ชุดแบรนด์ แผนโพสต์ และคลังภาพ หน้าจอเป็นผู้อ่านและเขียนทั้งก้อน
+	case "memory", "brands", "plans", "pieces", "series":
+		// ความจำของ AI ชุดแบรนด์ แผนโพสต์ คลังภาพ และชุดคลิปหลายตอน หน้าจอเป็นผู้อ่านและเขียนทั้งก้อน
 		f := a.dir(p + ".json")
 		if r.Method == http.MethodPost {
 			b, err := io.ReadAll(io.LimitReader(r.Body, 1<<20))
@@ -250,6 +250,15 @@ func (a *App) route(w http.ResponseWriter, r *http.Request, p string) (any, erro
 			return obj{}, nil
 		}
 		return json.RawMessage(b), nil
+	case "doc":
+		b, err := io.ReadAll(io.LimitReader(r.Body, docMax+1))
+		if err != nil {
+			return nil, err
+		}
+		if len(b) > docMax {
+			return nil, bad("เอกสารใหญ่เกิน 80 MB")
+		}
+		return readDoc(b)
 	case "table":
 		b, err := io.ReadAll(io.LimitReader(r.Body, 20<<20))
 		if err != nil {

@@ -12,7 +12,7 @@ const shPut=async(id,name)=>{const a=A[id];if(!a||a.bad||a.k!=='image'||onShelf(
 const tint=c=>blend(c,'#ffffff',.75).toLowerCase();
 const shTake=async p=>{const a=A[p.asset],M=new Map([[p.pri,S.pri],[p.acc,S.acc],[p.pri&&tint(p.pri),tint(S.pri)]].filter(([x,y])=>x&&x!==y.toLowerCase()));if(!a.svg||!M.size)return p.asset;const src=await svgSrc(a),x=src.replace(/#[0-9a-f]{6}\b/gi,c=>M.get(c.toLowerCase())||c);if(x===src)return p.asset;const n=await addMoving(new File([x],p.name,{type:'image/svg+xml'}),true).catch(()=>null);if(!n)return p.asset;n.draw=p.draw||undefined;return n.id};
 // รายการที่ให้ AI เลือกใช้ตอนวางแผนภาพ ชื่อสั้นพอให้รู้ว่าเป็นรูปอะไร
-const shelfText=()=>{shSent=SH.filter(p=>A[p.asset]?.svg).slice(0,60);return shSent.length?`คลังภาพที่วาดไว้แล้ว (ใช้เลขใน use):\n${shSent.map((p,i)=>`${i+1}. ${p.name}${p.draw&&p.draw!==p.name?` (${p.draw.slice(0,70)})`:''}`).join('\n')}\n\n`:''};
+const shelfText=()=>{shSent=[...EPX,...SH].filter((p,i,L)=>A[p.asset]?.svg&&L.findIndex(x=>x.asset===p.asset)===i).slice(0,60);return shSent.length?`คลังภาพที่วาดไว้แล้ว (ใช้เลขใน use):\n${shSent.map((p,i)=>`${i+1}. ${p.name}${p.draw&&p.draw!==p.name?` (${p.draw.slice(0,70)})`:''}`).join('\n')}\n\n`:''};
 // ใส่ภาพจากคลังให้ชิ้นที่ AI เลือกไว้ คืนรหัสชิ้นที่ใส่แล้ว
 const shFill=async lib=>{const ok=[];for(const[id,p]of Object.entries(lib)){const o=partOf(id);if(!o||!A[p.asset]||A[p.asset].bad)continue;o.asset=await shTake(p);o.draw=p.draw||o.draw;ok.push(id)}return ok};
 const shMatch=()=>{const k=shQ.trim().toLowerCase();return SH.filter(p=>!k||`${p.name} ${p.draw}`.toLowerCase().includes(k))};

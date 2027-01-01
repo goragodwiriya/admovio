@@ -23,7 +23,7 @@ const (
 	backupHead = "backup.json"
 )
 
-var backupFiles = []string{"brands.json", "memory.json", "plans.json", "pieces.json", "spend.jsonl"}
+var backupFiles = []string{"brands.json", "memory.json", "plans.json", "pieces.json", "series.json", "spend.jsonl"}
 
 func (a *App) backupRoute(p string, q url.Values) (any, error) {
 	switch p {
@@ -360,7 +360,7 @@ func mergeList(name string, old, in []byte, brands, plans *int) ([]byte, error) 
 	}
 	lx, _ := x["list"].([]any)
 	ly, _ := y["list"].([]any)
-	key := map[string]string{"brands.json": "id", "memory.json": "t", "plans.json": "b", "pieces.json": "asset"}[name]
+	key := map[string]string{"brands.json": "id", "memory.json": "t", "plans.json": "b", "pieces.json": "asset", "series.json": "id"}[name]
 	get := func(v any, k string) string { m, _ := v.(map[string]any); s, _ := m[k].(string); return s }
 	at := map[string]int{}
 	for i, v := range lx {

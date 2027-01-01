@@ -14,6 +14,7 @@ import (
 	"net/http"
 	"net/url"
 	"os"
+	"slices"
 	"strconv"
 	"strings"
 	"sync"
@@ -26,8 +27,9 @@ type settings struct {
 	Draft string  `json:"draft"`
 	Edit  string  `json:"edit"`
 	Voice string  `json:"voice"`
-	Hear  string  `json:"hear"` // ถอดเสียงพูดในคลิปเป็นข้อความ
-	Name  string  `json:"name"` // ชื่อเสียงพากย์
+	Hear  string  `json:"hear"`  // ถอดเสียงพูดในคลิปเป็นข้อความ
+	Image string  `json:"image"` // วาดพื้นหลังของภาพปก
+	Name  string  `json:"name"`  // ชื่อเสียงพากย์
 	Tone  string  `json:"tone"`
 	Cap   float64 `json:"cap"` // บาทต่อคลิป
 	// MonthCap คือบาทต่อเดือนรวมทุกคลิป 0 คือไม่จำกัด
@@ -43,7 +45,7 @@ type settings struct {
 }
 
 func defaults() settings {
-	return settings{Draft: "anthropic/claude-sonnet-5.6", Edit: "anthropic/claude-haiku-5.5", Voice: "google/gemini-3.8-flash-tts", Hear: "elevenlabs/scribe-v3", Name: "Kore",
+	return settings{Draft: "anthropic/claude-sonnet-5.6", Edit: "anthropic/claude-haiku-5.5", Voice: "google/gemini-3.8-flash-tts", Hear: "elevenlabs/scribe-v3", Image: "google/gemini-nano-banana-3", Name: "Kore",
 		Tone: toneTH, Cap: 10, Rate: 33.97, Lang: "th", Scope: "Admovio Clips"}
 }
 
@@ -130,7 +132,7 @@ func (a *App) aiRoute(p string, r *http.Request) (any, error) {
 			k, kb, at := s.Key, s.KB, s.Backup
 			s, d := in.settings, defaults()
 			s.Key, s.KB, s.Backup = k, kb, at
-			for _, v := range []struct{ to, or *string }{{&s.Draft, &d.Draft}, {&s.Edit, &d.Edit}, {&s.Voice, &d.Voice}, {&s.Hear, &d.Hear}, {&s.Name, &d.Name}, {&s.Scope, &d.Scope}} {
+			for _, v := range []struct{ to, or *string }{{&s.Draft, &d.Draft}, {&s.Edit, &d.Edit}, {&s.Voice, &d.Voice}, {&s.Hear, &d.Hear}, {&s.Image, &d.Image}, {&s.Name, &d.Name}, {&s.Scope, &d.Scope}} {
 				if *v.to = strings.TrimSpace(*v.to); *v.to == "" {
 					*v.to = *v.or
 				}
@@ -168,6 +170,8 @@ func (a *App) aiRoute(p string, r *http.Request) (any, error) {
 		return a.chat(r.Body)
 	case "ai/voice":
 		return a.voice(r.Body)
+	case "ai/image":
+		return a.image(r.Body)
 	case "ai/hear":
 		return a.hear(r.Body, r.URL.Query().Get("lang"))
 	}
@@ -326,7 +330,7 @@ func (a *App) voice(body io.Reader) (any, error) {
 		return nil, err
 	}
 	in.Text = strings.TrimSpace(in.Text)
-	if in.Text == "" || len([]rune(in.Text)) > 1000 {
+	if in.Text == "" || len([]rune(in.Text)) > 2000 { // คำอ่านที่ผู้ใช้ตั้งไว้ทำให้ยาวกว่าบทบนจอได้
 		return nil, bad("บทพากย์ว่างหรือยาวเกินไป")
 	}
 	s := a.load()
@@ -392,6 +396,54 @@ func (a *App) voice(body io.Reader) (any, error) {
 		cost = sec * 25 * 18e-6 // 25 โทเค็นต่อวินาที ราคาปี 2027
 	}
 	return obj{"id": id, "dur": dur, "cost": cost, "exact": exact, "gen": r.Header.Get("X-Generation-Id")}, nil
+}
+
+const (
+	imageWait = 3 * time.Minute
+	imageCost = .04 // ใช้เมื่อไม่รู้ยอดจริง ภาพ 1K หนึ่งภาพ ราคา 1 ม.ค. 2027
+)
+
+// image วาดภาพหนึ่งภาพ เก็บเป็นไฟล์ภาพของงาน ผู้ให้บริการไม่คิดเงินเมื่อวาดไม่เสร็จ จึงไม่ต้องนับคำขอที่ยกเลิก
+func (a *App) image(body io.Reader) (any, error) {
+	var in struct{ Prompt, Ratio string }
+	if err := json.NewDecoder(io.LimitReader(body, 1<<16)).Decode(&in); err != nil {
+		return nil, err
+	}
+	if in.Prompt = strings.TrimSpace(in.Prompt); in.Prompt == "" || !slices.Contains([]string{"16:9", "9:16", "4:5", "1:1"}, in.Ratio) {
+		return nil, bad("บอกก่อนว่าอยากได้ภาพอะไร")
+	}
+	ctx, done := a.begin(imageWait)
+	defer done()
+	r, err := a.call(ctx, "/images", obj{"model": a.load().Image, "prompt": in.Prompt, "aspect_ratio": in.Ratio})
+	if err != nil {
+		return nil, err
+	}
+	defer r.Body.Close()
+	var out struct {
+		Data []struct {
+			B64 []byte `json:"b64_json"`
+		}
+		Usage struct{ Cost float64 }
+	}
+	if err := json.NewDecoder(io.LimitReader(r.Body, 64<<20)).Decode(&out); err != nil {
+		return nil, bad("AI ไม่ได้ส่งภาพกลับมา ลองอีกครั้ง")
+	}
+	gen := r.Header.Get("X-Generation-Id")
+	cost, exact := out.Usage.Cost, out.Usage.Cost > 0
+	if !exact {
+		if cost, exact = a.spent(ctx, gen); !exact {
+			cost = imageCost
+		}
+	}
+	res := obj{"cost": cost, "exact": exact, "gen": gen}
+	if len(out.Data) == 0 || !slices.Contains([]string{"image/png", "image/jpeg", "image/webp"}, http.DetectContentType(out.Data[0].B64)) {
+		res["bad"] = tr("AI ไม่ได้ส่งภาพกลับมา ลองอีกครั้ง")
+		return res, nil
+	}
+	h := sha256.Sum256(out.Data[0].B64)
+	id := "g" + hex.EncodeToString(h[:12])
+	res["id"] = id
+	return res, writeFrom(a.dir("assets", id+".img"), bytes.NewReader(out.Data[0].B64))
 }
 
 const maxHear = 4 << 20 // WAV 16 kHz ช่องเดียว 30 วินาทีไม่ถึง 1 MB
