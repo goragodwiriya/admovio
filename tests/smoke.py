@@ -72,6 +72,14 @@ for d in "hvps":
         assert info["codec"] == "webcodecs", info  # ต้องไม่พึ่ง ffmpeg
     b = f.read_bytes()
     assert b"avc1" in b and b"mp4a" in b and b[4:8] == b"ftyp"
+if os.name != "nt":
+    # ผู้ช่วย AI บางตัวไม่ส่ง DISPLAY มา โปรแกรมต้องหาจอเอง หรือใช้ xvfb
+    p.stdin.close()
+    p.wait(10)
+    p = subprocess.Popen([exe, "mcp"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, env={k: v for k, v in env.items() if k not in ("DISPLAY", "WAYLAND_DISPLAY", "XAUTHORITY")})
+    r = call("tools/call", name="create_video", arguments=dict(video, output=str(out / "ไม่มี DISPLAY.mp4"), overwrite=True))
+    print(r["content"][0]["text"].splitlines()[0])
+    assert not r.get("isError"), r
 p.stdin.close()
 assert p.wait(10) == 0
 print("ผ่าน")

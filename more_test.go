@@ -226,3 +226,46 @@ func TestBrandVoice(t *testing.T) {
 		t.Errorf("เสียงที่ขอ %v", got)
 	}
 }
+
+// ผู้ช่วย AI ที่ไม่ส่ง DISPLAY มาต้องยังสั่งทำคลิปได้ และเมื่อไม่มีจอจริง ๆ ต้องบอกสาเหตุที่แก้ได้
+func TestScreenEnv(t *testing.T) {
+	run, x11 := t.TempDir(), t.TempDir()
+	none := func([]string) []string { return nil }
+	base := []string{"HOME=/h", "XDG_RUNTIME_DIR=" + run}
+	if e := screenEnv([]string{"DISPLAY=:5"}, func([]string) []string {
+		t.Error("มีจออยู่แล้วไม่ต้องหา")
+		return nil
+	}, x11); len(e) != 1 {
+		t.Errorf("%v", e)
+	}
+	e := screenEnv(base, func(env []string) []string {
+		if getVar(env, "XDG_RUNTIME_DIR") != run {
+			t.Error("systemctl ต้องได้ XDG_RUNTIME_DIR")
+		}
+		return []string{"SECRET=x", "DISPLAY=:0", "XAUTHORITY=/h/.Xauthority"}
+	}, x11)
+	if getVar(e, "DISPLAY") != ":0" || getVar(e, "XAUTHORITY") != "/h/.Xauthority" || getVar(e, "SECRET") != "" || getVar(e, "HOME") != "/h" {
+		t.Errorf("%v", e)
+	}
+	if e := screenEnv(base, none, x11); hasScreen(e) {
+		t.Errorf("ไม่มีจอแต่ได้ %v", e)
+	}
+	os.WriteFile(filepath.Join(x11, "X3"), nil, 0o600)
+	if e := screenEnv(base, none, x11); getVar(e, "DISPLAY") != ":3" {
+		t.Errorf("%v", e)
+	}
+	os.WriteFile(filepath.Join(run, "wayland-0.lock"), nil, 0o600)
+	os.WriteFile(filepath.Join(run, "wayland-0"), nil, 0o600)
+	if e := screenEnv(base, none, x11); getVar(e, "WAYLAND_DISPLAY") != "wayland-0" {
+		t.Errorf("%v", e)
+	}
+	if e := screenEnv([]string{"HOME=/h"}, none, x11); !strings.HasPrefix(getVar(e, "XDG_RUNTIME_DIR"), "/run/user/") {
+		t.Errorf("%v", e)
+	}
+	if err := runError([]byte("panic: failed to init GTK\n\ngoroutine 1")); !strings.Contains(err.Error(), "no screen") || strings.Contains(err.Error(), "goroutine") {
+		t.Error(err)
+	}
+	if err := runError([]byte("boom")); !strings.Contains(err.Error(), "boom") {
+		t.Error(err)
+	}
+}

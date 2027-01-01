@@ -49,7 +49,7 @@ To move a clip to another computer, save it as an `.admovio` file.
 
 ## Let an AI assistant make clips
 
-`admovio mcp` is an MCP server over stdio with the tools `preview_video`, `create_video` and `read_project`. Give `brand` the name of a saved brand to use its look.
+`admovio mcp` is an MCP server over stdio with the tools `preview_video`, `create_video` and `read_project`. Give `brand` the name of a saved brand to use its look. Admovio draws in a hidden window, so you need to be logged in to the desktop. On a Linux computer without a screen, install `xvfb`.
 
 ```json
 {"mcpServers": {"admovio": {"command": "/usr/bin/admovio", "args": ["mcp"]}}}
@@ -98,7 +98,7 @@ Release: change `version` in `main.go` and the text in `.github/release.md`, com
 | `ui/lang.js` `lang.go` | English for every text. The Thai text in the code is the key. Tests fail when one is missing |
 | `encode.go` `yuv.go` | Sends frames to ffmpeg (Linux) |
 | `ai.go` | Calls OpenRouter and keeps the key |
-| `mcp.go` | The MCP server |
+| `mcp.go` `screen.go` | The MCP server, and finding a screen to draw on |
 | `docs/` | The website |
 
 ## License

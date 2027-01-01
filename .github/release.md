@@ -2,6 +2,10 @@
 
 Admovio makes short promo videos for people who don't edit video. Tell AI what clip you want, or pick one of 32 templates and type your own words. You get an MP4 in landscape, portrait, 4:5 or square.
 
+## New in 0.7.2
+
+- Fixed: on Linux, AI assistants such as Kit got "Admovio could not run" when they asked for a clip, because they don't pass on which screen is in use. Admovio now finds it. On a computer without a screen it uses `xvfb` if that is installed.
+
 ## New in 0.7.1
 
 - Every project now shows its AI cost and a *Delete* button at all times. Before, the buttons appeared only when you pointed at the card.
@@ -39,6 +43,10 @@ This is an early version. On Windows it passes automated tests but has had littl
 **[หน้าแนะนำ มีคลิปให้ลองทำในหน้าเว็บ](https://goragodwiriya.github.io/admovio/)**
 
 Admovio เป็นโปรแกรมทำวิดีโอสั้นสำหรับคนที่ตัดต่อไม่เป็น เล่าให้ AI ฟังว่าอยากได้คลิปอะไร หรือเลือกจาก 32 แม่แบบแล้วใส่ข้อความเอง ได้ไฟล์ MP4 แนวนอน แนวตั้ง 4:5 หรือจัตุรัส
+
+### ใหม่ในรุ่น 0.7.2
+
+- แก้: บน Linux ผู้ช่วย AI เช่น Kit สั่งทำคลิปแล้วได้ข้อความ "Admovio could not run" เพราะไม่ได้บอกว่าจอไหนใช้อยู่ ตอนนี้โปรแกรมหาจอเองได้ เครื่องที่ไม่มีจอจะใช้ `xvfb` ถ้าติดตั้งไว้
 
 ### ใหม่ในรุ่น 0.7.1
 

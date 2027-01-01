@@ -49,7 +49,7 @@
 
 ## ให้ Kit หรือผู้ช่วย AI อื่นสั่งงาน
 
-`admovio mcp` เป็นเซิร์ฟเวอร์ MCP แบบ stdio มีเครื่องมือ `preview_video` `create_video` และ `read_project` ใส่ชื่อแบรนด์ที่เก็บไว้ใน `brand` เพื่อใช้หน้าตาของแบรนด์นั้นได้
+`admovio mcp` เป็นเซิร์ฟเวอร์ MCP แบบ stdio มีเครื่องมือ `preview_video` `create_video` และ `read_project` ใส่ชื่อแบรนด์ที่เก็บไว้ใน `brand` เพื่อใช้หน้าตาของแบรนด์นั้นได้ โปรแกรมวาดในหน้าต่างที่ซ่อนไว้ จึงต้องเข้าเดสก์ท็อปอยู่ ถ้าเป็นเครื่อง Linux ที่ไม่มีจอให้ติดตั้ง `xvfb`
 
 ```json
 {"mcpServers": {"admovio": {"command": "/usr/bin/admovio", "args": ["mcp"]}}}

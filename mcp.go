@@ -164,8 +164,17 @@ func runSelf(job string) (string, error) {
 	if err != nil {
 		return "", err
 	}
-	// ผลอ่านจากไฟล์ เพราะโปรแกรมหน้าต่างบน Windows อาจไม่มี stdout
-	c := exec.Command(exe, "--job", job)
+	s, err := runJob(hidden(false, exe, "--job", job), job)
+	if errors.Is(err, errNoScreen) {
+		if c := hidden(true, exe, "--job", job); c != nil {
+			return runJob(c, job)
+		}
+	}
+	return s, err
+}
+
+// runJob อ่านผลจากไฟล์ เพราะโปรแกรมหน้าต่างบน Windows อาจไม่มี stdout
+func runJob(c *exec.Cmd, job string) (string, error) {
 	quiet(c)
 	var e bytes.Buffer
 	c.Stderr = &e
@@ -173,14 +182,14 @@ func runSelf(job string) (string, error) {
 		return "", err
 	}
 	t := time.AfterFunc(15*time.Minute, func() { c.Process.Kill() })
-	err = c.Wait()
+	err := c.Wait()
 	t.Stop()
 	b, rerr := os.ReadFile(job + ".result")
 	if err != nil || rerr != nil {
 		if len(b) > 0 {
 			return "", errors.New(string(b))
 		}
-		return "", errors.New("Admovio could not run: " + tail(e.Bytes()))
+		return "", runError(e.Bytes())
 	}
 	return string(b), nil
 }
