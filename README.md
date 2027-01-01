@@ -19,7 +19,9 @@ The app is in Thai and English. Switch with the button at the bottom left. The l
 
 ## Projects
 
-Every clip is saved on its own as a project. Open one from *Projects* to change it and export it again, or make a copy for a new version. Each project shows what its AI work really cost and has a *Delete* button. The page shows the total.
+Every clip is saved on its own as a project. Open one from *Projects* to change it and export it again, or make a copy for a new version. Each project shows what its AI work really cost and has a *Delete* button. The page shows the total. Search by name, filter by brand, or select several to delete. Deleted projects stay in *Trash* for 30 days and can be restored.
+
+*AI spending log* on the same page shows the cost by month and by brand, deleted projects included. You can set a monthly limit there.
 
 To move a clip to another computer, save it as an `.admovio` file.
 
@@ -28,8 +30,15 @@ To move a clip to another computer, save it as an `.admovio` file.
 - **Brands.** Save a name, logo, colors, font, contact details, voice and the facts AI should know. Pick the brand when you start a clip. Editing a brand later does not change finished clips.
 - **Sizes.** Export landscape 1920×1080, portrait 1080×1920, 4:5 1080×1350 and square 1080×1080 in one go.
 - **Openings.** Keep up to six first scenes for one clip, written by AI or drafted without it, and export them all to see which one works.
+- **Results.** After you post, enter the views each opening got on TikTok, Facebook, Instagram or YouTube (*Record views* in the *Whole clip* tab). AI remembers what worked and uses it for the next clip.
+- **Week plan.** In *Post plan*, pick a brand and AI suggests 5 to 7 topics with an opening line and points to cover. Edit them, add your own, then have the clips made one after another.
 - **Captions.** AI writes a caption and hashtags for Facebook, Instagram, TikTok, YouTube and LINE. You edit and copy them.
 - **Batches.** Make a clip for one product, then add a table (`.xlsx`, `.csv` or pasted cells). Row 1 holds the headings and row 2 is the product already in the clip. The app finds those words in the clip and swaps in every other row, pictures included. You can also type `{heading}` anywhere in the clip. Each row becomes an MP4 and a project, up to 100 rows.
+
+## Videos and subtitles
+
+- **Your own video.** Add a screen recording or a phone video of any length up to 8 GB. If it is longer than 30 seconds, you choose the part to use, and can take several parts from one file. Only those parts are kept, without sound.
+- **Subtitles.** Show the narration as subtitles, or as large words with the one being spoken in color. The timing comes from the pauses in the real sound, so a word can be slightly early or late.
 
 ## Web pages and memory
 
@@ -39,17 +48,17 @@ To move a clip to another computer, save it as an `.admovio` file.
 
 ## AI, cost and privacy
 
-- AI runs through [OpenRouter](https://openrouter.ai) with your own key. The app shows an estimated price first, and stops when one clip passes a limit you set (10 baht to start with).
+- AI runs through [OpenRouter](https://openrouter.ai) with your own key. The app shows an estimated price first, and stops when one clip passes a limit you set (10 baht to start with). You can add a monthly limit too.
 - When you use AI, your story, the script and the words in the scenes go to OpenRouter and the model provider. Pictures you attach in the chat are reduced and sent too, unless you untick *Show my pictures to AI*.
 - What the AI remembers about the topic, the text and pictures of a web page you link to, and what it finds in your knowledge base are sent the same way.
-- The facts you save with a brand are sent when a clip of that brand uses AI.
+- The facts you save with a brand are sent when a clip or post plan of that brand uses AI. A plan also sends the titles of that brand's earlier clips.
 - Without AI, nothing leaves your computer, with two exceptions: the app opens a web page when you ask for pictures of it, and once a day it asks GitHub for the latest version. That request carries none of your data, and you can turn it off by clicking the version number at the bottom left. Videos are always made on your computer.
 - The key is kept in your user settings folder: encrypted for your account on Windows, in a file only you can read on Linux.
 - A project file keeps your original pictures. If you hid private details in a picture, share the MP4, not the project.
 
 ## Let an AI assistant make clips
 
-`admovio mcp` is an MCP server over stdio with the tools `preview_video`, `create_video` and `read_project`. Give `brand` the name of a saved brand to use its look. Admovio draws in a hidden window, so you need to be logged in to the desktop. On a Linux computer without a screen, install `xvfb`.
+`admovio mcp` is an MCP server over stdio with the tools `preview_video`, `create_video` and `read_project`. Give `brand` the name of a saved brand to use its look, `media_start` to begin partway through a long video, and `subtitle_words` for word-by-word subtitles. Admovio draws in a hidden window, so you need to be logged in to the desktop. On a Linux computer without a screen, install `xvfb`.
 
 ```json
 {"mcpServers": {"admovio": {"command": "/usr/bin/admovio", "args": ["mcp"]}}}
@@ -75,6 +84,7 @@ node tests/ui.mjs dist/admovio-dev
 node tests/lang.mjs dist/admovio-dev
 node tests/know.mjs dist/admovio-dev
 node tests/more.mjs dist/admovio-dev
+node tests/manage.mjs dist/admovio-dev
 node tests/site.mjs dist/site
 ```
 
@@ -90,9 +100,12 @@ Release: change `version` in `main.go` and the text in `.github/release.md`, com
 | `ui/export.js` | Sound, built-in music and MP4 export |
 | `ui/ai.js` | Chat, story, edits, drawings, narration and MCP jobs |
 | `ui/app.js` | The screens |
-| `ui/library.js` `projects.go` | The project library and real AI cost |
+| `ui/library.js` `projects.go` | The project library, the trash and real AI cost |
+| `ui/spend.js` `spend.go` | The AI spending log and the monthly limit |
+| `ui/plan.js` | The week plan |
+| `ui/cut.js` `video.go` | Reading long videos and choosing a part |
 | `ui/brand.js` | Brands, and swapping words in a clip |
-| `ui/post.js` | Openings and captions |
+| `ui/post.js` | Openings, captions and results |
 | `ui/batch.js` `table.go` `update.go` | Clips from a table, and the new version notice |
 | `ui/know.js` `kb.go` `web.go` | Memory, the knowledge base over MCP, and reading web pages |
 | `ui/lang.js` `lang.go` | English for every text. The Thai text in the code is the key. Tests fail when one is missing |

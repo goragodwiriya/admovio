@@ -130,8 +130,8 @@ func (a *App) route(w http.ResponseWriter, r *http.Request, p string) (any, erro
 		w.Write(b)
 		return nil, nil
 	}
-	if id, ok := strings.CutPrefix(p, "video/"); ok && r.Method == http.MethodPost {
-		return a.video(id, r.Body)
+	if id, ok := strings.CutPrefix(p, "video/"); ok {
+		return a.videoRoute(w, r, id)
 	}
 	if p == "ai" || strings.HasPrefix(p, "ai/") {
 		return a.aiRoute(p, r)
@@ -208,8 +208,10 @@ func (a *App) route(w http.ResponseWriter, r *http.Request, p string) (any, erro
 			return obj{}, nil
 		}
 		return a.openProject(f)
-	case "memory", "brands":
-		// ความจำของ AI และชุดแบรนด์ หน้าจอเป็นผู้อ่านและเขียนทั้งก้อน
+	case "spend":
+		return a.spendRoute(r)
+	case "memory", "brands", "plans":
+		// ความจำของ AI ชุดแบรนด์ และแผนโพสต์ หน้าจอเป็นผู้อ่านและเขียนทั้งก้อน
 		f := a.dir(p + ".json")
 		if r.Method == http.MethodPost {
 			b, err := io.ReadAll(io.LimitReader(r.Body, 1<<20))
@@ -470,6 +472,7 @@ func (a *App) tidy(doc []byte) {
 			os.Remove(a.dir("assets", e.Name()))
 		}
 	}
+	a.emptyOldTrash()
 	// ไฟล์พักที่ค้างจากครั้งที่โปรแกรมดับกลางทาง
 	for _, p := range []string{"in-*", "mix-*.pcm", "mix.pcm"} {
 		l, _ := filepath.Glob(a.dir(p))
@@ -709,32 +712,6 @@ func (a *App) remember(f string) {
 	}
 	b, _ := json.Marshal(l)
 	writeFrom(a.dir("recent.json"), bytes.NewReader(b))
-}
-
-// video แตกคลิปเป็นภาพนิ่ง 15 ภาพต่อวินาที ตัวอย่างและไฟล์จริงจึงใช้ภาพชุดเดียวกัน
-func (a *App) video(id string, body io.Reader) (any, error) {
-	if !assetID.MatchString(id) {
-		return nil, bad("ชื่อไฟล์ไม่ถูกต้อง")
-	}
-	if _, err := exec.LookPath("ffmpeg"); err != nil {
-		return obj{"n": 0}, nil // หน้าจอจะแตกภาพเอง
-	}
-	t := a.dir("in-" + id)
-	defer os.Remove(t)
-	if err := writeFrom(t, body); err != nil {
-		return nil, err
-	}
-	c := exec.Command("ffmpeg", "-v", "error", "-nostdin", "-y", "-i", t, "-t", strconv.Itoa(clipMax), "-an",
-		"-vf", fmt.Sprintf("fps=%d,scale='min(1280,iw)':'min(1280,ih)':force_original_aspect_ratio=decrease:force_divisible_by=2", clipFPS), "-q:v", "3", a.dir("assets", id+"-%04d.jpg"))
-	quiet(c)
-	if err := c.Run(); err != nil {
-		return nil, bad("ไฟล์คลิปเสียหรือไม่รองรับ")
-	}
-	m, _ := filepath.Glob(a.dir("assets", id+"-*.jpg"))
-	if len(m) == 0 {
-		return nil, bad("ไม่พบภาพในคลิปนี้")
-	}
-	return obj{"n": len(m)}, nil
 }
 
 // pcm แปลงไฟล์เสียงเป็น s16le 48 kHz สเตอริโอ

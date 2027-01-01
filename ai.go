@@ -29,10 +29,12 @@ type settings struct {
 	Name  string  `json:"name"` // ชื่อเสียงพากย์
 	Tone  string  `json:"tone"`
 	Cap   float64 `json:"cap"` // บาทต่อคลิป
-	Rate  float64 `json:"rate"`
-	Lang  string  `json:"lang"`         // ภาษาของหน้าจอ th หรือ en
-	KB    string  `json:"kb,omitempty"` // วิธีเปิดเซิร์ฟเวอร์ kb MCP เข้ารหัสเหมือนคีย์ เพราะอาจมีรหัสผ่านใน env
-	Scope string  `json:"kbScope"`      // หมวดใน kb ที่โปรแกรมนี้อ่านและเขียน
+	// MonthCap คือบาทต่อเดือนรวมทุกคลิป 0 คือไม่จำกัด
+	MonthCap float64 `json:"monthCap"`
+	Rate     float64 `json:"rate"`
+	Lang     string  `json:"lang"`         // ภาษาของหน้าจอ th หรือ en
+	KB       string  `json:"kb,omitempty"` // วิธีเปิดเซิร์ฟเวอร์ kb MCP เข้ารหัสเหมือนคีย์ เพราะอาจมีรหัสผ่านใน env
+	Scope    string  `json:"kbScope"`      // หมวดใน kb ที่โปรแกรมนี้อ่านและเขียน
 	// NoUpdate ปิดการถาม GitHub ว่ามีรุ่นใหม่ไหม
 	NoUpdate bool `json:"noUpdate,omitempty"`
 }
@@ -131,6 +133,7 @@ func (a *App) aiRoute(p string, r *http.Request) (any, error) {
 				}
 			}
 			s.Cap, s.Rate = min(max(s.Cap, 0), 100000), min(max(s.Rate, 1), 1000)
+			s.MonthCap = min(max(s.MonthCap, 0), 1e6)
 			if s.Lang != "en" {
 				s.Lang = "th"
 			}

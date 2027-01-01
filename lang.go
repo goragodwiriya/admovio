@@ -62,6 +62,8 @@ var en = map[string]string{
 	"ไม่พบภาพในคลิปนี้":                                   "No pictures were found in this clip",
 	"อ่านไฟล์เสียงนี้ไม่ได้":                              "Could not read this sound file",
 	"รหัสโปรเจ็คไม่ถูกต้อง":                               "The project ID is not valid",
+	"รับไฟล์คลิปมาไม่ครบ ลองอีกครั้ง":                     "The video did not arrive complete. Try again",
+	"ไฟล์คลิปใหญ่เกิน 8 GB":                               "The video is larger than 8 GB",
 	"ไม่พบโปรเจ็คนี้ อาจถูกลบไปแล้ว":                      "This project was not found. It may have been deleted",
 	// หน้าต่างเลือกไฟล์
 	"งานวิดีโอ (*.admovio)": "Video project (*.admovio)",

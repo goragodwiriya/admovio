@@ -2,6 +2,16 @@
 
 Admovio makes short promo videos for people who don't edit video. Tell AI what clip you want, or pick one of 32 templates and type your own words. You get an MP4 in landscape, portrait, 4:5 or square.
 
+## New in 0.8.0
+
+- **Week plan.** Pick a brand and AI suggests 5 to 7 clip topics for the week. Choose the ones you like and it makes each one as a project.
+- **Long videos.** Choose which part of a long recording to use, up to 30 seconds each, and take several parts from one file. Before, only the first 30 seconds worked.
+- **Word-by-word subtitles.** Large words, with the one being spoken in color, for TikTok and Reels. Turn it on in the *Whole clip* tab.
+- **Results.** Enter the views each opening got. AI remembers what worked and uses it for the next clip.
+- **Spending log.** AI cost by month and by brand. It stays when you delete a project, and you can set a monthly limit.
+- **Many projects.** Search, filter by brand and delete several at once. Deleted projects stay in the trash for 30 days.
+- Fixed: some Thai compound words were split between two lines or two subtitles.
+
 ## New in 0.7.2
 
 - Fixed: on Linux, AI assistants such as Kit got "Admovio could not run" when they asked for a clip, because they don't pass on which screen is in use. Admovio now finds it. On a computer without a screen it uses `xvfb` if that is installed.
@@ -43,6 +53,16 @@ This is an early version. On Windows it passes automated tests but has had littl
 **[หน้าแนะนำ มีคลิปให้ลองทำในหน้าเว็บ](https://goragodwiriya.github.io/admovio/)**
 
 Admovio เป็นโปรแกรมทำวิดีโอสั้นสำหรับคนที่ตัดต่อไม่เป็น เล่าให้ AI ฟังว่าอยากได้คลิปอะไร หรือเลือกจาก 32 แม่แบบแล้วใส่ข้อความเอง ได้ไฟล์ MP4 แนวนอน แนวตั้ง 4:5 หรือจัตุรัส
+
+### ใหม่ในรุ่น 0.8.0
+
+- **แผนโพสต์ทั้งสัปดาห์** เลือกแบรนด์ แล้ว AI เสนอ 5 ถึง 7 หัวข้อ เลือกข้อที่ชอบ โปรแกรมทำเป็นโปรเจ็คให้ทีละคลิป
+- **คลิปยาว** เลือกช่วงที่จะใช้จากคลิปยาวได้ ช่วงละไม่เกิน 30 วินาที และใช้หลายช่วงจากไฟล์เดียวได้ เดิมใช้ได้แค่ 30 วินาทีแรก
+- **ซับทีละคำ** ตัวใหญ่ คำที่กำลังพูดเปลี่ยนสี แบบ TikTok และ Reels เปิดได้ในแท็บ *ทั้งคลิป*
+- **จดผลโพสต์** กรอกยอดวิวของฉากเปิดแต่ละแบบ แล้ว AI จำไว้ใช้กับคลิปหน้า
+- **สมุดค่าใช้จ่าย** ค่า AI รายเดือนและรายแบรนด์ ไม่หายเมื่อลบโปรเจ็ค และตั้งเพดานต่อเดือนได้
+- **โปรเจ็คจำนวนมาก** ค้นหา กรองตามแบรนด์ และลบหลายรายการพร้อมกัน โปรเจ็คที่ลบอยู่ในถังขยะ 30 วัน
+- แก้: คำประสมบางคำ เช่น ขั้นตอน ถูกตัดไปอยู่คนละบรรทัดหรือคนละซับ
 
 ### ใหม่ในรุ่น 0.7.2
 
