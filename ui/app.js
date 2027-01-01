@@ -225,7 +225,8 @@ document.addEventListener('dragend',()=>{dn=null;$$('.over').forEach(x=>x.classL
 document.addEventListener('keydown',e=>{const f=/INPUT|TEXTAREA|SELECT/.test(e.target.tagName);if(e.target.id==='q'&&e.key==='Enter'&&!e.shiftKey){e.preventDefault();return D.ask()}if(dlg.open)return;if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();return D.saveP()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='o'){e.preventDefault();return D.openP()}if(f)return;if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();e.shiftKey?D.redo():D.undo()}if(S.view==='edit'&&S.scenes.length&&e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();D.play()}});
 // ก่อนทิ้งงานปัจจุบันไปงานอื่น ถามถ้ายังไม่ได้บันทึก คืน true เมื่อไปต่อได้
 let lv=null;const leave=()=>{if(busy||recOn){toast(tr('รอให้งานที่ทำอยู่เสร็จก่อน'));return Promise.resolve(false)}if(!dirty())return Promise.resolve(true);lv?.(false);return new Promise(r=>{lv=r;open(`<div class="f"><h2 id="dt">${tr('งานนี้ยังไม่ได้บันทึก')}</h2><p>${tr('ถ้าไปต่อโดยไม่บันทึก งานนี้จะหายเมื่อปิดโปรแกรม')}</p><div class="r">${btn('lvSave',tr('บันทึกก่อน'),'go')}${btn('lvDrop',tr('ไม่บันทึก'))}${btn('close',tr('ยกเลิก'))}</div></div>`)})};
-dlg.addEventListener('close',()=>{const r=lv;lv=null;r?.(false)});
+// event close มาช้ากว่า dlg.close() ถ้ามีหน้าต่างใหม่เปิดแล้ว lv เป็นของหน้าต่างใหม่ ห้ามล้าง
+dlg.addEventListener('close',()=>{if(dlg.open)return;const r=lv;lv=null;r?.(false)});
 dlg.addEventListener('cancel',e=>{if(busy&&!busy.chat)e.preventDefault()});
 // กด Esc ซ้ำ เบราว์เซอร์ปิดหน้าต่างได้แม้ห้ามไว้ งานที่ยังเดินอยู่จึงต้องเปิดหน้าต่างกลับมา
 dlg.addEventListener('close',()=>{if(busy&&!busy.chat)dlg.showModal()});
