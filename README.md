@@ -19,7 +19,7 @@ The app is in Thai and English. Switch with the button at the bottom left. The l
 
 ## Projects
 
-Every clip is saved on its own as a project. Open one from *Projects* to change it and export it again, or make a copy for a new version. Each project shows what its AI work really cost, and the page shows the total.
+Every clip is saved on its own as a project. Open one from *Projects* to change it and export it again, or make a copy for a new version. Each project shows what its AI work really cost and has a *Delete* button. The page shows the total.
 
 To move a clip to another computer, save it as an `.admovio` file.
 

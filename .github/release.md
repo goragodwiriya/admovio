@@ -2,6 +2,12 @@
 
 Admovio makes short promo videos for people who don't edit video. Tell AI what clip you want, or pick one of 32 templates and type your own words. You get an MP4 in landscape, portrait, 4:5 or square.
 
+## New in 0.7.1
+
+- Every project now shows its AI cost and a *Delete* button at all times. Before, the buttons appeared only when you pointed at the card.
+- The list of recent projects on the left shows the AI cost of each one.
+- You can delete the open project from the editor, in the *Whole clip* tab.
+
 ## New in 0.7.0
 
 - **Brands.** Save the name, logo, colors, font, contact details and voice of each business, and use them in every new clip.
@@ -33,6 +39,12 @@ This is an early version. On Windows it passes automated tests but has had littl
 **[หน้าแนะนำ มีคลิปให้ลองทำในหน้าเว็บ](https://goragodwiriya.github.io/admovio/)**
 
 Admovio เป็นโปรแกรมทำวิดีโอสั้นสำหรับคนที่ตัดต่อไม่เป็น เล่าให้ AI ฟังว่าอยากได้คลิปอะไร หรือเลือกจาก 32 แม่แบบแล้วใส่ข้อความเอง ได้ไฟล์ MP4 แนวนอน แนวตั้ง 4:5 หรือจัตุรัส
+
+### ใหม่ในรุ่น 0.7.1
+
+- ทุกโปรเจ็คแสดงค่า AI และปุ่ม *ลบ* ตลอด เดิมปุ่มโผล่เฉพาะตอนเอาเมาส์ชี้ที่การ์ด
+- รายการโปรเจ็คล่าสุดทางซ้ายบอกค่า AI ของแต่ละโปรเจ็ค
+- ลบโปรเจ็คที่เปิดอยู่ได้จากหน้าแก้คลิป ในแท็บ *ทั้งคลิป*
 
 ### ใหม่ในรุ่น 0.7.0
 
