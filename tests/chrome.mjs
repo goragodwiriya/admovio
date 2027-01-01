@@ -12,6 +12,8 @@ const send=(method,params={})=>new Promise(r=>{wait[++id]=r;ch.stdio[3].write(JS
 let page;while(!page){page=(await send('Target.getTargets')).result.targetInfos.find(t=>t.type==='page');await sleep(100)}sid=(await send('Target.attachToTarget',{targetId:page.targetId,flatten:true})).result.sessionId;
 const run=async x=>{const r=(await send('Runtime.evaluate',{expression:`(async()=>{${x}})()`,awaitPromise:true,returnByValue:true})).result;if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description||r.exceptionDetails.text);return r.result.value};
 const until=async(x,ms=20000)=>{for(const t=Date.now();Date.now()-t<ms;await sleep(100))if(await run(`return !!(${x})`).catch(()=>false))return;throw Error('รอไม่สำเร็จ: '+x)};
+// ขนาดพื้นที่หน้าเว็บ รอสองเฟรมให้จัดหน้าและวาดใหม่เสร็จ
+const size=async(width,height)=>{await send('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});await run(`await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))`)};
 await send('Runtime.enable');for(let i=0;i<50;i++){if(!(await send('Page.navigate',{url:`http://${addr}/`})).result.errorText)break;await sleep(100)}await until(`typeof INFO==='object'&&INFO.version&&$('#main').innerHTML`);
-return{run,until,errors,close:()=>{app.kill();ch.kill()}}};
+return{run,until,size,errors,close:()=>{app.kill();ch.kill()}}};
 export const test=async(n,f)=>{await f();console.log('ผ่าน',n)};
