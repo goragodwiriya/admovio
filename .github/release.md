@@ -2,6 +2,13 @@
 
 Admovio makes short promo videos for people who don't edit video. Tell AI what clip you want, or pick one of 32 templates and type your own words. You get an MP4 in landscape, portrait, 4:5 or square.
 
+## New in 0.18.0
+
+- **A mascot for your brand.** Pick a robot, cat, bear, rabbit or bird in your brand color. It points at what appears, nods at the end of a line and moves its mouth with the narration. It is drawn on your computer, so there is no AI cost.
+- **Two voices, two characters.** When scenes use the second voice, a second character joins. One talks while the other listens.
+- **It stays out of the way.** The mascot stands in a corner that covers no text. Scenes without room leave it out, and you can turn it off scene by scene. Save it with the brand and new clips get the same one.
+- AI assistants can add the mascot too.
+
 ## New in 0.17.0
 
 - **Open with a person speaking.** Pick a person, write one line, and get a scene where the lips follow the voice, with subtitles already timed. It works for openings, logos, full pictures and closings, up to 20 seconds a scene.
@@ -141,6 +148,13 @@ This is an early version. On Windows it passes automated tests but has had littl
 **[หน้าแนะนำ มีคลิปให้ลองทำในหน้าเว็บ](https://goragodwiriya.github.io/admovio/)**
 
 Admovio เป็นโปรแกรมทำวิดีโอสั้นสำหรับคนที่ตัดต่อไม่เป็น เล่าให้ AI ฟังว่าอยากได้คลิปอะไร หรือเลือกจาก 32 แม่แบบแล้วใส่ข้อความเอง ได้ไฟล์ MP4 แนวนอน แนวตั้ง 4:5 หรือจัตุรัส
+
+### ใหม่ในรุ่น 0.18.0
+
+- **ตัวละครประจำแบรนด์** เลือกหุ่นยนต์ แมว หมี กระต่าย หรือนก ในสีของแบรนด์ ชี้สิ่งที่ขึ้นจอ พยักหน้าตอนจบท่อน และขยับปากตามเสียงพากย์ วาดในเครื่อง จึงไม่มีค่า AI
+- **สองเสียง สองตัวละคร** ฉากที่ใช้เสียงที่สองมีอีกตัวมาคุยด้วย ตัวหนึ่งพูด อีกตัวฟัง
+- **ไม่บังเนื้อหา** ยืนในมุมที่ไม่ทับข้อความ ฉากที่ไม่มีที่ว่างจะไม่ขึ้น และปิดทีละฉากได้ เก็บกับแบรนด์แล้วคลิปใหม่ได้ตัวเดิม
+- ผู้ช่วย AI ที่สั่งงานผ่าน MCP ใส่ตัวละครได้ด้วย
 
 ### ใหม่ในรุ่น 0.17.0
 

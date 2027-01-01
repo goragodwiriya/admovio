@@ -8,6 +8,28 @@ const tr=(s,...v)=>put(LANG==='en',s,v),tc=(s,...v)=>put(S.lang==='en',s,v);
 // x คือข้อความ k ในภาษาใดภาษาหนึ่ง
 const same=(x,k)=>x===k||!!x&&x===EN[k];
 const EN={
+/* ตัวละครประจำแบรนด์ */
+'ตัวละครประจำแบรนด์':'Brand mascot',
+'หุ่นยนต์':'Robot',
+'แมว':'Cat',
+'หมี':'Bear',
+'กระต่าย':'Rabbit',
+'นก':'Bird',
+'ชี้สิ่งที่ขึ้นจอ พยักหน้าตอนจบท่อน และขยับปากตามเสียงพากย์ วาดในเครื่อง ไม่มีค่า AI':'It points at what appears, nods at the end of a line and moves its mouth with the narration. Drawn on your computer, with no AI cost',
+'ใช้สีของคลิป':'Use the clip color',
+'สีของตัวละคร':'Mascot color',
+'ตัวของเสียงที่สอง':'Mascot for the second voice',
+'ให้โปรแกรมเลือก ({0})':'Picked by the app ({0})',
+'ใช้ตัวเดียว':'Only one mascot',
+'สองตัวคุยกัน ตัวที่พูดขยับปาก อีกตัวฟังและพยักหน้า':'The two talk to each other. The one speaking moves its mouth while the other listens and nods',
+'ขึ้นเมื่อมีฉากที่ใช้เสียงที่สอง':'Appears when a scene uses the second voice',
+'สีของตัวที่สอง':'Color of the second mascot',
+'เลือกตัวละครเพื่อดูในฉากจริง':'Pick a mascot to see it in your own scene',
+'ตัวละครยืนในมุมที่ไม่บังข้อความ ฉากที่ไม่มีที่ว่างจะไม่ขึ้น และปิดทีละฉากได้ในแท็บฉากนี้':'It stands in a corner that covers no text. Scenes without room leave it out, and you can turn it off for one scene in the This scene tab',
+'เก็บกับแบรนด์':'Save with the brand',
+'ไม่ใช้ตัวละคร':'Remove the mascot',
+'ให้{0}อยู่ในฉากนี้':'Show the mascot in this scene ({0})',
+'ฉากนี้ไม่มีที่ว่างพอ ตัวละครจึงไม่ขึ้น ลองตัดข้อความให้สั้นลง':'This scene has no room for the mascot. Try shorter text',
 /* คนพูด */
 'ให้คนพูดเปิดคลิป':'Open with a person speaking',
 'ไม่ได้ทดสอบโมเดลถอดเสียง วาดภาพ และทำคลิปคนพูด':'The models for transcribing, drawing pictures and talking clips were not tested',
