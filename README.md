@@ -23,7 +23,7 @@ Every clip is saved on its own as a project. Open one from *Projects* to change 
 
 *AI spending log* on the same page shows the cost by month and by brand, deleted projects included. You can set a monthly limit there.
 
-To move a clip to another computer, save it as an `.admovio` file.
+To move one clip to another computer, save it as an `.admovio` file. To move everything, or to be safe if the computer breaks, use *Back up* on the same page. It puts all projects, brands, AI memory, post plans and the spending log in one file. Restoring adds them to what is already there. If a project was changed on both sides, the newer one is used and the other goes to *Trash*. The backup has no AI key and no exported MP4 files.
 
 ## Brands, sizes and batches
 
@@ -32,13 +32,15 @@ To move a clip to another computer, save it as an `.admovio` file.
 - **Openings.** Keep up to six first scenes for one clip, written by AI or drafted without it, and export them all to see which one works.
 - **Results.** After you post, enter the views each opening got on TikTok, Facebook, Instagram or YouTube (*Record views* in the *Whole clip* tab). AI remembers what worked and uses it for the next clip.
 - **Week plan.** In *Post plan*, pick a brand and AI suggests 5 to 7 topics with an opening line and points to cover. Edit them, add your own, then have the clips made one after another.
+- **Posting days.** On the day a topic is due, the first page shows it with the video file and captions ready to copy. Mark it as posted or skip it. *Send to calendar* saves the plan as an `.ics` file that Google Calendar, Outlook and Apple Calendar can import. Admovio has no access to your calendar, so import the file again if you change the plan.
 - **Captions.** AI writes a caption and hashtags for Facebook, Instagram, TikTok, YouTube and LINE. You edit and copy them.
 - **Batches.** Make a clip for one product, then add a table (`.xlsx`, `.csv` or pasted cells). Row 1 holds the headings and row 2 is the product already in the clip. The app finds those words in the clip and swaps in every other row, pictures included. You can also type `{heading}` anywhere in the clip. Each row becomes an MP4 and a project, up to 100 rows.
 
 ## Videos and subtitles
 
-- **Your own video.** Add a screen recording or a phone video of any length up to 8 GB. If it is longer than 30 seconds, you choose the part to use, and can take several parts from one file. Only those parts are kept, without sound.
-- **Subtitles.** Show the narration as subtitles, or as large words with the one being spoken in color. The timing comes from the pauses in the real sound, so a word can be slightly early or late.
+- **Your own video.** Add a screen recording or a phone video of any length up to 8 GB. If it is longer than 30 seconds, you choose the part to use, and can take several parts from one file. Only those parts are kept. They keep their own sound, which you can make louder, quieter or silent in each scene. It gets quieter while narration speaks.
+- **Subtitles from speech.** *Make subtitles from speech* turns what is said in a video into subtitles that follow it. Listen to each line and correct what AI misheard. It costs less than 0.1 baht for 30 seconds.
+- **Subtitles from the script.** Show the narration as subtitles, or as large words with the one being spoken in color. The timing comes from the pauses in the real sound, so a word can be slightly early or late.
 
 ## Web pages and memory
 
@@ -50,6 +52,7 @@ To move a clip to another computer, save it as an `.admovio` file.
 
 - AI runs through [OpenRouter](https://openrouter.ai) with your own key. The app shows an estimated price first, and stops when one clip passes a limit you set (10 baht to start with). You can add a monthly limit too.
 - When you use AI, your story, the script and the words in the scenes go to OpenRouter and the model provider. Pictures you attach in the chat are reduced and sent too, unless you untick *Show my pictures to AI*.
+- The sound of a video goes to OpenRouter to be turned into text when you press *Make subtitles from speech*. In the chat it also happens for videos you attach. The box then reads *Send pictures and video sound to AI*, and no sound is sent if you untick it.
 - What the AI remembers about the topic, the text and pictures of a web page you link to, and what it finds in your knowledge base are sent the same way.
 - The facts you save with a brand are sent when a clip or post plan of that brand uses AI. A plan also sends the titles of that brand's earlier clips.
 - Without AI, nothing leaves your computer, with two exceptions: the app opens a web page when you ask for pictures of it, and once a day it asks GitHub for the latest version. That request carries none of your data, and you can turn it off by clicking the version number at the bottom left. Videos are always made on your computer.
@@ -58,7 +61,7 @@ To move a clip to another computer, save it as an `.admovio` file.
 
 ## Let an AI assistant make clips
 
-`admovio mcp` is an MCP server over stdio with the tools `preview_video`, `create_video` and `read_project`. Give `brand` the name of a saved brand to use its look, `media_start` to begin partway through a long video, and `subtitle_words` for word-by-word subtitles. Admovio draws in a hidden window, so you need to be logged in to the desktop. On a Linux computer without a screen, install `xvfb`.
+`admovio mcp` is an MCP server over stdio with the tools `preview_video`, `create_video` and `read_project`. Give `brand` the name of a saved brand to use its look, `media_start` to begin partway through a long video, and `subtitle_words` for word-by-word subtitles. Videos are silent unless you set `media_sound`, and `ai_subtitles` makes subtitles from what is said in them, which uses AI. Admovio draws in a hidden window, so you need to be logged in to the desktop. On a Linux computer without a screen, install `xvfb`.
 
 ```json
 {"mcpServers": {"admovio": {"command": "/usr/bin/admovio", "args": ["mcp"]}}}
@@ -85,6 +88,7 @@ node tests/lang.mjs dist/admovio-dev
 node tests/know.mjs dist/admovio-dev
 node tests/more.mjs dist/admovio-dev
 node tests/manage.mjs dist/admovio-dev
+node tests/daily.mjs dist/admovio-dev
 node tests/site.mjs dist/site
 ```
 
@@ -103,6 +107,8 @@ Release: change `version` in `main.go` and the text in `.github/release.md`, com
 | `ui/library.js` `projects.go` | The project library, the trash and real AI cost |
 | `ui/spend.js` `spend.go` | The AI spending log and the monthly limit |
 | `ui/plan.js` | The week plan |
+| `ui/day.js` `backup.go` | Posting days, the calendar file, and backup |
+| `ui/hear.js` | Subtitles from speech |
 | `ui/cut.js` `video.go` | Reading long videos and choosing a part |
 | `ui/brand.js` | Brands, and swapping words in a clip |
 | `ui/post.js` | Openings, captions and results |

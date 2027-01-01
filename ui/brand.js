@@ -3,7 +3,7 @@
 let BR=[],bd=null;
 const VOICES=['Kore','Puck','Zephyr','Charon','Leda','Aoede','Orus','Fenrir','Achird','Sulafat'];
 const brandOf=()=>BR.find(b=>b.id===S.brand);
-const cleanBrand=b=>{const name=str(b?.name,40).trim();return/^[a-z0-9]{6,40}$/.test(b?.id)&&name?{id:b.id,name,about:str(b.about,2000),link:str(b.link,60),logo:A[b.logo]?.k==='image'?b.logo:null,pri:COLOR.test(b.pri)?b.pri:'#0f766e',acc:COLOR.test(b.acc)?b.acc:'#ffb020',font:Object.hasOwn(FONTS,b.font)||A[b.font]?.k==='font'?b.font:'',style:Object.hasOwn(THEMES,b.style)?b.style:'',vname:str(b.vname,60)}:null};
+const cleanBrand=b=>{const name=str(b?.name,40).trim();return isId(b?.id)&&name?{id:b.id,name,about:str(b.about,2000),link:str(b.link,60),logo:A[b.logo]?.k==='image'?b.logo:null,pri:COLOR.test(b.pri)?b.pri:'#0f766e',acc:COLOR.test(b.acc)?b.acc:'#ffb020',font:Object.hasOwn(FONTS,b.font)||A[b.font]?.k==='font'?b.font:'',style:Object.hasOwn(THEMES,b.style)?b.style:'',vname:str(b.vname,60)}:null};
 const loadBr=async()=>{try{const d=await api('brands');for(const[k,v]of Object.entries(d.assets||{}))if(/^[a-z0-9]{1,40}$/.test(k)&&!A[k]&&(v.K==='image'||v.K==='font'))reg(k,{pid:'brand',k:v.K,name:str(v.name,120),...(v.svg===true?{svg:true,end:num(v.end,0,3600,0)}:{})});BR=(Array.isArray(d.list)?d.list:[]).map(cleanBrand).filter(Boolean)}catch{}};
 const saveBr=()=>api('brands',JSON.stringify({list:BR,assets:Object.fromEntries(BR.flatMap(b=>[b.logo,b.font]).filter(k=>A[k]).map(k=>{const{k:K,name,svg,end}=A[k];return[k,{K,name,...(svg?{svg,end}:{})}]}))}));
 // แทนคำในข้อความรอบเดียว คำที่แทนแล้วไม่ถูกแทนซ้ำ ตัวเลขและคำอังกฤษต้องตรงทั้งคำ ส่วนคำไทยไม่เกินสี่ตัวอักษรต้องตรงขอบคำ เช่น ชา ไม่ตรงกับ ชาว

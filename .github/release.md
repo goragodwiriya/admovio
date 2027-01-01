@@ -2,6 +2,16 @@
 
 Admovio makes short promo videos for people who don't edit video. Tell AI what clip you want, or pick one of 32 templates and type your own words. You get an MP4 in landscape, portrait, 4:5 or square.
 
+## New in 0.9.0
+
+- **The sound of your videos.** A video you add keeps its own sound. Set how loud it is for each scene. It gets quieter while the narration speaks. Videos you added before this version have no sound until you add the file again.
+- **Subtitles from speech.** AI turns what people say in your video into subtitles that follow the speech. You can correct each line. In the chat, AI also uses what is said to pick the best part of the video.
+- **Posting days.** The first page shows which clips are due today, with the video file and the captions ready to copy. You can also send the week plan to Google Calendar, Outlook or Apple Calendar as a file.
+- **Backup.** Save all projects, brands, AI memory, post plans and the spending log in one file, and restore it on another computer. The file never contains your AI key.
+- Fixed: on Linux, mono sound files and narration came out quieter than on Windows.
+- Fixed: *Make this clip* did nothing for topics you added to the week plan yourself.
+- Fixed: project files from the first versions could replace each other in *Projects*.
+
 ## New in 0.8.0
 
 - **Week plan.** Pick a brand and AI suggests 5 to 7 clip topics for the week. Choose the ones you like and it makes each one as a project.
@@ -53,6 +63,16 @@ This is an early version. On Windows it passes automated tests but has had littl
 **[หน้าแนะนำ มีคลิปให้ลองทำในหน้าเว็บ](https://goragodwiriya.github.io/admovio/)**
 
 Admovio เป็นโปรแกรมทำวิดีโอสั้นสำหรับคนที่ตัดต่อไม่เป็น เล่าให้ AI ฟังว่าอยากได้คลิปอะไร หรือเลือกจาก 32 แม่แบบแล้วใส่ข้อความเอง ได้ไฟล์ MP4 แนวนอน แนวตั้ง 4:5 หรือจัตุรัส
+
+### ใหม่ในรุ่น 0.9.0
+
+- **เสียงเดิมของคลิป** คลิปที่ใส่เข้ามามีเสียงของตัวเองแล้ว ปรับดังเบาได้ทีละฉาก และเบาลงเองตอนมีเสียงพากย์ คลิปที่ใส่ไว้ก่อนรุ่นนี้ต้องใส่ไฟล์อีกครั้งจึงจะมีเสียง
+- **ซับจากเสียงพูด** AI ถอดคำพูดในคลิปเป็นซับที่ขึ้นตรงเวลา แก้ได้ทีละบรรทัด และในแชต AI ใช้คำพูดเลือกช่วงที่เหมาะของคลิปให้
+- **วันโพสต์** หน้าแรกบอกว่าวันนี้ต้องโพสต์คลิปไหน พร้อมไฟล์วิดีโอและแคปชันให้คัดลอก ส่งแผนทั้งสัปดาห์เข้า Google Calendar, Outlook หรือปฏิทินของ Apple เป็นไฟล์ได้
+- **สำรองข้อมูล** เก็บทุกโปรเจ็ค แบรนด์ ความจำของ AI แผนโพสต์ และสมุดค่าใช้จ่ายไว้ในไฟล์เดียว แล้วกู้ในเครื่องอื่นได้ ไฟล์นี้ไม่มีคีย์ AI
+- แก้: บน Linux ไฟล์เสียงและเสียงพากย์แบบโมโนเบากว่าบน Windows
+- แก้: กด *ทำคลิปนี้* ของหัวข้อที่เพิ่มเองในแผนโพสต์แล้วไม่ทำงาน
+- แก้: ไฟล์งานจากรุ่นแรก ๆ ทับกันเองในหน้า *โปรเจ็ค*
 
 ### ใหม่ในรุ่น 0.8.0
 

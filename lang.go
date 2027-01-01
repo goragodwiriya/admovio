@@ -116,4 +116,12 @@ var en = map[string]string{
 	"รับเสียงมาไม่ครบ ลองอีกครั้ง":                             "The sound did not arrive in full. Try again",
 	"AI ไม่ได้ส่งเสียงกลับมา ลองอีกครั้ง":                      "AI sent no sound back. Try again",
 	"ว่าง": "Empty",
+	// สำรองข้อมูลและปฏิทิน
+	"ไฟล์สำรอง (*.zip)":        "Backup (*.zip)",
+	"เลือกไฟล์สำรอง":           "Choose a backup file",
+	"ปฏิทิน (*.ics)":           "Calendar (*.ics)",
+	"ชื่อไฟล์ปฏิทินไม่ถูกต้อง": "The calendar file name is not valid",
+	"ไฟล์นี้ไม่ใช่ไฟล์สำรองของ Admovio หรือไฟล์เสีย":     "This is not an Admovio backup, or the file is damaged",
+	"ไฟล์สำรองนี้มาจากรุ่นที่ใหม่กว่า อัปเดตโปรแกรมก่อน": "This backup is from a newer version. Update Admovio first",
+	"เลือกไฟล์สำรองก่อน":                                 "Choose a backup file first",
 }

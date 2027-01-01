@@ -50,6 +50,7 @@ type App struct {
 	rec     recorder
 	ai      ai
 	kb      kbClient
+	back    string // ไฟล์สำรองที่ผู้ใช้เลือกไว้ รอยืนยันก่อนกู้
 	exit    int
 	result  string
 }
@@ -142,6 +143,9 @@ func (a *App) route(w http.ResponseWriter, r *http.Request, p string) (any, erro
 	if strings.HasPrefix(p, "kb/") {
 		return a.kbRoute(p, r)
 	}
+	if strings.HasPrefix(p, "backup/") {
+		return a.backupRoute(p, q)
+	}
 	switch p {
 	case "rec/start":
 		return obj{}, a.rec.start(a.dir("rec.wav"))
@@ -164,6 +168,24 @@ func (a *App) route(w http.ResponseWriter, r *http.Request, p string) (any, erro
 		w.Header().Set("Content-Type", "application/octet-stream")
 		w.Write(b)
 		return nil, nil
+	case "x/cal":
+		f := q.Get("path")
+		if strings.ToLower(filepath.Ext(f)) != ".ics" {
+			return nil, bad("ชื่อไฟล์ปฏิทินไม่ถูกต้อง")
+		}
+		return obj{}, writeUser(f, io.LimitReader(r.Body, 1<<20))
+	case "have":
+		// วิดีโอที่ส่งออกไว้ไฟล์ไหนยังอยู่ ผู้ใช้อาจย้ายหรือลบไปแล้ว
+		var in, out []string
+		if err := json.NewDecoder(io.LimitReader(r.Body, 1<<16)).Decode(&in); err != nil {
+			return nil, err
+		}
+		for _, f := range in {
+			if st, err := os.Stat(f); err == nil && st.Mode().IsRegular() && filepath.IsAbs(f) {
+				out = append(out, f)
+			}
+		}
+		return obj{"list": out}, nil
 	case "x/image":
 		f := q.Get("path")
 		if e := strings.ToLower(filepath.Ext(f)); e != ".jpg" && e != ".png" {
@@ -277,6 +299,10 @@ func (a *App) route(w http.ResponseWriter, r *http.Request, p string) (any, erro
 			f, err := a.ask("cover", q.Get("name")+".jpg", ".jpg")
 			return obj{"path": f}, err
 		}
+		if q.Get("k") == "cal" {
+			f, err := a.ask("cal", q.Get("name")+".ics", ".ics")
+			return obj{"path": f}, err
+		}
 		if q.Get("k") == "folder" {
 			f, err := a.ask("folder", "", "")
 			return obj{"path": f}, err
@@ -349,12 +375,22 @@ func (a *App) ask(kind, name, ext string) (string, error) {
 	if kind == "open" {
 		return wr.OpenFileDialog(a.ctx, wr.OpenDialogOptions{Title: tr("เปิดงาน"), Filters: []wr.FileFilter{proj}})
 	}
+	zips := wr.FileFilter{DisplayName: tr("ไฟล์สำรอง (*.zip)"), Pattern: "*.zip"}
+	if kind == "restore" {
+		return wr.OpenFileDialog(a.ctx, wr.OpenDialogOptions{Title: tr("เลือกไฟล์สำรอง"), Filters: []wr.FileFilter{zips}})
+	}
 	if kind == "folder" {
 		return wr.OpenDirectoryDialog(a.ctx, wr.OpenDialogOptions{Title: tr("เลือกโฟลเดอร์เก็บวิดีโอ"), CanCreateDirectories: true})
 	}
 	name = badName.ReplaceAllString(name, "-")
 	if kind == "video" {
 		proj = wr.FileFilter{DisplayName: tr("วิดีโอ MP4 (*.mp4)"), Pattern: "*.mp4"}
+	}
+	if kind == "backup" {
+		proj = zips
+	}
+	if kind == "cal" {
+		proj = wr.FileFilter{DisplayName: tr("ปฏิทิน (*.ics)"), Pattern: "*.ics"}
 	}
 	if kind == "cover" {
 		proj = wr.FileFilter{DisplayName: tr("ภาพ JPEG (*.jpg)"), Pattern: "*.jpg"}
@@ -421,6 +457,7 @@ type docAssets struct {
 		N   int
 		K   string
 		Svg bool
+		Au  bool // คลิปที่เก็บเสียงเดิมไว้
 	} `json:"assets"`
 }
 
@@ -438,6 +475,9 @@ func assetFiles(doc []byte) ([]string, error) {
 		case "video":
 			for i := 1; i <= v.N; i++ {
 				out = append(out, fmt.Sprintf("%s-%04d.jpg", id, i))
+			}
+			if v.Au {
+				out = append(out, id+".snd")
 			}
 		case "sound":
 			out = append(out, id+".snd")
@@ -553,17 +593,16 @@ func (a *App) openProject(path string) (any, error) {
 		return nil, bad("เปิดไฟล์นี้ไม่ได้ ไม่ใช่งานของ Admovio หรือไฟล์เสีย")
 	}
 	defer z.Close()
-	broken := bad("ไฟล์งานเสียหรือใหญ่เกินไป")
 	var left int64 = maxProject
 	read := func(f *zip.File) ([]byte, error) {
 		r, err := f.Open()
 		if err != nil {
-			return nil, broken
+			return nil, errBroken
 		}
 		defer r.Close()
 		b, err := io.ReadAll(io.LimitReader(r, left+1))
 		if left -= int64(len(b)); err != nil || left < 0 {
-			return nil, broken
+			return nil, errBroken
 		}
 		return b, nil
 	}
@@ -581,6 +620,17 @@ func (a *App) openProject(path string) (any, error) {
 	if !json.Valid(doc) {
 		return nil, bad("ไฟล์งานไม่มีข้อมูลโปรเจ็กต์")
 	}
+	if doc, err = a.takeAssets(doc, media, read); err != nil {
+		return nil, err
+	}
+	a.remember(path)
+	return obj{"doc": json.RawMessage(doc), "path": path}, nil
+}
+
+var errBroken = bad("ไฟล์งานเสียหรือใหญ่เกินไป")
+
+// takeAssets เก็บสื่อที่ doc ใช้จากไฟล์ zip ลงเครื่อง ไม่เขียนทับสื่อที่มีอยู่ คืน doc ซึ่งรหัสสื่อที่ชนกับของเดิมถูกเปลี่ยนแล้ว
+func (a *App) takeAssets(doc []byte, media map[string]*zip.File, read func(*zip.File) ([]byte, error)) ([]byte, error) {
 	names, err := assetFiles(doc) // รับเฉพาะไฟล์ที่แผนงานใช้
 	if err != nil {
 		return nil, err
@@ -616,7 +666,7 @@ func (a *App) openProject(path string) (any, error) {
 		p := a.dir("assets", n)
 		if exists(p) {
 			if !sameFile(p, f) {
-				return nil, broken
+				return nil, errBroken
 			}
 			now := time.Now()
 			os.Chtimes(p, now, now)
@@ -630,8 +680,7 @@ func (a *App) openProject(path string) (any, error) {
 			return nil, err
 		}
 	}
-	a.remember(path)
-	return obj{"doc": json.RawMessage(doc), "path": path}, nil
+	return doc, nil
 }
 
 // sameFile เทียบไฟล์ในเครื่องกับไฟล์ในงานด้วยขนาดและ CRC
@@ -669,17 +718,25 @@ func renameAssets(doc []byte, to map[string]string) ([]byte, error) {
 		}
 	}
 	keys(d["assets"])
+	brands, _ := d["list"].([]any) // ชุดแบรนด์ใน brands.json
+	for _, x := range brands {
+		m, _ := x.(map[string]any)
+		set(m, "logo", "font")
+	}
 	s, _ := d["S"].(map[string]any)
 	keys(s["blur"])
+	keys(s["said"])
 	set(s, "logo", "music", "font")
 	pics, _ := s["pics"].([]any)
 	for i := range pics {
 		pics[i] = name(pics[i])
 	}
-	scenes, _ := s["scenes"].([]any)
-	for _, x := range scenes {
-		m, _ := x.(map[string]any)
-		set(m, "asset", "asset2", "snd")
+	for _, k := range []string{"scenes", "opens"} { // opens คือฉากเปิดแบบอื่น
+		scenes, _ := s[k].([]any)
+		for _, x := range scenes {
+			m, _ := x.(map[string]any)
+			set(m, "asset", "asset2", "snd")
+		}
 	}
 	return json.Marshal(d)
 }
@@ -733,7 +790,7 @@ func (a *App) pcm(w http.ResponseWriter, body io.Reader) error {
 	if err != nil {
 		return err
 	}
-	c := exec.Command("ffmpeg", "-v", "error", "-nostdin", "-i", t, "-t", "900", "-vn", "-f", "s16le", "-ar", "48000", "-ac", "2", "-")
+	c := exec.Command("ffmpeg", "-v", "error", "-nostdin", "-i", t, "-t", "900", "-vn", "-af", twoCh, "-f", "s16le", "-ar", "48000", "-ac", "2", "-")
 	quiet(c)
 	o, err := c.Output()
 	if err != nil || len(o) == 0 {

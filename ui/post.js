@@ -4,14 +4,14 @@ const MAXOPEN=5,CHAN={facebook:'Facebook',instagram:'Instagram',tiktok:'TikTok',
 const cleanTags=L=>[...new Set((Array.isArray(L)?L:[]).map(x=>str(x,60).replace(/[#\s.,!?:;"'()/\\]+/g,'')).filter(Boolean))].slice(0,15);
 const cleanPosts=L=>(Array.isArray(L)?L:[]).filter((p,i,a)=>Object.hasOwn(CHAN,p?.ch)&&a.findIndex(x=>x?.ch===p.ch)===i).map(p=>({ch:p.ch,title:str(p.title,120),text:str(p.text,3000),tags:cleanTags(p.tags)}));
 const postText=p=>[p.title,p.text,p.tags.map(t=>'#'+t).join(' ')].filter(Boolean).join('\n\n');
-const clipText=()=>`ชื่อ: ${S.name||'ไม่ได้บอก'}\nช่องทางติดต่อ: ${S.link||'ไม่ได้บอก'}\nภาษา: ${S.lang==='en'?'อังกฤษ':'ไทย'}\nเรื่องที่ผู้ใช้บอก:\n${S.brief||'ไม่ได้บอก'}\n${brandOf()?.about?`\nข้อมูลของแบรนด์:\n${brandOf().about}\n`:''}${memText(S.brief,[])}\n\nฉากในคลิป:\n${JSON.stringify(S.scenes.map((s,i)=>({scene:i+1,type:s.type,title:s.title,sub:s.sub||undefined,items:s.items.length?s.items:undefined,voice:s.voice||undefined})))}`;
+const clipText=()=>`ชื่อ: ${S.name||'ไม่ได้บอก'}\nช่องทางติดต่อ: ${S.link||'ไม่ได้บอก'}\nภาษา: ${S.lang==='en'?'อังกฤษ':'ไทย'}\nเรื่องที่ผู้ใช้บอก:\n${S.brief||'ไม่ได้บอก'}\n${brandOf()?.about?`\nข้อมูลของแบรนด์:\n${brandOf().about}\n`:''}${memText(S.brief,[])}\n\nฉากในคลิป:\n${JSON.stringify(S.scenes.map((s,i)=>({scene:i+1,type:s.type,title:s.title,sub:s.sub||undefined,items:s.items.length?s.items:undefined,voice:s.voice||undefined,clip_says:saidText(s)||undefined})))}`;
 const askAI=async(sys,user,schema,est,max,kind='edit',off)=>{const r=paid(await api('ai/chat',JSON.stringify({Kind:kind,System:sys,User:user,Max:max,Schema:OBJ(schema)})),est,'chat',off);if(busy?.stop)throw Error('stop');if(r.lost||r.bad)throw Error(r.bad);try{return JSON.parse(r.text)}catch{throw Error(tr('คำตอบจาก AI ใช้ไม่ได้ ลองอีกครั้ง'))}};
 /* ฉากเปิด */
 const OPENRULES=()=>`${RULES}
 เขียนฉากเปิดใหม่ 3 แบบให้คลิปนี้ ผู้ใช้จะทำคลิปแยกกันเพื่อดูว่าแบบไหนคนหยุดดู
 - แต่ละแบบใช้มุมที่ต่างกันจริง: แบบแรกเปิดด้วยปัญหาหรือคำถามที่คนดูเจออยู่ แบบที่สองเปิดด้วยประโยชน์ที่ชัดที่สุด แบบที่สามเปิดด้วยบทสนทนา เรื่องสั้น หรือสิ่งที่คาดไม่ถึง
 - ห้ามซ้ำกับฉากเปิดเดิมและกันเอง ต้องต่อเข้ากับฉากที่ 2 ได้ลื่น และยาว 2 ถึง 5 วินาที
-- picture: เลขภาพของผู้ใช้ ใช้กับฉาก screen หรือ full เท่านั้น ไม่มีภาพที่เหมาะให้เป็น 0 และอย่าใช้ฉาก screen กับ full, draw ให้เป็น "" เสมอ
+- picture: เลขภาพของผู้ใช้ ใช้กับฉาก screen หรือ full เท่านั้น ไม่มีภาพที่เหมาะให้เป็น 0 และอย่าใช้ฉาก screen กับ full, draw ให้เป็น "" from เป็น 0 และ sound เป็น keep เสมอ
 - ถ้ามีผลโพสต์จริงจากคลิปก่อน ให้แบบแรกใช้แนวที่ได้วิวมากกว่า โดยไม่ลอกข้อความเดิม`;
 const writeOpens=async()=>{const pics=S.pics.slice(0,12),j=await askAI(OPENRULES(),`${clipText()}\nภาพของผู้ใช้: ${pics.map((k,i)=>`${i+1}. ${A[k].name}`).join(', ')||'ไม่มี'}\nฉากเปิดแบบอื่นที่มีอยู่แล้ว: ${S.opens.map(s=>s.title).join(' / ')||'ไม่มี'}`,{openings:{type:'array',items:OBJ(SCENE)}},EST.open,3000);
 return(Array.isArray(j.openings)?j.openings:[]).slice(0,3).map(x=>{const s=cleanScene(x);if(!s)return null;s.sec=Math.min(6,s.sec);if(hasPic(s)){const k=pics[x.picture-1];if(!A[k])return Object.assign(s,{type:'hook',asset:null});setAsset2(s,k)}return s}).filter(s=>s&&(s.title||s.items.length))};

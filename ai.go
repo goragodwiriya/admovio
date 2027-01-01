@@ -26,6 +26,7 @@ type settings struct {
 	Draft string  `json:"draft"`
 	Edit  string  `json:"edit"`
 	Voice string  `json:"voice"`
+	Hear  string  `json:"hear"` // ถอดเสียงพูดในคลิปเป็นข้อความ
 	Name  string  `json:"name"` // ชื่อเสียงพากย์
 	Tone  string  `json:"tone"`
 	Cap   float64 `json:"cap"` // บาทต่อคลิป
@@ -37,10 +38,12 @@ type settings struct {
 	Scope    string  `json:"kbScope"`      // หมวดใน kb ที่โปรแกรมนี้อ่านและเขียน
 	// NoUpdate ปิดการถาม GitHub ว่ามีรุ่นใหม่ไหม
 	NoUpdate bool `json:"noUpdate,omitempty"`
+	// Backup คือเวลาที่สำรองข้อมูลล่าสุด มิลลิวินาที
+	Backup int64 `json:"backup,omitempty"`
 }
 
 func defaults() settings {
-	return settings{Draft: "anthropic/claude-sonnet-5.6", Edit: "anthropic/claude-haiku-5.5", Voice: "google/gemini-3.8-flash-tts", Name: "Kore",
+	return settings{Draft: "anthropic/claude-sonnet-5.6", Edit: "anthropic/claude-haiku-5.5", Voice: "google/gemini-3.8-flash-tts", Hear: "elevenlabs/scribe-v3", Name: "Kore",
 		Tone: toneTH, Cap: 10, Rate: 33.97, Lang: "th", Scope: "Admovio Clips"}
 }
 
@@ -124,10 +127,10 @@ func (a *App) aiRoute(p string, r *http.Request) (any, error) {
 			if err := json.NewDecoder(io.LimitReader(r.Body, 1<<16)).Decode(&in); err != nil {
 				return nil, err
 			}
-			k, kb := s.Key, s.KB
+			k, kb, at := s.Key, s.KB, s.Backup
 			s, d := in.settings, defaults()
-			s.Key, s.KB = k, kb
-			for _, v := range []struct{ to, or *string }{{&s.Draft, &d.Draft}, {&s.Edit, &d.Edit}, {&s.Voice, &d.Voice}, {&s.Name, &d.Name}, {&s.Scope, &d.Scope}} {
+			s.Key, s.KB, s.Backup = k, kb, at
+			for _, v := range []struct{ to, or *string }{{&s.Draft, &d.Draft}, {&s.Edit, &d.Edit}, {&s.Voice, &d.Voice}, {&s.Hear, &d.Hear}, {&s.Name, &d.Name}, {&s.Scope, &d.Scope}} {
 				if *v.to = strings.TrimSpace(*v.to); *v.to == "" {
 					*v.to = *v.or
 				}
@@ -165,6 +168,8 @@ func (a *App) aiRoute(p string, r *http.Request) (any, error) {
 		return a.chat(r.Body)
 	case "ai/voice":
 		return a.voice(r.Body)
+	case "ai/hear":
+		return a.hear(r.Body, r.URL.Query().Get("lang"))
 	}
 	return nil, bad("ไม่รู้จักคำสั่ง %s", p)
 }
@@ -387,6 +392,95 @@ func (a *App) voice(body io.Reader) (any, error) {
 		cost = sec * 25 * 18e-6 // 25 โทเค็นต่อวินาที ราคาปี 2027
 	}
 	return obj{"id": id, "dur": dur, "cost": cost, "exact": exact, "gen": r.Header.Get("X-Generation-Id")}, nil
+}
+
+const maxHear = 4 << 20 // WAV 16 kHz ช่องเดียว 30 วินาทีไม่ถึง 1 MB
+
+// heard คือผลถอดเสียง Words เป็นชิ้นข้อความเรียงตามเวลา ภาษาไทยได้มาเป็นกลุ่มตัวอักษร ไม่ใช่คำ หน้าจอตัดคำเอง
+type heard struct {
+	Text  string  `json:"text"`
+	Words []piece `json:"words"`
+}
+
+type piece struct {
+	T string  `json:"t"`
+	A float64 `json:"a"`
+	B float64 `json:"b"`
+}
+
+// hear ถอดเสียงพูดในคลิปเป็นข้อความพร้อมเวลา เสียงเดิมที่เคยถอดแล้วใช้ผลเดิม ไม่เสียเงินซ้ำ
+func (a *App) hear(body io.Reader, lang string) (any, error) {
+	b, err := io.ReadAll(io.LimitReader(body, maxHear+1))
+	if err != nil {
+		return nil, err
+	}
+	dur := wavDur(b)
+	if dur <= 0 || len(b) > maxHear {
+		return nil, bad("อ่านไฟล์เสียงนี้ไม่ได้")
+	}
+	if lang != "en" {
+		lang = "th"
+	}
+	model := a.load().Hear
+	h := sha256.Sum256(append([]byte(model+"\x00"+lang+"\x00"), b...))
+	f := a.dir("assets", "h"+hex.EncodeToString(h[:12])+".json") // ไม่มีงานไหนอ้างถึง tidy จึงลบเมื่อเกิน 7 วัน
+	var old heard
+	if b, err := os.ReadFile(f); err == nil && json.Unmarshal(b, &old) == nil {
+		return obj{"text": old.Text, "words": old.Words, "cost": 0, "same": true}, nil
+	}
+	ctx, done := a.begin(voiceWait)
+	defer done()
+	r, err := a.call(ctx, "/audio/transcriptions", obj{
+		"model": model, "language": lang, "response_format": "verbose_json", "timestamp_granularities": []string{"word"},
+		"input_audio": obj{"data": base64.StdEncoding.EncodeToString(b), "format": "wav"},
+	})
+	if err == errStop || err == errSlow {
+		return lost(ctx, err, ""), nil
+	}
+	if err != nil {
+		return nil, err
+	}
+	defer r.Body.Close()
+	gen := r.Header.Get("X-Generation-Id")
+	type part struct {
+		Word, Text string
+		Start, End float64
+	}
+	var out struct {
+		Text            string
+		Words, Segments []part
+		Usage           struct{ Cost *float64 }
+	}
+	if err := json.NewDecoder(io.LimitReader(r.Body, 8<<20)).Decode(&out); err != nil {
+		return lost(ctx, bad("คำตอบจาก AI ไม่สมบูรณ์ ลองอีกครั้ง"), gen), nil
+	}
+	res := heard{Text: strings.TrimSpace(out.Text), Words: []piece{}}
+	if len(out.Words) == 0 {
+		out.Words = out.Segments // บางโมเดลบอกเวลาเป็นประโยค
+	}
+	if len(out.Words) == 0 && res.Text != "" {
+		out.Words = []part{{Text: res.Text, End: dur}}
+	}
+	for _, w := range out.Words {
+		t := w.Word
+		if t == "" {
+			t = w.Text
+		}
+		if strings.TrimSpace(t) == "" || w.Start >= dur || w.End < w.Start {
+			continue
+		}
+		res.Words = append(res.Words, piece{t, max(0, w.Start), min(w.End, dur)})
+	}
+	if j, err := json.Marshal(res); err == nil {
+		writeFrom(f, bytes.NewReader(j))
+	}
+	cost, exact := 0.0, out.Usage.Cost != nil
+	if exact {
+		cost = *out.Usage.Cost
+	} else if cost, exact = a.spent(ctx, gen); !exact {
+		cost = dur / 18000 // 0.2 ดอลลาร์ต่อชั่วโมง ราคาปี 2027
+	}
+	return obj{"text": res.Text, "words": res.Words, "cost": cost, "exact": exact, "gen": gen}, nil
 }
 
 // spent ถามค่าใช้จ่ายจริงของเสียง เพราะคำตอบเป็นเสียงล้วน ไม่มีราคามาด้วย

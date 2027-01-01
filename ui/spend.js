@@ -1,6 +1,6 @@
 /* ---------- สมุดค่าใช้จ่าย AI: ยอดรายเดือนและรายแบรนด์ ไม่หายเมื่อลบโปรเจ็ค และเพดานต่อเดือน ---------- */
 // SP คือยอดรวมของแต่ละแบรนด์ในแต่ละเดือน เป็นดอลลาร์ ฝั่งโปรแกรมจดทีละยอดใน spend.jsonl, spm คือเดือนที่กำลังดู
-let SP=[],spm='';const KINDS={chat:'บทและแก้คลิป',draw:'วาดภาพ',voice:'เสียงพากย์',guess:'ประมาณ'};
+let SP=[],spm='';const KINDS={chat:'บทและแก้คลิป',draw:'วาดภาพ',voice:'เสียง',guess:'ประมาณ'};
 const monthOf=t=>{const d=new Date(t);return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`};
 const monthName=m=>new Date(+m.slice(0,4),m.slice(5)-1,1).toLocaleDateString(LANG==='en'?'en-GB':'th-TH',{month:'long',year:'numeric'});
 const spSum=L=>L.reduce((a,r)=>a+Object.keys(KINDS).reduce((x,k)=>x+r[k],0),0),monthUse=()=>Math.max(0,spSum(SP.filter(r=>r.m===monthOf(Date.now()))));
