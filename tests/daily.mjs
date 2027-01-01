@@ -21,8 +21,8 @@ const SOUND=`const o=[];S={...fresh(),name:'x',music:null};const a=await addVide
 S.scenes=[scene1(a)];let x=await mix2();o.push(near(amp(x,440,3,7),.5));
 S.scenes=[scene1(a,{trim:[1.5,4.5],sec:3})];x=await mix2();o.push(rms(x,0,.45)<.02,near(amp(x,440,.7,2.5),.5));
 S.scenes=[scene1(a,{ov:50})];x=await mix2();o.push(near(amp(x,440,3,7),.25));S.scenes=[scene1(a,{ov:200})];x=await mix2();let top=0;for(const v of x.getChannelData(0))top=Math.max(top,Math.abs(v));o.push(amp(x,440,3,7)>.75,top<=1);S.scenes=[scene1(a,{ov:0})];o.push(await mix2());S.scenes=[mk({type:'full',asset:m.id,trim:[0,3],sec:3})];o.push(await mix2());S.scenes=[scene1(a,{type:'hook'})];o.push(await mix2());
-// สองฉากต่อเนื่องจากคลิปเดียวกัน เสียงต้องไม่ขาดตรงรอยต่อ ตัดข้ามช่วงต้องเบาลงก่อน
-const cut=async(f,n)=>{S.scenes=[scene1(a,{trim:[3,5],sec:2}),scene1(a,{trim:[f,f+2],sec:2})];const x=await mix2();return rms(x,1.985,2.015)};o.push(near(await cut(5),.3536,.02),await cut(5.5)<.25);return o`;
+// สองฉากต่อเนื่องจากคลิปเดียวกัน เสียงตรงรอยต่อต้องเท่ากับฉากเดียวที่ไม่ตัด ตัดข้ามช่วงต้องเบาลงก่อน (ffmpeg แต่ละรุ่นเข้ารหัสเสียงทดสอบดังไม่เท่ากัน จึงไม่เทียบกับเลขตายตัว)
+const cut=async(f,n)=>{S.scenes=[scene1(a,{trim:[3,5],sec:2}),scene1(a,{trim:[f,f+2],sec:2})];const x=await mix2();return rms(x,1.985,2.015)};S.scenes=[scene1(a,{trim:[3,7],sec:4})];const one=rms(await mix2(),1.985,2.015);o.push(one>.28&&near(await cut(5)/one,1,.01),await cut(5.5)<one*.7);return o`;
 const WANT=[true,false,true,true,true,true,true,true,true,true,true,true,null,null,null,true,true];
 await test('คลิปที่นำเข้ามีเสียงเดิม ตรงกับภาพ ปรับดังเบาและปิดได้ ตัดฉากต่อเนื่องแล้วเสียงไม่ขาด',async()=>{assert.deepEqual(await u.run(SOUND),WANT)});
 await test('ไม่มี ffmpeg ก็ได้เสียงเดิมเหมือนกัน',async()=>{assert.deepEqual(await u.run(`INFO.ffmpeg=false;try{${SOUND}}finally{INFO.ffmpeg=true}`),WANT)});
