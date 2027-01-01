@@ -31,8 +31,8 @@ city:{n:'เมือง',base:()=>blend(S.pri,'#ffffff',.93),deco(g,c){const{W,
 const STY=Object.fromEntries(Object.entries(THEMES).map(([k,t])=>[k,t.n]));
 
 /* ---------- แบบฉาก: ช่องที่กรอกได้ของแต่ละแบบ ---------- */
-const TY={hook:'เปิดเรื่อง',logo:'โลโก้',screen:'หน้าจอซูม',clip:'คลิปหน้าจอ',full:'ภาพเต็มจอ',duo:'สองภาพคู่',list:'จุดเด่น',steps:'ขั้นตอน',cards:'การ์ดฟีเจอร์',compare:'ก่อนกับหลัง',number:'ตัวเลข',chart:'กราฟแท่ง',quote:'คำพูด',chat:'บทสนทนา',price:'ราคา',cta:'ปิดท้าย'};
-const FIELDS={hook:{},logo:{sub:'คำอธิบาย'},screen:{asset:1},clip:{asset:1},full:{sub:'บรรทัดรอง',asset:1},duo:{asset:1,asset2:1},list:{items:'จุดเด่น บรรทัดละข้อ'},steps:{items:'ขั้นตอน บรรทัดละข้อ'},cards:{items:'การ์ด บรรทัดละใบ ขึ้นหัวข้อด้วย หัวข้อ: รายละเอียด'},compare:{pair:1},number:{sub:'ตัวเลขนี้คืออะไร'},chart:{items:'บรรทัดละแท่ง เช่น ม.ค.: 120'},quote:{sub:'ใครพูด'},chat:{items:'ข้อความ บรรทัดละกล่อง สลับซ้ายขวา'},price:{sub:'ราคา',items:'สิ่งที่ได้ บรรทัดละข้อ'},cta:{sub:'ช่องทางติดต่อ'}};
+const TY={hook:'เปิดเรื่อง',logo:'โลโก้',screen:'หน้าจอซูม',clip:'คลิปหน้าจอ',full:'ภาพเต็มจอ',duo:'สองภาพคู่',list:'จุดเด่น',steps:'ขั้นตอน',cards:'การ์ดฟีเจอร์',compare:'ก่อนกับหลัง',number:'ตัวเลข',chart:'กราฟแท่ง',quote:'คำพูด',chat:'บทสนทนา',price:'ราคา',board:'แผนภาพ',cta:'ปิดท้าย'};
+const FIELDS={hook:{},logo:{sub:'คำอธิบาย'},screen:{asset:1},clip:{asset:1},full:{sub:'บรรทัดรอง',asset:1},duo:{asset:1,asset2:1},list:{items:'จุดเด่น บรรทัดละข้อ'},steps:{items:'ขั้นตอน บรรทัดละข้อ'},cards:{items:'การ์ด บรรทัดละใบ ขึ้นหัวข้อด้วย หัวข้อ: รายละเอียด'},compare:{pair:1},number:{sub:'ตัวเลขนี้คืออะไร'},chart:{items:'บรรทัดละแท่ง เช่น ม.ค.: 120'},quote:{sub:'ใครพูด'},chat:{items:'ข้อความ บรรทัดละกล่อง สลับซ้ายขวา'},price:{sub:'ราคา',items:'สิ่งที่ได้ บรรทัดละข้อ'},board:{},cta:{sub:'ช่องทางติดต่อ'}};
 const hasPic=s=>!!FIELDS[s.type].asset;
 const SAMPLE={list:['จุดเด่นข้อแรก','จุดเด่นข้อสอง','จุดเด่นข้อสาม'],steps:['ดาวน์โหลดแอป','สมัครใช้งาน','เริ่มใช้ได้เลย'],cards:['ใช้ง่าย: เริ่มได้ทันที','เร็ว: ไม่ต้องรอ','ครบ: จบในที่เดียว','ทุกเครื่อง: มือถือและคอม'],compare:['แบบเดิมเป็นอย่างไร','ใช้แล้วดีขึ้นอย่างไร'],chart:['ป้ายแรก: 40','ป้ายสอง: 65','ป้ายสาม: 90'],chat:['ใช้ยากไหม','ไม่ยากเลย สมัครแล้วใช้ได้ทันที','ดีเลย ขอลองหน่อย'],price:['สิ่งที่ได้ข้อแรก','สิ่งที่ได้ข้อสอง','สิ่งที่ได้ข้อสาม']};
 const sample=type=>(SAMPLE[type]||[]).map(x=>tc(x));
@@ -43,7 +43,7 @@ const at01=(t,i,d=.3,s=.4)=>ease((t-s-i*d)/.6);
 // พื้นหลังเบลอ ย่อภาพให้เล็กมากแล้วขยาย ใช้ได้ทั้ง WebView2 และ WebKitGTK
 let sfc;const soft=(g,im,W,H)=>{sfc??=document.createElement('canvas');const q=32/Math.max(W,H),w=Math.round(W*q),h=Math.round(H*q),iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height,k=Math.max(w/iw,h/ih);sfc.width=w;sfc.height=h;const c=sfc.getContext('2d');c.imageSmoothingQuality='high';c.drawImage(im,(w-iw*k)/2,(h-ih*k)/2,iw*k,ih*k);g.drawImage(sfc,-W*.04,-H*.04,W*1.08,H*1.08)};
 // ข้อความตัวอย่างที่ควรเปลี่ยนก่อนส่งออก
-const HOLD=['ใส่ตัวเลข','ใส่ราคา','ใส่หัวข้อกราฟ','หัวข้อกราฟ','ใส่คำพูดของลูกค้าจริงตรงนี้','ใส่คำพูดของลูกค้าจริง','ชื่อลูกค้า','ชื่อแพ็กเกจ','ตัวเลขนี้คืออะไร','บอกว่าหน้าจอนี้ทำอะไร','คำถามชวนคิด','ภาพใหญ่ ข้อความสั้น','ชวนให้ทำต่อ'];
+const HOLD=['ใส่ตัวเลข','ใส่ราคา','ใส่หัวข้อกราฟ','หัวข้อกราฟ','ใส่คำพูดของลูกค้าจริงตรงนี้','ใส่คำพูดของลูกค้าจริง','ชื่อลูกค้า','ชื่อแพ็กเกจ','ตัวเลขนี้คืออะไร','บอกว่าหน้าจอนี้ทำอะไร','คำถามชวนคิด','ภาพใหญ่ ข้อความสั้น','ชวนให้ทำต่อ','ใส่หัวข้อของฉาก'];
 const isSample=(type,x)=>[SAMPLE[type],...Object.values(TEMPLATES).map(T=>T.t?.[type]?.items)].some(L=>L?.some(k=>same(x,k)));
 const isHold=s=>HOLD.some(k=>same(s.title,k)||same(s.sub,k))||s.items.some(x=>isSample(s.type,x));
 const LAYOUT={

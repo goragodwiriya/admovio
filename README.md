@@ -2,7 +2,7 @@
 
 **English** · [ภาษาไทย](README.th.md)
 
-Makes short promo videos on Windows and Linux, for people who don't edit video. Chat with AI and it plans the story, writes the script, builds the scenes, draws animated pictures and changes what you ask for. Or pick a template and do it without AI. You get an MP4.
+Makes short promo videos and animated explainers on Windows and Linux, for people who don't edit video. Chat with AI and it plans the story, writes the script, builds the scenes, draws animated pictures and changes what you ask for. Or pick a template and do it without AI. You get an MP4.
 
 **[Website, with a clip you can try](https://goragodwiriya.github.io/admovio/en/)** · [Download the latest version](https://github.com/goragodwiriya/admovio/releases/latest)
 
@@ -24,6 +24,15 @@ Every clip is saved on its own as a project. Open one from *Projects* to change 
 *AI spending log* on the same page shows the cost by month and by brand, deleted projects included. You can set a monthly limit there.
 
 To move one clip to another computer, save it as an `.admovio` file. To move everything, or to be safe if the computer breaks, use *Back up* on the same page. It puts all projects, brands, AI memory, post plans and the spending log in one file. Restoring adds them to what is already there. If a project was changed on both sides, the newer one is used and the other goes to *Trash*. The backup has no AI key and no exported MP4 files.
+
+## Animated explainers
+
+Choose *Explainer, fully animated* on the first page and type what you want to teach and who it is for. AI plans the lesson, draws one set of moving pictures, and reveals them step by step as the narration speaks. Length goes from 15 seconds to 3 minutes. Check the facts before you post: AI can be wrong.
+
+- **One set of parts for the whole clip.** Each part is an SVG with its own movement. Change a part once, in *Edit the diagram and SVG files*, and every scene that uses it follows.
+- **Steps.** A diagram scene has up to eight steps. Each one has its narration, the parts on screen, the arrows that run between them, and a callout. Steps follow the recorded narration. Edit them by hand or in the chat.
+- **Keep and edit the SVG.** Save one part, or the whole diagram in one file. Edit it in Inkscape, [Laisen](https://goragodwiriya.github.io/laisen/) or another editor and bring it back. Keep the group IDs that start with `part-`, which tell the app what each part is. Scripts and links to outside files are removed.
+- **Without AI.** *Build a diagram yourself* starts with three empty parts. Add your own SVG or picture to each.
 
 ## Brands, sizes and batches
 
@@ -89,6 +98,7 @@ node tests/know.mjs dist/admovio-dev
 node tests/more.mjs dist/admovio-dev
 node tests/manage.mjs dist/admovio-dev
 node tests/daily.mjs dist/admovio-dev
+node tests/teach.mjs dist/admovio-dev
 node tests/site.mjs dist/site
 ```
 
@@ -106,6 +116,7 @@ Release: change `version` in `main.go` and the text in `.github/release.md`, com
 | `ui/app.js` | The screens |
 | `ui/library.js` `projects.go` | The project library, the trash and real AI cost |
 | `ui/spend.js` `spend.go` | The AI spending log and the monthly limit |
+| `ui/board.js` | Diagram scenes of explainer clips, and saving them as SVG |
 | `ui/plan.js` | The week plan |
 | `ui/day.js` `backup.go` | Posting days, the calendar file, and backup |
 | `ui/hear.js` | Subtitles from speech |

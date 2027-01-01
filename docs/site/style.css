@@ -99,11 +99,9 @@ dt { font-weight: 600; }
 .tint { background: var(--tint); }
 .cost { display: grid; gap: .9rem; margin-top: 2.25rem; }
 .cost li { display: grid; grid-template-columns: 17rem minmax(0, 1fr); column-gap: 1.5rem; align-items: center; }
-.cost i { grid-column: 2; grid-row: 1; height: 2.4rem; border-radius: .5rem; background: var(--amber); }
-.cost b { grid-column: 2; grid-row: 1; padding-left: .9rem; color: var(--text); }
-.cost li:first-child b, .cost li:nth-child(2) b { color: #0a2e38; }
-.cost li:nth-child(n+3) b { padding-left: calc(22% + .9rem); }
-.cost li:nth-child(4) b { padding-left: calc(3% + .9rem); }
+.cost i { grid-column: 2; grid-row: 1; width: var(--w); height: 2.4rem; border-radius: .5rem; background: var(--amber); }
+.cost b { grid-column: 2; grid-row: 1; padding-left: calc(var(--w) + .9rem); color: var(--text); }
+.cost li:nth-child(-n+2) b { padding-left: .9rem; color: #0a2e38; }
 .cost + .tip { margin-top: 1.1rem; }
 .note { margin-top: 2.25rem; padding-top: 1.5rem; border-top: 1px solid light-dark(#e5cf9c, #34484f); }
 

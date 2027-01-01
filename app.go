@@ -188,7 +188,7 @@ func (a *App) route(w http.ResponseWriter, r *http.Request, p string) (any, erro
 		return obj{"list": out}, nil
 	case "x/image":
 		f := q.Get("path")
-		if e := strings.ToLower(filepath.Ext(f)); e != ".jpg" && e != ".png" {
+		if e := strings.ToLower(filepath.Ext(f)); e != ".jpg" && e != ".png" && e != ".svg" {
 			return nil, bad("ชื่อไฟล์ภาพไม่ถูกต้อง")
 		}
 		return obj{}, writeUser(f, r.Body)
@@ -303,6 +303,10 @@ func (a *App) route(w http.ResponseWriter, r *http.Request, p string) (any, erro
 			f, err := a.ask("cal", q.Get("name")+".ics", ".ics")
 			return obj{"path": f}, err
 		}
+		if q.Get("k") == "svg" {
+			f, err := a.ask("svg", q.Get("name")+".svg", ".svg")
+			return obj{"path": f}, err
+		}
 		if q.Get("k") == "folder" {
 			f, err := a.ask("folder", "", "")
 			return obj{"path": f}, err
@@ -391,6 +395,9 @@ func (a *App) ask(kind, name, ext string) (string, error) {
 	}
 	if kind == "cal" {
 		proj = wr.FileFilter{DisplayName: tr("ปฏิทิน (*.ics)"), Pattern: "*.ics"}
+	}
+	if kind == "svg" {
+		proj = wr.FileFilter{DisplayName: tr("ภาพ SVG (*.svg)"), Pattern: "*.svg"}
 	}
 	if kind == "cover" {
 		proj = wr.FileFilter{DisplayName: tr("ภาพ JPEG (*.jpg)"), Pattern: "*.jpg"}
@@ -737,6 +744,12 @@ func renameAssets(doc []byte, to map[string]string) ([]byte, error) {
 			m, _ := x.(map[string]any)
 			set(m, "asset", "asset2", "snd")
 		}
+	}
+	board, _ := s["board"].(map[string]any) // ชิ้นส่วนของแผนภาพในคลิปสอน
+	parts, _ := board["parts"].([]any)
+	for _, x := range parts {
+		m, _ := x.(map[string]any)
+		set(m, "asset")
 	}
 	return json.Marshal(d)
 }

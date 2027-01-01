@@ -120,6 +120,7 @@ var en = map[string]string{
 	"ไฟล์สำรอง (*.zip)":        "Backup (*.zip)",
 	"เลือกไฟล์สำรอง":           "Choose a backup file",
 	"ปฏิทิน (*.ics)":           "Calendar (*.ics)",
+	"ภาพ SVG (*.svg)":          "SVG image (*.svg)",
 	"ชื่อไฟล์ปฏิทินไม่ถูกต้อง": "The calendar file name is not valid",
 	"ไฟล์นี้ไม่ใช่ไฟล์สำรองของ Admovio หรือไฟล์เสีย":     "This is not an Admovio backup, or the file is damaged",
 	"ไฟล์สำรองนี้มาจากรุ่นที่ใหม่กว่า อัปเดตโปรแกรมก่อน": "This backup is from a newer version. Update Admovio first",

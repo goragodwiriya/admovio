@@ -1,7 +1,7 @@
 /* ---------- แผนโพสต์ทั้งสัปดาห์: เลือกแบรนด์ AI เสนอหัวข้อ เลือกข้อไหนก็ทำเป็นโปรเจ็คให้ ---------- */
 // PL มีหนึ่งแผนต่อแบรนด์: b แบรนด์, from วันแรก, note สิ่งที่อยากเน้น, n จำนวนหัวข้อ, list หัวข้อ (day วันที่เท่าไรของแผน, need ข้อมูลที่ AI อยากให้เติม, pid โปรเจ็คที่ทำจากหัวข้อนั้น, done โพสต์หรือข้ามไปแล้ว), time เวลาที่จะโพสต์
 // plb คือแบรนด์ที่กำลังดู, plc คือหัวข้อที่เลือกไว้, plo คือหัวข้อที่กางรายละเอียดอยู่
-let PL=[],plb='';const plc=new Set,plo=new Set,LENS=[15,30,45,60];
+let PL=[],plb='';const plc=new Set,plo=new Set,LENS=[15,30,45,60];/* คลิปลงโซเชียลทั้งสัปดาห์ สั้นกว่าคลิปเดี่ยวที่ยาวได้ถึง 3 นาที */
 const isoDay=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`,dayOf=(iso,n=0)=>new Date(+iso.slice(0,4),iso.slice(5,7)-1,+iso.slice(8)+n);
 const nextMon=()=>{const d=new Date;d.setDate(d.getDate()+((8-d.getDay())%7||7));return isoDay(d)};
 const cleanTopic=t=>({id:isId(t?.id,1)?t.id:nid(),day:Math.round(num(t?.day,1,7,1)),need:str(t?.need,300),title:str(t?.title,120).trim(),hook:str(t?.hook,160).trim(),points:str(Array.isArray(t?.points)?t.points.slice(0,6).map(x=>'- '+str(x,200)).join('\n'):t?.points,1200),dir:Object.hasOwn(SIZES,t?.dir)?t.dir:'v',len:LENS.reduce((a,b)=>Math.abs(b-(+t?.len||30))<Math.abs(a-(+t?.len||30))?b:a),pid:isId(t?.pid)?t.pid:'',done:t?.done==='post'||t?.done==='skip'?t.done:''});

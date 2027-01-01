@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Admovio: make short promo videos without editing skills</title>
-<meta name="description" content="Admovio makes promo videos on Windows and Linux. Tell AI what you want, or pick a template and type your own words. You get a landscape or portrait MP4. Free and open source.">
+<meta name="description" content="Admovio makes promo videos and animated explainers on Windows and Linux. Tell AI what you want, or pick a template and type your own words. You get a landscape or portrait MP4. Free and open source.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Admovio: describe it, get a clip ready to post">
 <meta property="og:description" content="A short video maker for people who don't edit video. For Windows and Linux, free and open source.">
@@ -32,6 +32,7 @@
   <header class="wrap top">
     <a class="brand" href="#main"><svg viewBox="90 90 340 332" width="34" height="33" aria-hidden="true"><path d="M122 150H262M122 256H200M122 362H262" stroke="currentColor" stroke-opacity=".7" stroke-width="52" stroke-linecap="round"/><path d="M268 176v160a16 16 0 0 0 25 13l118-80a16 16 0 0 0 0-26l-118-80a16 16 0 0 0-25 13Z" fill="currentColor"/></svg>Admovio</a>
     <nav aria-label="On this page">
+      <a href="#explainer">Explainers</a>
       <a href="#templates">Templates</a>
       <a href="#ai">AI cost</a>
       <a href="#install">Install</a>
@@ -70,6 +71,22 @@
       <div><h3>AI does the thinking</h3><p>It plans a whole new story, writes the script, changes the tone, draws animated pictures and speaks the narration.</p></div>
       <div><h3>Or change it by hand</h3><p>Click the words on the picture and type over them. Set the picture, time and music of every scene, and undo anything.</p></div>
     </div>
+  </div>
+</section>
+
+<section id="explainer">
+  <div class="wrap made">
+    <div>
+      <h2>Explain hard things with animation</h2>
+      <p class="lead">Type what you want to teach and who it is for, and get an explainer that is drawn from start to finish. You need no pictures of your own. This one came from a single message asking how nginx works, for beginners. AI planned the lesson and drew every picture. The original is in Thai. Its text was translated for this page, and this version has no narration.</p>
+      <video controls preload="none" playsinline width="1280" height="720" poster="../site/en/nginx.webp" src="../site/en/nginx.mp4"></video>
+    </div>
+    <dl>
+      <div><dt>One set of pictures</dt><dd>Each part moves on its own and looks the same in every scene, so viewers remember what is what</dd></div>
+      <div><dt>Step by step</dt><dd>Parts, arrows and callouts appear when the narration gets to them</dd></div>
+      <div><dt>The SVG files are yours</dt><dd>Save one part or the whole diagram, edit it in another program and bring it back. Every scene that uses the part changes too</dd></div>
+      <div><dt>Length and price</dt><dd>From 15 seconds to 3 minutes. The Thai original cost about $0.21 in AI, narration included</dd></div>
+    </dl>
   </div>
 </section>
 
@@ -130,11 +147,12 @@
     <h2>AI runs on your own key, and you see the price first</h2>
     <p class="lead">Admovio takes no payment and has no server of its own. You pay <a href="https://openrouter.ai">OpenRouter</a> directly for what you use. The app shows an estimate before you start, and stops when one clip passes 10 baht (about $0.30). You can change that limit and add a monthly one. A spending log shows the cost by month and by brand.</p>
     <ul class="cost" aria-label="Estimated price each time">
-      <li><span>Plan and write a whole clip</span><i style="width:100%"></i><b>about $0.09</b></li>
-      <li><span>Draw one animated picture</span><i style="width:55%"></i><b>about $0.05</b></li>
-      <li><span>Speak 45 seconds of narration</span><i style="width:22%"></i><b>about $0.02</b></li>
-      <li><span>Ask for one change</span><i style="width:3%"></i><b>about $0.003</b></li>
-      <li><span>Make subtitles from 30 seconds of speech</span><i style="width:2%"></i><b>about $0.002</b></li>
+      <li style="--w:100%"><span>Plan and draw an explainer, 90 s</span><i></i><b>about $0.20</b></li>
+      <li style="--w:46%"><span>Plan and write a whole clip</span><i></i><b>about $0.09</b></li>
+      <li style="--w:25%"><span>Draw one animated picture</span><i></i><b>about $0.05</b></li>
+      <li style="--w:10%"><span>Speak 45 seconds of narration</span><i></i><b>about $0.02</b></li>
+      <li style="--w:2%"><span>Ask for one change</span><i></i><b>about $0.003</b></li>
+      <li style="--w:1%"><span>Make subtitles from 30 seconds of speech</span><i></i><b>about $0.002</b></li>
     </ul>
     <p class="tip">The app's own estimates, from the prices of its default models on December 31, 2026. The app shows them in Thai baht. The real price depends on the model and the length.</p>
     <div class="cols two">
@@ -166,6 +184,7 @@
     <ul class="know">
       <li>This is an early version. On Windows it passes automated tests but has had little hands-on use.</li>
       <li>There is no macOS version yet.</li>
+      <li>AI can explain things wrongly. Check the facts in an explainer before you post it.</li>
       <li>When a new version is out, the app tells you at the bottom left and can download it. Your projects stay.</li>
       <li>Each part you take from an imported video can be up to 30 seconds long. You can take several parts from one file.</li>
       <li>Everything is kept on one computer. You can back it all up to a single file and store that somewhere else. The backup has no AI key.</li>

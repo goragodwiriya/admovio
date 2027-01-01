@@ -203,7 +203,7 @@ func put(t *testing.T, a *App, p, body string) {
 func TestBackup(t *testing.T) {
 	a := testApp(t)
 	proj := func(id, name, pic, at string) string {
-		return `{"S":{"pid":"` + id + `","name":"` + name + `","at":` + at + `,"scenes":[{"asset":"` + pic + `"}],"opens":[{"asset":"` + pic + `"}],"said":{"` + pic + `":[["ก",0,1]]}},"assets":{"` + pic + `":{"K":"image"}},"card":{"title":"` + name + `"}}`
+		return `{"S":{"pid":"` + id + `","name":"` + name + `","at":` + at + `,"scenes":[{"asset":"` + pic + `"}],"opens":[{"asset":"` + pic + `"}],"board":{"parts":[{"id":"web","label":"` + pic + `","asset":"` + pic + `"}]},"said":{"` + pic + `":[["ก",0,1]]}},"assets":{"` + pic + `":{"K":"image"}},"card":{"title":"` + name + `"}}`
 	}
 	put(t, a, "asset/pic1.img", "ภาพหนึ่ง")
 	put(t, a, "asset/shared.img", "ภาพของเครื่องแรก")
@@ -282,6 +282,9 @@ func TestBackup(t *testing.T) {
 			Name          string
 			Scenes, Opens []struct{ Asset string }
 			Said          map[string]any
+			Board         struct {
+				Parts []struct{ ID, Label, Asset string }
+			}
 		}
 		Assets map[string]any
 	}
@@ -295,6 +298,10 @@ func TestBackup(t *testing.T) {
 	pic, _ := os.ReadFile(b.dir("assets", id+".img"))
 	if both.S.Name != "ใหม่กว่า" || id == "shared" || both.S.Opens[0].Asset != id || both.S.Said[id] == nil || both.Assets[id] == nil || string(pic) != "ภาพของเครื่องแรก" {
 		t.Errorf("โปรเจ็คที่เปลี่ยน %+v ภาพ %s", both, pic)
+	}
+	// ชิ้นส่วนของแผนภาพต้องชี้ไปที่ภาพชุดเดียวกับฉาก ส่วนชื่อที่พิมพ์ไว้ไม่ใช่รหัสภาพ
+	if p := both.S.Board.Parts; len(p) != 1 || p[0].Asset != id || p[0].Label != "shared" || p[0].ID != "web" {
+		t.Errorf("ชิ้นส่วนของแผนภาพ %+v", p)
 	}
 	if pic, _ = os.ReadFile(b.dir("assets", "shared.img")); string(pic) != "ภาพของเครื่องที่สอง" || read("here").S.Name != "ของเครื่องนี้" || read("mine").S.Name != "ใหม่" || read("one").S.Name != "หนึ่ง" {
 		t.Error("ของในเครื่องถูกทับ")

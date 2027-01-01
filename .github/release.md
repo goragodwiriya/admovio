@@ -2,6 +2,16 @@
 
 Admovio makes short promo videos for people who don't edit video. Tell AI what clip you want, or pick one of 32 templates and type your own words. You get an MP4 in landscape, portrait, 4:5 or square.
 
+## New in 0.10.0
+
+- **Animated explainers.** Choose *Explainer, fully animated* and say what you want to teach. AI plans the lesson, draws one set of moving pictures for the whole clip, and shows them step by step with the narration: what sends what to where, and which part is being talked about. You need no pictures or videos of your own.
+- **Every picture is an SVG you can keep.** Save one part or the whole diagram, edit it in any SVG editor and bring it back. A change shows in every scene that uses the part. You can also change parts, arrows and steps in the app without AI.
+- **Longer clips.** Clip length now goes up to 90 seconds, 2 minutes and 3 minutes.
+- Pictures AI draws in promo clips can be saved as SVG too.
+- Subtitles from the script now break where the sentence pauses, so they are easier to read.
+- Fixed: some subtitles lost the space between two words, and a period or question mark could start a new line.
+- Fixed: a clip with more than 60 scenes lost the extra scenes when you opened it again. The app now stops at 60 and tells you, and older clips with more open in full.
+
 ## New in 0.9.0
 
 - **The sound of your videos.** A video you add keeps its own sound. Set how loud it is for each scene. It gets quieter while the narration speaks. Videos you added before this version have no sound until you add the file again.
@@ -63,6 +73,16 @@ This is an early version. On Windows it passes automated tests but has had littl
 **[หน้าแนะนำ มีคลิปให้ลองทำในหน้าเว็บ](https://goragodwiriya.github.io/admovio/)**
 
 Admovio เป็นโปรแกรมทำวิดีโอสั้นสำหรับคนที่ตัดต่อไม่เป็น เล่าให้ AI ฟังว่าอยากได้คลิปอะไร หรือเลือกจาก 32 แม่แบบแล้วใส่ข้อความเอง ได้ไฟล์ MP4 แนวนอน แนวตั้ง 4:5 หรือจัตุรัส
+
+### ใหม่ในรุ่น 0.10.0
+
+- **คลิปสอนแบบแอนิเมชันล้วน** เลือก *คลิปสอน แอนิเมชันล้วน* แล้วบอกว่าอยากสอนเรื่องอะไร AI วางบทเรียน วาดภาพเคลื่อนไหวชุดเดียวใช้ทั้งคลิป แล้วเผยทีละขั้นตามเสียงพากย์ เห็นว่าอะไรส่งอะไรไปที่ไหน และกำลังพูดถึงชิ้นไหน ไม่ต้องมีภาพหรือคลิปของตัวเอง
+- **ทุกภาพเป็น SVG ที่เก็บต้นฉบับได้** บันทึกทีละชิ้นหรือทั้งแผนภาพ ไปแก้ในโปรแกรม SVG ที่ใช้อยู่ แล้วนำกลับเข้ามา ทุกฉากที่ใช้ชิ้นนั้นเปลี่ยนตาม แก้ชิ้น ลูกศร และจังหวะในโปรแกรมเองได้โดยไม่ใช้ AI
+- **คลิปยาวขึ้น** เลือกความยาวได้ถึง 90 วินาที 2 นาที และ 3 นาที
+- ภาพที่ AI วาดในคลิปโปรโมตบันทึกเป็น SVG ได้ด้วย
+- ซับจากบทพากย์ตัดตรงวรรคของประโยคก่อน จึงอ่านง่ายขึ้น
+- แก้: ซับบางช่วงช่องว่างระหว่างคำหาย และจุดหรือเครื่องหมายคำถามไปขึ้นต้นบรรทัดใหม่
+- แก้: คลิปที่เกิน 60 ฉาก ฉากส่วนเกินหายเมื่อเปิดใหม่ ตอนนี้โปรแกรมหยุดที่ 60 ฉากแล้วบอก ส่วนคลิปเดิมที่เกินเปิดได้ครบ
 
 ### ใหม่ในรุ่น 0.9.0
 

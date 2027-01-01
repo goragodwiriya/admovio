@@ -56,7 +56,7 @@ type ai struct {
 var (
 	errStop   = errors.New("stop")
 	errSlow   = bad("AI ตอบช้าเกินไป ลองอีกครั้ง")
-	chatWait  = 3 * time.Minute
+	chatWait  = 6 * time.Minute // คลิปสอนยาวสามนาทีตอบยาวกว่าคลิปสั้นมาก
 	voiceWait = 2 * time.Minute
 )
 
