@@ -36,7 +36,7 @@ Choose *Explainer, fully animated* on the first page and type what you want to t
 - **Fact check.** *Check facts* makes AI read every line again. It lists what is wrong, misleading or uncertain, with new text you can accept or ignore. Add up to two links you trust and it compares the clip with those pages. A quote is shown only if it really appears on the page. AI can still miss mistakes.
 - **Sounds.** New explainers have quiet sounds when pictures appear and arrows arrive. Turn them off in the *Whole clip* tab.
 - **Closing question.** *Closing question* in the *Whole clip* tab lets AI write questions from what the clip taught. Pick one and the app adds a question scene with a countdown and an answer scene after it. Edit either one and the other follows. Check the answer before you post.
-- **PDF handout.** *PDF handout* in the same tab saves the diagrams, charts and narration as A4 pages, with the answers at the end. It needs no AI. The pages are pictures with searchable text over them.
+- **PDF handout.** *PDF handout* in the same tab saves the diagrams, charts and narration as A4 pages, with the answers at the end. It needs no AI. The pages are pictures with searchable text over them. The logo, colors and contact details come from the clip, and a QR code at the end opens the link you enter.
 - **Layouts.** Besides the usual flow, a diagram can be a timeline, a cycle or stacked layers. AI picks one, and you can change it in the *This scene* tab.
 - **Code.** A code scene shows up to 4,000 characters of code and highlights the lines being explained. Long code scrolls by itself.
 - **Without AI.** *Build a diagram yourself* starts with three empty parts. Add your own SVG or picture to each.
@@ -55,7 +55,10 @@ Press *Add a document* and choose an `.xlsx`, `.csv` or `.tsv` file, or press *U
 - **The numbers stay true.** They are read from the file. AI only says which columns to use, so it cannot change a value. If you edit a value by hand, the chart is no longer linked to the table.
 - **It follows the voice.** When the narration says a label that is in the chart, that bar, point or slice is highlighted.
 - **Two sets of numbers.** Choose a second column under *Compare with* to put this year next to last year in one bar or line chart. Both columns should use the same unit. Without a table, press *Compare two series* and write `Label: first | second`. Bars show up to 6 groups.
-- **Next month's report.** *New clip from the next file* in the *Whole clip* tab makes a new project from the clip and the new file. AI rewrites the text that still has old data, scenes with a new script get a new voice, and the clip goes to the export queue. If old data or a figure that isn't in the table is left, it isn't queued and the app lists the scenes. The cover, captions and alternative openings aren't copied.
+- **Key figures.** A *Key figures* scene shows 2 to 4 numbers from the table: a total, average, highest, lowest or latest value. Each can show the change from another column, or from the last period when the clip was made from an older file. The app works everything out.
+- **Targets.** Choose a target column, or type one number, to draw a dashed line in a bar or line chart. Bars that reach the target get a tick, and the legend counts them.
+- **Next month's report.** *New clip from the next file* in the *Whole clip* tab makes a new project from the clip and the new file. AI rewrites the text that still has old data, scenes with a new script get a new voice, and the clip goes to the export queue. If old data or a figure that isn't in the table is left, it isn't queued and the app lists the scenes. If the clip has a cover or captions, AI can write new ones from the new figures and keep the cover picture. Alternative openings aren't copied.
+- **Several branches.** Choose up to 12 files in the same place to get one clip for each. Enter the word that changes, such as the branch name, and check what it becomes for each file. The files need the same headings as the current one. At the end the app lists which clips were queued and why the others weren't.
 - **New numbers.** *Replace with a new file* in the *Whole clip* tab, or a file with the same name, updates every chart that uses the table. Columns are matched by their headings and rows by their labels. The app then lists the scenes whose text or narration still has old numbers, and AI can update only those. It can't find old figures that are spelled out in words, so read the clip once more.
 - **Limits.** A clip can have up to 3 tables of 100 rows. Bars show the 8 highest values, lines the last 24 rows, and a pie adds the small ones up as *Other*. Rows named *Total* are left out.
 
@@ -145,6 +148,7 @@ node tests/studio.mjs dist/admovio-dev
 node tests/polish.mjs dist/admovio-dev
 node tests/extra.mjs dist/admovio-dev
 node tests/report.mjs dist/admovio-dev
+node tests/branch.mjs dist/admovio-dev
 node tests/site.mjs dist/site
 ```
 
@@ -174,11 +178,13 @@ Release: change `version` in `main.go` and the text in `.github/release.md`, com
 | `ui/line.js` | Voicing one sentence again, and cutting and joining sound |
 | `ui/short.js` | Short clips from a long one |
 | `ui/table.js` | Charts from a table |
+| `ui/kpi.js` | Key figures from a table |
 | `ui/check.js` | The check before export |
 | `ui/quiz.js` | The closing question and its answer |
 | `ui/handout.js` | The PDF handout |
+| `ui/qr.js` | QR codes |
 | `ui/queue.js` | The export queue |
-| `ui/month.js` | A new clip from the next file of numbers |
+| `ui/month.js` | New clips from the next file, or one for each branch |
 | `ui/model.js` | Every kind of answer the app asks AI for, and the model test |
 | `ui/say.js` `ui/words.js` | Pronunciation and the second voice, and the list of Thai words |
 | `ui/shelf.js` | The picture library |

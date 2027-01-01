@@ -2,6 +2,16 @@
 
 Admovio makes short promo videos for people who don't edit video. Tell AI what clip you want, or pick one of 32 templates and type your own words. You get an MP4 in landscape, portrait, 4:5 or square.
 
+## New in 0.16.0
+
+- **A report for every branch at once.** Choose several files and get one clip for each. The app swaps the branch name everywhere, updates the charts and text, and queues the clips that are ready. Clips that still have old data are listed with the reason.
+- **New cover and captions too.** When you make next month's report, AI writes a new cover headline and new captions from the new figures. The cover keeps its picture, so there is nothing to pay for drawing.
+- **Key figures in one scene.** Show 2 to 4 main numbers from your table with an arrow and the change from last year or the last period. The app does the math, and AI cannot change the values.
+- **Targets in charts.** Add a target line from a column or a single number to a bar or line chart. Bars that reach it get a tick, and the chart counts how many did.
+- **Handouts with your brand.** The PDF now has your logo, colors, contact details and a QR code to your clip or shop.
+- AI assistants can use key figures and targets too.
+- Fixed: writing captions sometimes failed because AI sent back empty text. The app now tries once more by itself.
+
 ## New in 0.15.0
 
 - **Next month's report in one go.** Choose the new file and the app makes a whole new clip from the one you have. Charts change, AI rewrites the text that still has old data, scenes with a new script get a new voice, and the file goes to the export queue. If anything old is left, it stops and shows you the scene. The original clip stays as it was.
@@ -122,6 +132,16 @@ This is an early version. On Windows it passes automated tests but has had littl
 **[หน้าแนะนำ มีคลิปให้ลองทำในหน้าเว็บ](https://goragodwiriya.github.io/admovio/)**
 
 Admovio เป็นโปรแกรมทำวิดีโอสั้นสำหรับคนที่ตัดต่อไม่เป็น เล่าให้ AI ฟังว่าอยากได้คลิปอะไร หรือเลือกจาก 32 แม่แบบแล้วใส่ข้อความเอง ได้ไฟล์ MP4 แนวนอน แนวตั้ง 4:5 หรือจัตุรัส
+
+### ใหม่ในรุ่น 0.16.0
+
+- **รายงานทุกสาขาในครั้งเดียว** เลือกหลายไฟล์พร้อมกัน ได้คลิปไฟล์ละคลิป โปรแกรมเปลี่ยนชื่อสาขาให้ทุกที่ แก้กราฟและข้อความ แล้วส่งคลิปที่พร้อมเข้าคิว คลิปที่ยังมีข้อมูลเก่าจะแยกไว้พร้อมเหตุผล
+- **ปกและแคปชันเปลี่ยนตามด้วย** ตอนทำรายงานเดือนใหม่ AI เขียนพาดหัวปกและแคปชันใหม่จากตัวเลขชุดใหม่ ใช้ภาพปกเดิม จึงไม่เสียค่าวาด
+- **สรุปตัวเลขหลักในฉากเดียว** แสดง 2 ถึง 4 ตัวจากตาราง มีลูกศรและ % เทียบปีก่อนหรืองวดก่อน โปรแกรมคิดให้เอง AI แก้ค่าไม่ได้
+- **เส้นเป้าในกราฟ** ใช้คอลัมน์ในตารางหรือตัวเลขเดียวเป็นเป้า ได้ทั้งกราฟแท่งและเส้น แท่งที่ถึงเป้ามีเครื่องหมายถูก และนับให้ว่าถึงเป้ากี่ตัว
+- **เอกสารแจกเป็นของแบรนด์คุณ** PDF มีโลโก้ สี ช่องทางติดต่อ และ QR ไปยังคลิปหรือร้าน
+- ผู้ช่วย AI ที่สั่งงานผ่าน MCP ใช้ฉากสรุปตัวเลขและเส้นเป้าได้ด้วย
+- แก้แล้ว: เขียนแคปชันไม่สำเร็จเป็นบางครั้งเพราะ AI ตอบเปล่า ตอนนี้โปรแกรมลองใหม่ให้เองหนึ่งครั้ง
 
 ### ใหม่ในรุ่น 0.15.0
 

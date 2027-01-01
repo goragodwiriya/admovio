@@ -1,0 +1,21 @@
+/* ---------- QR: ไบต์ UTF-8 ระดับแก้ความผิดพลาด M รุ่น 1 ถึง 10 (ไม่เกิน 213 ไบต์) ---------- */
+// [จำนวนไบต์แก้ต่อบล็อก, [จำนวนบล็อก, ไบต์ข้อมูลต่อบล็อก], ...]
+const QRV=[0,[10,[1,16]],[16,[1,28]],[26,[1,44]],[18,[2,32]],[24,[2,43]],[16,[4,27]],[18,[4,31]],[22,[2,38],[2,39]],[22,[3,36],[2,37]],[26,[4,43],[1,44]]],QRA=[[],[],[6,18],[6,22],[6,26],[6,30],[6,34],[6,22,38],[6,24,42],[6,26,46],[6,28,50]];
+// คืนตารางของ true/false (true คือสีดำ) ยาวเกินคืน null
+const qrOf=t=>{const B=[...new TextEncoder().encode(t)],cap=v=>QRV[v].slice(1).reduce((a,[n,k])=>a+n*k,0),v=[...Array(10).keys()].map(i=>i+1).find(v=>B.length+(v<10?2:3)<=cap(v));if(!B.length||!v)return null;
+const bits=[],push=(x,n)=>{for(let i=n-1;i>=0;i--)bits.push(x>>i&1)};push(4,4);push(B.length,v<10?8:16);B.forEach(b=>push(b,8));const all=cap(v)*8;push(0,Math.min(4,all-bits.length));while(bits.length%8)bits.push(0);for(let k=0;bits.length<all;k^=1)push(k?17:236,8);const D=[];for(let i=0;i<all;i+=8)D.push(parseInt(bits.slice(i,i+8).join(''),2));
+const X=[],G=[];let x=1;for(let i=0;i<255;i++){X[i]=x;G[x]=i;x<<=1;if(x&256)x^=285}const mul=(a,b)=>a&&b?X[(G[a]+G[b])%255]:0,ec=QRV[v][0];let g=[1];for(let i=0;i<ec;i++){const h=[...g,0];g.forEach((c,j)=>h[j+1]^=mul(c,X[i]));g=h}
+const blk=[];let at=0;for(const[n,k]of QRV[v].slice(1))for(let i=0;i<n;i++){const d=D.slice(at,at+=k),r=[...d,...Array(ec).fill(0)];for(let j=0;j<k;j++){const c=r[j];if(c)g.forEach((y,z)=>r[j+z]^=mul(y,c))}blk.push({d,e:r.slice(k)})}
+const out=[];for(let i=0;i<Math.max(...blk.map(b=>b.d.length));i++)for(const b of blk)if(i<b.d.length)out.push(b.d[i]);for(let i=0;i<ec;i++)for(const b of blk)out.push(b.e[i]);
+const N=17+v*4,M=Array.from({length:N},()=>Array(N).fill(null)),set=(r,c,k)=>{if(r>=0&&c>=0&&r<N&&c<N)M[r][c]=!!k};for(const[r,c]of[[0,0],[0,N-7],[N-7,0]])for(let i=-1;i<8;i++)for(let j=-1;j<8;j++)set(r+i,c+j,i>=0&&i<7&&j>=0&&j<7&&(i%6===0||j%6===0||i>1&&i<5&&j>1&&j<5));
+for(const r of QRA[v])for(const c of QRA[v]){if(r===6&&c===6||r===6&&c===N-7||r===N-7&&c===6)continue;for(let i=-2;i<3;i++)for(let j=-2;j<3;j++)set(r+i,c+j,Math.max(Math.abs(i),Math.abs(j))!==1)}for(let i=8;i<N-8;i++){M[6][i]??=i%2===0;M[i][6]??=i%2===0}M[N-8][8]=true;
+const bch=(x,n,p)=>{let r=x<<n;for(let i=31-Math.clz32(r);i>=n;i=31-Math.clz32(r)){if(!r)break;r^=p<<i-n}return x<<n|r};if(v>6){const q=bch(v,12,7973);for(let i=0;i<18;i++){const k=q>>i&1,a=Math.floor(i/3),b=N-11+i%3;M[a][b]=!!k;M[b][a]=!!k}}
+const fmt=m=>{const q=bch(m,10,1335)^21522;for(let i=0;i<15;i++){const k=!!(q>>i&1);if(i<6)M[i][8]=k;else if(i<8)M[i+1][8]=k;else M[N-15+i][8]=k;if(i<8)M[8][N-1-i]=k;else if(i<9)M[8][7]=k;else M[8][14-i]=k}M[N-8][8]=true};fmt(0);
+const free=M.map(r=>r.map(x=>x===null)),F=[(r,c)=>(r+c)%2,r=>r%2,(r,c)=>c%3,(r,c)=>(r+c)%3,(r,c)=>(Math.floor(r/2)+Math.floor(c/3))%2,(r,c)=>r*c%2+r*c%3,(r,c)=>(r*c%2+r*c%3)%2,(r,c)=>((r+c)%2+r*c%3)%2];let i=0;for(let c=N-1,up=true;c>0;c-=2,up=!up){if(c===6)c--;for(let k=0;k<N;k++){const r=up?N-1-k:k;for(const q of[c,c-1])if(free[r][q]){M[r][q]=!!(out[i>>3]>>7-i%8&1);i++}}}
+// เลือกลายที่แถบสีเดียวกันยาวติดกันน้อยที่สุด
+const mask=m=>M.forEach((R,r)=>R.forEach((_,c)=>{if(free[r][c]&&!F[m](r,c))R[c]=!R[c]})),pen=()=>{let p=0,dark=0;for(const q of[0,1])for(let a=0;a<N;a++){let run=0,was=null,s='';for(let b=0;b<N;b++){const k=q?M[b][a]:M[a][b];if(!q&&k)dark++;s+=k?1:0;if(k===was)run++;else{run=1;was=k}if(run===5)p+=3;else if(run>5)p++}p+=40*((s.match(/(?=00001011101|10111010000)/g)||[]).length)}for(let a=1;a<N;a++)for(let b=1;b<N;b++)if(M[a][b]===M[a-1][b]&&M[a][b]===M[a][b-1]&&M[a][b]===M[a-1][b-1])p+=3;return p+10*Math.floor(Math.abs(dark*20/(N*N)-10))};
+let best=0,low=Infinity;for(let m=0;m<8;m++){mask(m);fmt(m);const p=pen();if(p<low){low=p;best=m}mask(m)}mask(best);fmt(best);return M};
+// ขอบขาวสี่ช่องตามมาตรฐาน กล้องจึงหาเจอ
+const qrDraw=(g,M,x,y,w)=>{const n=M.length+8,k=w/n;g.fillStyle='#ffffff';g.fillRect(x,y,w,w);g.fillStyle='#000000';M.forEach((R,r)=>R.forEach((d,c)=>{if(d){const a=Math.round(x+(c+4)*k),b=Math.round(y+(r+4)*k);g.fillRect(a,b,Math.round(x+(c+5)*k)-a,Math.round(y+(r+5)*k)-b)}}))};
+// ช่องทางติดต่อที่เป็นลิงก์ เปลี่ยนเป็นที่อยู่เต็ม ไม่ใช่ลิงก์คืนค่าว่าง
+const webOf=x=>{const t=String(x||'').trim().split(/\s+/).find(y=>/^(?:https?:\/\/)?(?:[\w-]+\.)+[a-z]{2,}(?:[/?#]\S*)?$/i.test(y));return t?/^https?:/i.test(t)?t:'https://'+t:''};
