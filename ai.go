@@ -30,6 +30,7 @@ type settings struct {
 	Voice string  `json:"voice"`
 	Hear  string  `json:"hear"`  // ถอดเสียงพูดในคลิปเป็นข้อความ
 	Image string  `json:"image"` // วาดพื้นหลังของภาพปก
+	Talk  string  `json:"talk"`  // ทำคลิปคนพูดจากภาพกับเสียง
 	Name  string  `json:"name"`  // ชื่อเสียงพากย์
 	Tone  string  `json:"tone"`
 	Cap   float64 `json:"cap"` // บาทต่อคลิป
@@ -46,7 +47,7 @@ type settings struct {
 }
 
 func defaults() settings {
-	return settings{Draft: "anthropic/claude-sonnet-5.6", Edit: "anthropic/claude-haiku-5.5", Voice: "google/gemini-3.8-flash-tts", Hear: "elevenlabs/scribe-v3", Image: "google/gemini-nano-banana-3", Name: "Kore",
+	return settings{Draft: "anthropic/claude-sonnet-5.6", Edit: "anthropic/claude-haiku-5.5", Voice: "google/gemini-3.8-flash-tts", Hear: "elevenlabs/scribe-v3", Image: "google/gemini-nano-banana-3", Talk: "heygen/heygen-avatar-6-turbo", Name: "Kore",
 		Tone: toneTH, Cap: 10, Rate: 33.97, Lang: "th", Scope: "Admovio Clips"}
 }
 
@@ -134,7 +135,7 @@ func (a *App) aiRoute(p string, r *http.Request) (any, error) {
 			k, kb, at := s.Key, s.KB, s.Backup
 			s, d := in.settings, defaults()
 			s.Key, s.KB, s.Backup = k, kb, at
-			for _, v := range []struct{ to, or *string }{{&s.Draft, &d.Draft}, {&s.Edit, &d.Edit}, {&s.Voice, &d.Voice}, {&s.Hear, &d.Hear}, {&s.Image, &d.Image}, {&s.Name, &d.Name}, {&s.Scope, &d.Scope}} {
+			for _, v := range []struct{ to, or *string }{{&s.Draft, &d.Draft}, {&s.Edit, &d.Edit}, {&s.Voice, &d.Voice}, {&s.Hear, &d.Hear}, {&s.Image, &d.Image}, {&s.Talk, &d.Talk}, {&s.Name, &d.Name}, {&s.Scope, &d.Scope}} {
 				if *v.to = strings.TrimSpace(*v.to); *v.to == "" {
 					*v.to = *v.or
 				}
@@ -174,6 +175,8 @@ func (a *App) aiRoute(p string, r *http.Request) (any, error) {
 		return a.voice(r.Body)
 	case "ai/image":
 		return a.image(r.Body)
+	case "ai/talk":
+		return a.talk(r.Body)
 	case "ai/hear":
 		return a.hear(r.Body, r.URL.Query().Get("lang"))
 	}
@@ -192,6 +195,10 @@ func (a *App) aiInfo() obj {
 }
 
 func (a *App) call(ctx context.Context, path string, body any) (*http.Response, error) {
+	return a.send(ctx, path, body, nil)
+}
+
+func (a *App) send(ctx context.Context, path string, body any, head http.Header) (*http.Response, error) {
 	k := a.key()
 	if k == "" {
 		return nil, bad("ยังไม่ได้ใส่คีย์ AI")
@@ -212,6 +219,9 @@ func (a *App) call(ctx context.Context, path string, body any) (*http.Response, 
 	q.Header.Set("Authorization", "Bearer "+k)
 	q.Header.Set("Content-Type", "application/json")
 	q.Header.Set("X-Title", "Admovio")
+	for k, v := range head {
+		q.Header[k] = v
+	}
 	r, err := http.DefaultClient.Do(q)
 	if err != nil {
 		if errors.Is(err, context.Canceled) {
@@ -222,7 +232,7 @@ func (a *App) call(ctx context.Context, path string, body any) (*http.Response, 
 		}
 		return nil, bad("ต่อกับ OpenRouter ไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองอีกครั้ง")
 	}
-	if r.StatusCode == http.StatusOK {
+	if r.StatusCode/100 == 2 { // งานวิดีโอตอบ 202
 		return r, nil
 	}
 	defer r.Body.Close()
@@ -244,6 +254,9 @@ func httpErr(code int, msg string) error {
 	case 401:
 		return bad("คีย์ AI ใช้ไม่ได้ ตรวจในหน้าตั้งค่า")
 	case 402:
+		if l := strings.ToLower(msg); strings.Contains(l, "in-flight") || strings.Contains(l, "in flight") {
+			return bad("OpenRouter กันเงินไว้ให้งานที่ยังทำอยู่ รอให้งานนั้นเสร็จแล้วลองอีกครั้ง")
+		}
 		return bad("เงินใน OpenRouter ไม่พอ เติมเงินก่อน")
 	case 429:
 		return bad("เรียก AI ถี่เกินไป รอสักครู่แล้วลองอีกครั้ง")

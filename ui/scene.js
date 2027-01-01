@@ -106,7 +106,7 @@ else if(s.type==='list'){const n=s.items.length||1,y0=v?ti(m,240,W-m*2,100,'left
 else if(s.type==='compare'){const y=ti(m,v?200:120,W-m*2,92,'center',0,H*.2)+60,w=v?W-m*2:(W-m*2-60)/2,h=v?(H-y-(dir==='v'?160:80)-60)/2:H-y-120;['ก่อน','หลัง'].map(q=>tc(q)).forEach((q,i)=>{const a=ease((t-.4-i*.5)/.6),x=v?m:m+i*(w+60),yy=(v?y+i*(h+60):y)+(1-a)*60;g.globalAlpha=a;box(g,x,yy,w,h,32,i?em:'#8b93a344');const cc=i?inkOn(em):c;const lo=h<330;text(g,{t:q,x:x+50,y:yy+(lo?16:40),w:w-100,size:lo?42:52,c:cc,a});text(g,{t:s.items[i],x:x+50,y:yy+h/2+(lo?30:40),w:w-100,size:lo?56:66,c:cc,b:0,mid:1,a,k:'items.'+i,max:5,h:h-(lo?100:240)});g.globalAlpha=1})}
 else if(s.type==='number'){const y=text(g,{t:s.title,x:m,y:H*.42,w:W-m*2,size:v?230:300,c:em,al:'center',mid:1,a:e,dy:(1-e)*60,k:'title',max:2,h:H*.5});text(g,{h:H-y-60,t:s.sub,x:m,y:y+10,w:W-m*2,size:66,c,al:'center',b:0,a:e2,k:'sub'})}
 else if(s.type==='cta'){const y=ti(m,H*.4,W-m*2,v?116:128,'center',1,H*.52)+40;if(s.sub||hits){g.font='700 60px '+fam(1);const w=Math.min(W-m*2,g.measureText(s.sub||'').width+130);g.globalAlpha=e2;box(g,W/2-w/2,y,w,124,62,S.acc);g.globalAlpha=1;text(g,{t:s.sub,x:W/2-w/2+40,y:y+62,w:w-80,size:60,c:inkOn(S.acc),al:'center',mid:1,a:e2,k:'sub',max:1,h:90})}}
-drawSub(g,s,t,dir);hits=null};
+/* หน้าเว็บไม่มี face.js */if(typeof aiShot==='function'&&aiShot(s))aiTag(g,W,dir);drawSub(g,s,t,dir);hits=null};
 // ฉากที่เดินเป็นจังหวะ: แผนภาพและโค้ด
 const isB=s=>s.type==='board'||s.type==='code';
 const still=s=>isB(s)?Math.max(.1,s.sec-.08):Math.min(s.sec,s.type==='full'?1.2:Math.max(2.4,settle(s)));

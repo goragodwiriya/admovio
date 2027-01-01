@@ -89,6 +89,7 @@ Press *Add a document* and choose an `.xlsx`, `.csv` or `.tsv` file, or press *U
 ## Videos and subtitles
 
 - **Your own video.** Add a screen recording or a phone video of any length up to 8 GB. If it is longer than 30 seconds, you choose the part to use, and can take several parts from one file. Only those parts are kept. They keep their own sound, which you can make louder, quieter or silent in each scene. It gets quieter while narration speaks.
+- **A person who speaks.** *Let a person speak this scene* turns a picture of a person and one line into a scene with moving lips, up to 20 seconds. Create an invented adult or use your own picture if you have permission. Saved people can be used again in any clip. It costs about 1.7 baht ($0.05) a second, and the video always carries a *Made with AI* label. Don't use it as a customer review.
 - **Subtitles from speech.** *Make subtitles from speech* turns what is said in a video into subtitles that follow it. Listen to each line and correct what AI misheard. It costs less than 0.1 baht for 30 seconds.
 - **Subtitles from the script.** Show the narration as subtitles, or as large words with the one being spoken in color. The timing comes from the pauses in the real sound, so a word can be slightly early or late.
 - **Subtitle files.** *Save subtitles as .srt* makes a file you can upload with the video on YouTube or Facebook, without AI. The file name ends in `.th_TH.srt` or `.en_US.srt`, which is how Facebook reads the language.
@@ -105,6 +106,7 @@ Press *Add a document* and choose an `.xlsx`, `.csv` or `.tsv` file, or press *U
 - When you use AI, your story, the script and the words in the scenes go to OpenRouter and the model provider. Pictures you attach in the chat are reduced and sent too, unless you untick *Show my pictures to AI*.
 - When you add a document, the text of the pages you chose and the pictures you ticked are sent. A cover sends the story and the text of the clip, and then a description of the background.
 - The sound of a video goes to OpenRouter to be turned into text when you press *Make subtitles from speech*. In the chat it also happens for videos you attach. The box then reads *Send pictures and video sound to AI*, and no sound is sent if you untick it.
+- For a scene with a person who speaks, the picture of the person and the voice go to OpenRouter and the model provider.
 - What the AI remembers about the topic, the text and pictures of a web page you link to, and what it finds in your knowledge base are sent the same way.
 - A fact check also sends the text of the pages you link to for it. The names of the pictures in your library are sent when AI plans an explainer.
 - The facts you save with a brand are sent when a clip or post plan of that brand uses AI. A plan also sends the titles of that brand's earlier clips.
@@ -114,7 +116,7 @@ Press *Add a document* and choose an `.xlsx`, `.csv` or `.tsv` file, or press *U
 
 ## Let an AI assistant make clips
 
-`admovio mcp` is an MCP server over stdio with the tools `preview_video`, `create_video` and `read_project`. Give `brand` the name of a saved brand to use its look, `media_start` to begin partway through a long video, and `subtitle_words` for word-by-word subtitles. Videos are silent unless you set `media_sound`, and `ai_subtitles` makes subtitles from what is said in them, which uses AI. Set `kind` to `teach` for an animated explainer: list the pictures in `parts`, as SVG text, a file, or the name of a picture in the user's library, and show them step by step in scenes of type `board`. `ai_draw` lets Admovio's AI draw the parts that have no picture, and `subtitle_file` also saves an `.srt`. `look` sets the layout of a diagram, and a scene of type `code` takes `code` and the `lines` to highlight. `pronounce` says how words are read, `speaker` and `second_voice` give a scene another voice, and `cover` saves a cover picture next to the video. Scenes of type `chart` take a `shape`, and `tables` with `data` such as `T1:1:2` fills them from a spreadsheet. `T1:1:4+3` compares two columns. The result also lists YouTube chapters and what the check found. Admovio draws in a hidden window, so you need to be logged in to the desktop. On a Linux computer without a screen, install `xvfb`.
+`admovio mcp` is an MCP server over stdio with the tools `preview_video`, `create_video` and `read_project`. Give `brand` the name of a saved brand to use its look, `media_start` to begin partway through a long video, and `subtitle_words` for word-by-word subtitles. Videos are silent unless you set `media_sound`, and `ai_subtitles` makes subtitles from what is said in them, which uses AI. Set `kind` to `teach` for an animated explainer: list the pictures in `parts`, as SVG text, a file, or the name of a picture in the user's library, and show them step by step in scenes of type `board`. `ai_draw` lets Admovio's AI draw the parts that have no picture, and `subtitle_file` also saves an `.srt`. `look` sets the layout of a diagram, and a scene of type `code` takes `code` and the `lines` to highlight. `pronounce` says how words are read, `speaker` and `second_voice` give a scene another voice, and `cover` saves a cover picture next to the video. Scenes of type `chart` take a `shape`, and `tables` with `data` such as `T1:1:2` fills them from a spreadsheet. `T1:1:4+3` compares two columns. The result also lists YouTube chapters and what the check found. Admovio draws in a hidden window, so you need to be logged in to the desktop. On a Linux computer without a screen, install `xvfb`. Set `presenter` on a scene to have a person saved in the app speak its `voice`, for about $0.05 a second.
 
 ```json
 {"mcpServers": {"admovio": {"command": "/usr/bin/admovio", "args": ["mcp"]}}}
@@ -170,6 +172,7 @@ Release: change `version` in `main.go` and the text in `.github/release.md`, com
 | `ui/app.js` | The screens |
 | `ui/library.js` `projects.go` | The project library, the trash and real AI cost |
 | `ui/spend.js` `spend.go` | The AI spending log and the monthly limit |
+| `ui/face.js` `talk.go` | Scenes with a person who speaks |
 | `ui/board.js` | Diagram scenes of explainer clips, and saving them as SVG |
 | `ui/look.js` | Timeline, cycle and layer diagrams, and code scenes |
 | `ui/doc.js` `docs.go` | Reading PDF, Word and PowerPoint files |

@@ -2,6 +2,14 @@
 
 Admovio makes short promo videos for people who don't edit video. Tell AI what clip you want, or pick one of 32 templates and type your own words. You get an MP4 in landscape, portrait, 4:5 or square.
 
+## New in 0.17.0
+
+- **Open with a person speaking.** Pick a person, write one line, and get a scene where the lips follow the voice, with subtitles already timed. It works for openings, logos, full pictures and closings, up to 20 seconds a scene.
+- **The same face in every clip.** Describe an invented adult presenter and let AI create the picture, or use your own picture once you confirm you have permission. Saved people are free to choose again in later clips.
+- **The price comes first.** About 1.7 baht ($0.05) a second, so a 7-second opening is about 12 baht. That is over the starting limit of 10 baht per clip, and the window lets you raise it. If you stop waiting, make the same line again within a day to pick up the clip without paying twice.
+- **Marked as made with AI.** The label is always in the video, and the app warns you when a line sounds like a customer review. Your picture and the voice go to OpenRouter and the model provider.
+- You can ask for a presenter in the chat, and AI assistants can use people you saved.
+
 ## New in 0.16.0
 
 - **A report for every branch at once.** Choose several files and get one clip for each. The app swaps the branch name everywhere, updates the charts and text, and queues the clips that are ready. Clips that still have old data are listed with the reason.
@@ -133,6 +141,14 @@ This is an early version. On Windows it passes automated tests but has had littl
 **[หน้าแนะนำ มีคลิปให้ลองทำในหน้าเว็บ](https://goragodwiriya.github.io/admovio/)**
 
 Admovio เป็นโปรแกรมทำวิดีโอสั้นสำหรับคนที่ตัดต่อไม่เป็น เล่าให้ AI ฟังว่าอยากได้คลิปอะไร หรือเลือกจาก 32 แม่แบบแล้วใส่ข้อความเอง ได้ไฟล์ MP4 แนวนอน แนวตั้ง 4:5 หรือจัตุรัส
+
+### ใหม่ในรุ่น 0.17.0
+
+- **เปิดคลิปด้วยคนพูด** เลือกคน เขียนบทหนึ่งท่อน ได้ฉากที่ปากขยับตามเสียง พร้อมซับตรงเวลา ใช้กับฉากเปิด โลโก้ ภาพเต็มจอ และปิดท้าย ยาวได้ 20 วินาทีต่อฉาก
+- **ใช้คนเดิมได้ทุกคลิป** บอกว่าอยากได้คนแบบไหนแล้วให้ AI สร้างภาพคนสมมติวัยผู้ใหญ่ หรือใช้ภาพของคุณเองหลังยืนยันว่ามีสิทธิ์ คนที่เก็บไว้เลือกใช้ซ้ำได้โดยไม่เสียค่าภาพอีก
+- **บอกราคาก่อน** ราว 1.7 บาทต่อวินาที ฉากเปิด 7 วินาทีจึงราว 12 บาท เกินเพดานตั้งต้น 10 บาทต่อคลิป แต่เพิ่มเพดานได้ในหน้าต่างนั้น ถ้าเลิกรอ ให้สร้างด้วยบทเดิมภายในหนึ่งวันเพื่อรับคลิปโดยไม่จ่ายซ้ำ
+- **มีป้ายว่าสร้างด้วย AI** อยู่ในวิดีโอเสมอ และเตือนเมื่อบทฟังเหมือนรีวิวของลูกค้า ภาพและเสียงถูกส่งไป OpenRouter และผู้ให้บริการโมเดล
+- ขอคนพูดในแชตได้ และผู้ช่วย AI ที่สั่งงานผ่าน MCP ใช้คนที่เก็บไว้ได้
 
 ### ใหม่ในรุ่น 0.16.0
 

@@ -25,6 +25,7 @@ type spendLine struct {
 	Chat  float64 `json:"chat,omitempty"`
 	Draw  float64 `json:"draw,omitempty"`
 	Voice float64 `json:"voice,omitempty"`
+	Talk  float64 `json:"talk,omitempty"`
 	Guess float64 `json:"guess,omitempty"`
 }
 
@@ -36,6 +37,7 @@ type spendRow struct {
 	Chat  float64 `json:"chat"`
 	Draw  float64 `json:"draw"`
 	Voice float64 `json:"voice"`
+	Talk  float64 `json:"talk"`
 	Guess float64 `json:"guess"`
 }
 
@@ -61,7 +63,7 @@ func (a *App) spendRoute(r *http.Request) (any, error) {
 		l.Brand = ""
 	}
 	l.Name = clipText(l.Name, 40)
-	for _, v := range []float64{l.Chat, l.Draw, l.Voice, l.Guess} {
+	for _, v := range []float64{l.Chat, l.Draw, l.Voice, l.Talk, l.Guess} {
 		if math.Abs(v) > 1000 {
 			return nil, bad("บันทึกไม่ได้")
 		}
@@ -96,7 +98,7 @@ func (a *App) seedSpend() error {
 				Cost  float64
 				At    float64
 				Brand string
-				Bill  *struct{ Chat, Draw, Voice, Guess float64 }
+				Bill  *struct{ Chat, Draw, Voice, Talk, Guess float64 }
 			}
 		}
 		b, err := os.ReadFile(p)
@@ -105,7 +107,7 @@ func (a *App) seedSpend() error {
 		}
 		x := spendLine{At: int64(d.S.At), Brand: d.S.Brand, Guess: d.S.Cost}
 		if s := d.S.Bill; s != nil {
-			x.Chat, x.Draw, x.Voice, x.Guess = s.Chat, s.Draw, s.Voice, s.Guess
+			x.Chat, x.Draw, x.Voice, x.Talk, x.Guess = s.Chat, s.Draw, s.Voice, s.Talk, s.Guess
 		}
 		if st, err := os.Stat(p); x.At <= 0 && err == nil {
 			x.At = st.ModTime().UnixMilli()
@@ -162,6 +164,7 @@ func (a *App) spendRows() []spendRow {
 		r.Chat += l.Chat
 		r.Draw += l.Draw
 		r.Voice += l.Voice
+		r.Talk += l.Talk
 		r.Guess += l.Guess
 	}
 	slices.SortStableFunc(out, func(a, b spendRow) int { return strings.Compare(b.Month, a.Month) })

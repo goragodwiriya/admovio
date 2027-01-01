@@ -11,7 +11,7 @@ const subBox=(M,s,t,cv,dir)=>{const q=subAt(s,t);if(!q)return null;const{W,H,low
 const quoteT=x=>{const t=x.replace(/…$/,'').trim();return t.length>24?t.slice(0,22)+'…':t};
 // ตัวเลขในข้อความที่ไม่มีในตารางและไม่ใช่ค่าสรุปของตาราง ไม่นับเลขหลักเดียว
 const figs=x=>(String(x).match(/\d[\d,]*(?:\.\d+)?/g)||[]).map(v=>v.replace(/,/g,'').replace(/^0+(?=\d)/,'')).filter(v=>v.length>1);
-const strayFigs=s=>strayIn([s.title,s.sub,s.voice,...(s.type==='chart'&&s.tb||s.kp?[]:s.items)].join(' '));
+const strayFigs=s=>strayIn([s.title,s.sub,s.voice,aiShot(s)?A[s.asset].ai?.t:'',...(s.type==='chart'&&s.tb||s.kp?[]:s.items)].join(' '));
 const strayIn=t=>{if(!S.tabs.length)return[];const ok=new Set(figs(`${S.name} ${S.link} ${S.brief}`));for(const s of S.scenes)if(s.kp||s.goal)figs([...(s.kp?s.items:[]),...(s.goal?.v||[])].join(' ')).forEach(v=>ok.add(v));for(const T of S.tabs){for(const x of wasDiff(T))figs(x.p+' '+x.d).forEach(v=>ok.add(v));for(const r of T.rows)for(const c of r)figs(c).forEach(v=>ok.add(v));for(const p of tabPairs(T))figs([p.x,p.y,p.d,p.by.replace('-',''),p.back.replace('-','')].join(' ')).forEach(v=>ok.add(v));for(const x of tabStats(T))figs([x.n,x.sum,x.avg,x.by.replace('-',''),x.times].join(' ')).forEach(v=>ok.add(v))}return[...new Set(figs(t))].filter(v=>!ok.has(v)&&!ok.has(String(+v)))};
 // ข้อที่ไม่ต้องวาด: {i ฉากที่ (-1 ทั้งคลิป), k ชนิด, m ข้อความ, fix แก้ให้ได้โดยไม่เสียเงิน}
 const checkText=L=>{const out=[],add=(i,k,m,fix)=>out.push({i,k,m,...(fix?{fix}:{})}),voice=L.some(s=>s.snd),B=id=>id&&A[id]?.bad;

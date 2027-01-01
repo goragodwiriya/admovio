@@ -23,7 +23,7 @@ const (
 	backupHead = "backup.json"
 )
 
-var backupFiles = []string{"brands.json", "memory.json", "plans.json", "pieces.json", "series.json", "spend.jsonl"}
+var backupFiles = []string{"brands.json", "memory.json", "plans.json", "pieces.json", "faces.json", "series.json", "spend.jsonl"}
 
 func (a *App) backupRoute(p string, q url.Values) (any, error) {
 	switch p {
@@ -274,7 +274,7 @@ func (a *App) restoreAll(path string) (any, error) {
 	brands, plans := 0, 0
 	for n, f := range b.files {
 		in, err := readZip(f, maxJSON)
-		if err == nil && (n == "brands.json" || n == "pieces.json") {
+		if err == nil && (n == "brands.json" || n == "pieces.json" || n == "faces.json") {
 			in, err = a.takeAssets(in, b.media, media)
 		}
 		if err != nil {
@@ -360,7 +360,7 @@ func mergeList(name string, old, in []byte, brands, plans *int) ([]byte, error) 
 	}
 	lx, _ := x["list"].([]any)
 	ly, _ := y["list"].([]any)
-	key := map[string]string{"brands.json": "id", "memory.json": "t", "plans.json": "b", "pieces.json": "asset", "series.json": "id"}[name]
+	key := map[string]string{"brands.json": "id", "memory.json": "t", "plans.json": "b", "pieces.json": "asset", "faces.json": "asset", "series.json": "id"}[name]
 	get := func(v any, k string) string { m, _ := v.(map[string]any); s, _ := m[k].(string); return s }
 	at := map[string]int{}
 	for i, v := range lx {

@@ -57,7 +57,7 @@ jobs:
           go-version-file: go.mod
       - run: sudo apt-get update -q && sudo apt-get install -yq libgtk-3-dev libwebkit2gtk-4.1-dev ffmpeg xvfb dbus-x11
       - run: go vet -tags dev,webkit2_41 . && go test -race -tags dev,webkit2_41 .
-      - run: go build -tags dev,webkit2_41 -o out/admovio-dev . && node tests/ui.mjs out/admovio-dev && node tests/lang.mjs out/admovio-dev && node tests/know.mjs out/admovio-dev && node tests/more.mjs out/admovio-dev && node tests/manage.mjs out/admovio-dev && node tests/daily.mjs out/admovio-dev && node tests/teach.mjs out/admovio-dev && node tests/tools.mjs out/admovio-dev && node tests/studio.mjs out/admovio-dev && node tests/polish.mjs out/admovio-dev && node tests/extra.mjs out/admovio-dev && node tests/report.mjs out/admovio-dev && node tests/branch.mjs out/admovio-dev
+      - run: go build -tags dev,webkit2_41 -o out/admovio-dev . && node tests/ui.mjs out/admovio-dev && node tests/lang.mjs out/admovio-dev && node tests/know.mjs out/admovio-dev && node tests/more.mjs out/admovio-dev && node tests/manage.mjs out/admovio-dev && node tests/daily.mjs out/admovio-dev && node tests/teach.mjs out/admovio-dev && node tests/tools.mjs out/admovio-dev && node tests/studio.mjs out/admovio-dev && node tests/polish.mjs out/admovio-dev && node tests/extra.mjs out/admovio-dev && node tests/report.mjs out/admovio-dev && node tests/branch.mjs out/admovio-dev && node tests/face.mjs out/admovio-dev
       - run: packaging/build.sh site && node tests/site.mjs dist/site
       - run: packaging/build.sh linux
       - run: sudo apt-get install -yq ./dist/admovio_*_amd64.deb

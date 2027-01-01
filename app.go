@@ -118,6 +118,9 @@ type obj = map[string]any
 func (a *App) route(w http.ResponseWriter, r *http.Request, p string) (any, error) {
 	q := r.URL.Query()
 	if name, ok := strings.CutPrefix(p, "asset/"); ok {
+		if r.Method == http.MethodGet && talkFile.MatchString(name) {
+			return a.talkGet(w, name)
+		}
 		if !assetName.MatchString(name) {
 			return nil, bad("ชื่อไฟล์ไม่ถูกต้อง")
 		}
@@ -256,8 +259,8 @@ func (a *App) route(w http.ResponseWriter, r *http.Request, p string) (any, erro
 			return obj{}, nil
 		}
 		return json.RawMessage(b), nil
-	case "memory", "brands", "plans", "pieces", "series", "pace":
-		// ความจำของ AI ชุดแบรนด์ แผนโพสต์ คลังภาพ และชุดคลิปหลายตอน หน้าจอเป็นผู้อ่านและเขียนทั้งก้อน
+	case "memory", "brands", "plans", "pieces", "faces", "series", "pace":
+		// ความจำของ AI ชุดแบรนด์ แผนโพสต์ คลังภาพ คนพูด และชุดคลิปหลายตอน หน้าจอเป็นผู้อ่านและเขียนทั้งก้อน
 		f := a.dir(p + ".json")
 		if r.Method == http.MethodPost {
 			b, err := io.ReadAll(io.LimitReader(r.Body, 1<<20))
@@ -791,7 +794,7 @@ func renameAssets(doc []byte, to map[string]string) ([]byte, error) {
 		}
 	}
 	keys(d["assets"])
-	list, _ := d["list"].([]any) // ชุดแบรนด์ใน brands.json และคลังภาพใน pieces.json
+	list, _ := d["list"].([]any) // ชุดแบรนด์ใน brands.json คลังภาพใน pieces.json และคนพูดใน faces.json
 	for _, x := range list {
 		m, _ := x.(map[string]any)
 		set(m, "logo", "font", "asset")
