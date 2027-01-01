@@ -71,6 +71,7 @@ func newApp() (*App, error) {
 	if v := os.Getenv("ADMOVIO_AI"); v != "" {
 		a.ai.base = v
 	}
+	english.Store(a.load().Lang == "en")
 	return a, os.MkdirAll(a.dir("assets"), 0o700)
 }
 
@@ -114,7 +115,7 @@ func (a *App) route(w http.ResponseWriter, r *http.Request, p string) (any, erro
 	q := r.URL.Query()
 	if name, ok := strings.CutPrefix(p, "asset/"); ok {
 		if !assetName.MatchString(name) {
-			return nil, errors.New("ชื่อไฟล์ไม่ถูกต้อง")
+			return nil, bad("ชื่อไฟล์ไม่ถูกต้อง")
 		}
 		f := a.dir("assets", name)
 		if r.Method == http.MethodPost {
@@ -122,7 +123,7 @@ func (a *App) route(w http.ResponseWriter, r *http.Request, p string) (any, erro
 		}
 		b, err := os.ReadFile(f)
 		if err != nil {
-			return nil, errors.New("ไม่พบไฟล์ภาพ")
+			return nil, bad("ไม่พบไฟล์ภาพ")
 		}
 		w.Header().Set("Content-Type", "application/octet-stream")
 		w.Write(b)
@@ -147,11 +148,11 @@ func (a *App) route(w http.ResponseWriter, r *http.Request, p string) (any, erro
 	case "job/file":
 		i, err := strconv.Atoi(q.Get("i"))
 		if err != nil || a.job == nil || i < 0 || i >= len(a.job.Files) {
-			return nil, errors.New("ไม่พบไฟล์ของงาน")
+			return nil, bad("ไม่พบไฟล์ของงาน")
 		}
 		b, err := os.ReadFile(a.job.Files[i])
 		if err != nil {
-			return nil, errors.New("เปิดไฟล์ไม่ได้ " + filepath.Base(a.job.Files[i]))
+			return nil, bad("เปิดไฟล์ไม่ได้ %s", filepath.Base(a.job.Files[i]))
 		}
 		w.Header().Set("Content-Type", "application/octet-stream")
 		w.Write(b)
@@ -159,7 +160,7 @@ func (a *App) route(w http.ResponseWriter, r *http.Request, p string) (any, erro
 	case "x/image":
 		f := q.Get("path")
 		if e := strings.ToLower(filepath.Ext(f)); e != ".jpg" && e != ".png" {
-			return nil, errors.New("ชื่อไฟล์ภาพไม่ถูกต้อง")
+			return nil, bad("ชื่อไฟล์ภาพไม่ถูกต้อง")
 		}
 		return obj{}, writeUser(f, r.Body)
 	case "info":
@@ -193,7 +194,7 @@ func (a *App) route(w http.ResponseWriter, r *http.Request, p string) (any, erro
 		// อ้างด้วยชื่อไฟล์ เพราะลำดับเลื่อนได้เมื่อมีไฟล์ถูกลบ และเปิดได้เฉพาะไฟล์ในรายการ
 		f := q.Get("path")
 		if !slices.Contains(a.recent(), f) {
-			return nil, errors.New("ไม่พบไฟล์งานนี้ อาจถูกย้ายหรือลบไปแล้ว")
+			return nil, bad("ไม่พบไฟล์งานนี้ อาจถูกย้ายหรือลบไปแล้ว")
 		}
 		return a.openProject(f)
 	case "open":
@@ -261,7 +262,7 @@ func (a *App) route(w http.ResponseWriter, r *http.Request, p string) (any, erro
 		}
 		return obj{}, nil
 	}
-	return nil, errors.New("ไม่รู้จักคำสั่ง " + p)
+	return nil, bad("ไม่รู้จักคำสั่ง %s", p)
 }
 
 // second รับงานจากการเปิดโปรแกรมซ้ำ แล้วใช้หน้าต่างเดิม
@@ -284,18 +285,18 @@ func (a *App) ask(kind, name, ext string) (string, error) {
 	if a.ctx == nil {
 		return os.Getenv("ADMOVIO_" + strings.ToUpper(kind)), nil
 	}
-	proj := wr.FileFilter{DisplayName: "งานวิดีโอ (*.admovio)", Pattern: "*.admovio;*.chak"}
+	proj := wr.FileFilter{DisplayName: tr("งานวิดีโอ (*.admovio)"), Pattern: "*.admovio;*.chak"}
 	if kind == "open" {
-		return wr.OpenFileDialog(a.ctx, wr.OpenDialogOptions{Title: "เปิดงาน", Filters: []wr.FileFilter{proj}})
+		return wr.OpenFileDialog(a.ctx, wr.OpenDialogOptions{Title: tr("เปิดงาน"), Filters: []wr.FileFilter{proj}})
 	}
 	name = regexp.MustCompile(`[\\/:*?"<>|\x00-\x1f]`).ReplaceAllString(name, "-")
 	if kind == "video" {
-		proj = wr.FileFilter{DisplayName: "วิดีโอ MP4 (*.mp4)", Pattern: "*.mp4"}
+		proj = wr.FileFilter{DisplayName: tr("วิดีโอ MP4 (*.mp4)"), Pattern: "*.mp4"}
 	}
 	if kind == "cover" {
-		proj = wr.FileFilter{DisplayName: "ภาพ JPEG (*.jpg)", Pattern: "*.jpg"}
+		proj = wr.FileFilter{DisplayName: tr("ภาพ JPEG (*.jpg)"), Pattern: "*.jpg"}
 	}
-	f, err := wr.SaveFileDialog(a.ctx, wr.SaveDialogOptions{Title: "บันทึก", DefaultFilename: name, Filters: []wr.FileFilter{proj}, CanCreateDirectories: true})
+	f, err := wr.SaveFileDialog(a.ctx, wr.SaveDialogOptions{Title: tr("บันทึก"), DefaultFilename: name, Filters: []wr.FileFilter{proj}, CanCreateDirectories: true})
 	if err == nil && f != "" && !strings.EqualFold(filepath.Ext(f), ext) {
 		f += ext
 	}
@@ -345,7 +346,7 @@ func assetFiles(doc []byte) ([]string, error) {
 	var out []string
 	for id, v := range d.Assets {
 		if !assetID.MatchString(id) || v.N > clipFPS*clipMax+1 {
-			return nil, errors.New("ข้อมูลภาพในงานไม่ถูกต้อง")
+			return nil, bad("ข้อมูลภาพในงานไม่ถูกต้อง")
 		}
 		switch v.K {
 		case "video":
@@ -457,10 +458,10 @@ func projectDoc(path string) ([]byte, error) {
 func (a *App) openProject(path string) (any, error) {
 	z, err := zip.OpenReader(path)
 	if err != nil {
-		return nil, errors.New("เปิดไฟล์นี้ไม่ได้ ไม่ใช่งานของ Admovio หรือไฟล์เสีย")
+		return nil, bad("เปิดไฟล์นี้ไม่ได้ ไม่ใช่งานของ Admovio หรือไฟล์เสีย")
 	}
 	defer z.Close()
-	broken := errors.New("ไฟล์งานเสียหรือใหญ่เกินไป")
+	broken := bad("ไฟล์งานเสียหรือใหญ่เกินไป")
 	var left int64 = maxProject
 	read := func(f *zip.File) ([]byte, error) {
 		r, err := f.Open()
@@ -486,7 +487,7 @@ func (a *App) openProject(path string) (any, error) {
 		}
 	}
 	if !json.Valid(doc) {
-		return nil, errors.New("ไฟล์งานไม่มีข้อมูลโปรเจ็กต์")
+		return nil, bad("ไฟล์งานไม่มีข้อมูลโปรเจ็กต์")
 	}
 	names, err := assetFiles(doc) // รับเฉพาะไฟล์ที่แผนงานใช้
 	if err != nil {
@@ -624,7 +625,7 @@ func (a *App) remember(f string) {
 // video แตกคลิปเป็นภาพนิ่ง 15 ภาพต่อวินาที ตัวอย่างและไฟล์จริงจึงใช้ภาพชุดเดียวกัน
 func (a *App) video(id string, body io.Reader) (any, error) {
 	if !assetID.MatchString(id) {
-		return nil, errors.New("ชื่อไฟล์ไม่ถูกต้อง")
+		return nil, bad("ชื่อไฟล์ไม่ถูกต้อง")
 	}
 	if _, err := exec.LookPath("ffmpeg"); err != nil {
 		return obj{"n": 0}, nil // หน้าจอจะแตกภาพเอง
@@ -638,11 +639,11 @@ func (a *App) video(id string, body io.Reader) (any, error) {
 		"-vf", fmt.Sprintf("fps=%d,scale='min(1280,iw)':'min(1280,ih)':force_original_aspect_ratio=decrease:force_divisible_by=2", clipFPS), "-q:v", "3", a.dir("assets", id+"-%04d.jpg"))
 	quiet(c)
 	if err := c.Run(); err != nil {
-		return nil, errors.New("ไฟล์คลิปเสียหรือไม่รองรับ")
+		return nil, bad("ไฟล์คลิปเสียหรือไม่รองรับ")
 	}
 	m, _ := filepath.Glob(a.dir("assets", id+"-*.jpg"))
 	if len(m) == 0 {
-		return nil, errors.New("ไม่พบภาพในคลิปนี้")
+		return nil, bad("ไม่พบภาพในคลิปนี้")
 	}
 	return obj{"n": len(m)}, nil
 }
@@ -670,7 +671,7 @@ func (a *App) pcm(w http.ResponseWriter, body io.Reader) error {
 	quiet(c)
 	o, err := c.Output()
 	if err != nil || len(o) == 0 {
-		return errors.New("อ่านไฟล์เสียงนี้ไม่ได้")
+		return bad("อ่านไฟล์เสียงนี้ไม่ได้")
 	}
 	w.Header().Set("Content-Type", "application/octet-stream")
 	w.Write(o)

@@ -27,7 +27,7 @@ Conflicts: chakdee
 Depends: libc6 (>= 2.34), libgtk-3-0 | libgtk-3-0t64, libwebkit2gtk-4.1-0, ffmpeg, xdg-utils
 Description: Make app promo videos without editing skills
  Turn a short description and screenshots into an MP4 video,
- rendered on this computer. Thai interface.
+ rendered on this computer. Thai and English interface.
 C
   dpkg-deb --root-owner-group --build "$T" "dist/admovio_${V}_amd64.deb" ;;
 windows)

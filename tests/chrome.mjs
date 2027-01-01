@@ -1,0 +1,17 @@
+// เปิดโปรแกรมที่ build ด้วย -tags dev แล้วสั่งหน้าจอใน Chrome แบบไม่มีหน้าต่าง เทสต์หน้าจอทุกไฟล์ใช้ร่วมกัน
+// ใช้ Node 18 ขึ้นไป ไม่ต้องติดตั้งแพ็กเกจ ตั้ง CHROME ได้ถ้าไม่ได้ชื่อ google-chrome
+import{spawn}from'node:child_process';import fs from'node:fs';import os from'node:os';import path from'node:path';
+const exe=path.resolve(process.argv[2]),tmp=fs.mkdtempSync(path.join(os.tmpdir(),'admovio-ui-')),kids=[];export const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+export const F=n=>path.join(tmp,n),env={...process.env,ADMOVIO_HOME:F('home'),ADMOVIO_SAVE:F('a.admovio'),ADMOVIO_VIDEO:F('out.mp4')};
+export const finish=code=>{for(const k of kids)k.kill();setTimeout(()=>{try{fs.rmSync(tmp,{recursive:true,force:true})}catch{}process.exit(code)},600)};
+setTimeout(()=>{console.error('ใช้เวลานานเกินไป');finish(1)},120000).unref();
+let port=20000+process.pid%1500*8; // เผื่อช่องให้แต่ละโปรเซส เทสต์หลายไฟล์จึงรันพร้อมกันได้
+export const open=async(...args)=>{const addr='127.0.0.1:'+ ++port,app=spawn(exe,args,{env:{...env,ADMOVIO_DEV:addr},stdio:'ignore'}),ch=spawn(process.env.CHROME||'google-chrome',['--headless=new','--no-first-run','--window-size=1400,1000','--autoplay-policy=no-user-gesture-required','--user-data-dir='+F('chrome'+port),'--remote-debugging-pipe','about:blank'],{stdio:['ignore','ignore','ignore','pipe','pipe']});kids.push(app,ch);
+let id=0,buf='',sid;const wait={},errors=[];ch.stdio[4].on('data',d=>{buf+=d;for(let i;(i=buf.indexOf('\0'))>=0;){const m=JSON.parse(buf.slice(0,i));buf=buf.slice(i+1);if(m.id)wait[m.id](m);else if(m.method==='Runtime.exceptionThrown')errors.push(m.params.exceptionDetails.exception?.description||m.params.exceptionDetails.text)}});
+const send=(method,params={})=>new Promise(r=>{wait[++id]=r;ch.stdio[3].write(JSON.stringify({id,method,params,...(sid?{sessionId:sid}:{})})+'\0')});
+let page;while(!page){page=(await send('Target.getTargets')).result.targetInfos.find(t=>t.type==='page');await sleep(100)}sid=(await send('Target.attachToTarget',{targetId:page.targetId,flatten:true})).result.sessionId;
+const run=async x=>{const r=(await send('Runtime.evaluate',{expression:`(async()=>{${x}})()`,awaitPromise:true,returnByValue:true})).result;if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description||r.exceptionDetails.text);return r.result.value};
+const until=async(x,ms=20000)=>{for(const t=Date.now();Date.now()-t<ms;await sleep(100))if(await run(`return !!(${x})`).catch(()=>false))return;throw Error('รอไม่สำเร็จ: '+x)};
+await send('Runtime.enable');for(let i=0;i<50;i++){if(!(await send('Page.navigate',{url:`http://${addr}/`})).result.errorText)break;await sleep(100)}await until(`typeof INFO==='object'&&INFO.version&&$('#main').innerHTML`);
+return{run,until,errors,close:()=>{app.kill();ch.kill()}}};
+export const test=async(n,f)=>{await f();console.log('ผ่าน',n)};

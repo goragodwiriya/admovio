@@ -3,7 +3,6 @@ package main
 import (
 	"bytes"
 	"context"
-	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -62,7 +61,7 @@ func pick(soft bool) (codec, error) {
 		}
 	}
 	if *slot == nil {
-		return codec{}, errors.New("ไม่พบตัวเข้ารหัส H.264 ให้ติดตั้ง ffmpeg ก่อน")
+		return codec{}, bad("ไม่พบตัวเข้ารหัส H.264 ให้ติดตั้ง ffmpeg ก่อน")
 	}
 	return **slot, nil
 }
@@ -108,11 +107,11 @@ func place(part, out string) (string, error) {
 func checkOut(path string) error {
 	if !filepath.IsAbs(path) && os.Getenv("ADMOVIO_DEV") == "" {
 		if p, err := filepath.Abs(path); err != nil || p == "" {
-			return errors.New("ที่เก็บไฟล์ไม่ถูกต้อง")
+			return bad("ที่เก็บไฟล์ไม่ถูกต้อง")
 		}
 	}
 	if filepath.Ext(path) != ".mp4" && filepath.Ext(path) != ".MP4" {
-		return errors.New("ชื่อไฟล์ต้องลงท้ายด้วย .mp4")
+		return bad("ชื่อไฟล์ต้องลงท้ายด้วย .mp4")
 	}
 	return nil
 }
@@ -125,7 +124,7 @@ func (e *encoder) start(path string, w, h, fps int, soft bool, mix string) (any,
 		return nil, err
 	}
 	if w < 16 || h < 16 || w > 4096 || h > 4096 || w%2+h%2 != 0 || fps < 1 || fps > 60 {
-		return nil, errors.New("ขนาดวิดีโอไม่ถูกต้อง")
+		return nil, bad("ขนาดวิดีโอไม่ถูกต้อง")
 	}
 	c, err := pick(soft)
 	if err != nil {
@@ -161,19 +160,19 @@ func (e *encoder) frame(r io.Reader, n int) error {
 	e.mu.Lock()
 	defer e.mu.Unlock()
 	if e.cmd == nil {
-		return errors.New("ยังไม่ได้เริ่มส่งออก")
+		return bad("ยังไม่ได้เริ่มส่งออก")
 	}
 	if n < 1 || n > 20000 {
-		return errors.New("จำนวนภาพไม่ถูกต้อง")
+		return bad("จำนวนภาพไม่ถูกต้อง")
 	}
 	if _, err := io.ReadFull(r, e.buf); err != nil {
-		return errors.New("ได้ภาพมาไม่ครบ")
+		return bad("ได้ภาพมาไม่ครบ")
 	}
 	toI420(e.yuv, e.buf, e.w, e.h)
 	for range n {
 		if _, err := e.in.Write(e.yuv); err != nil {
 			e.drop() // ffmpeg ต้องจบก่อน จึงอ่านข้อความผิดพลาดได้ครบ
-			return errors.New("ตัวเข้ารหัสหยุดกลางทาง " + tail(e.errs.Bytes()))
+			return bad("ตัวเข้ารหัสหยุดกลางทาง %s", tail(e.errs.Bytes()))
 		}
 		e.frames++
 	}
@@ -184,7 +183,7 @@ func (e *encoder) end() (any, error) {
 	e.mu.Lock()
 	defer e.mu.Unlock()
 	if e.cmd == nil {
-		return nil, errors.New("ยังไม่ได้เริ่มส่งออก")
+		return nil, bad("ยังไม่ได้เริ่มส่งออก")
 	}
 	e.in.Close()
 	err := e.cmd.Wait()
@@ -193,7 +192,7 @@ func (e *encoder) end() (any, error) {
 	os.Remove(e.mix)
 	if err != nil {
 		os.Remove(e.part)
-		return nil, errors.New("เข้ารหัสไม่สำเร็จ " + tail(e.errs.Bytes()))
+		return nil, bad("เข้ารหัสไม่สำเร็จ %s", tail(e.errs.Bytes()))
 	}
 	out, err := place(e.part, e.out)
 	if err != nil {

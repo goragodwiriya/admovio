@@ -1,0 +1,92 @@
+package main
+
+import (
+	"fmt"
+	"sync/atomic"
+)
+
+// ข้อความฝั่ง Go ที่ผู้ใช้เห็น ใช้หลักเดียวกับ ui/lang.js: ข้อความไทยคือกุญแจ คำอังกฤษอยู่ใน en
+// เพิ่มข้อความใหม่แล้วต้องเพิ่มที่นี่ด้วย มีเทสต์ตรวจให้
+
+// english คือภาษาของหน้าจอ ตั้งตอนเปิดโปรแกรมและตอนผู้ใช้เปลี่ยนภาษา
+var english atomic.Bool
+
+func tr(s string, v ...any) string {
+	if e, ok := en[s]; ok && english.Load() {
+		s = e
+	}
+	if len(v) == 0 {
+		return s
+	}
+	return fmt.Sprintf(s, v...)
+}
+
+// say คือข้อผิดพลาดที่แปลตอนแสดง ตัวที่ประกาศไว้ล่วงหน้าอย่าง errSlow จึงเปลี่ยนภาษาตามได้
+type say struct {
+	s string
+	v []any
+}
+
+func (e *say) Error() string { return tr(e.s, e.v...) }
+
+func bad(s string, v ...any) error { return &say{s, v} }
+
+// น้ำเสียงตั้งต้นของเสียงพากย์ เลือกตามภาษาในคลิป ไม่ใช่ภาษาของหน้าจอ
+const toneTH = "พูดภาษาไทยแบบคลิปแนะนำแอป น้ำเสียงเป็นมิตร ชัดถ้อยชัดคำ"
+const toneEN = "Speak like a friendly app promo video, clear and natural"
+
+var en = map[string]string{
+	// ไฟล์และงาน
+	"ชื่อไฟล์ไม่ถูกต้อง":                                  "The file name is not valid",
+	"ไม่พบไฟล์ภาพ":                                        "The picture file was not found",
+	"ไม่พบไฟล์ของงาน":                                     "The file for this job was not found",
+	"เปิดไฟล์ไม่ได้ %s":                                   "Could not open the file %s",
+	"ชื่อไฟล์ภาพไม่ถูกต้อง":                               "The picture file name is not valid",
+	"ไม่พบไฟล์งานนี้ อาจถูกย้ายหรือลบไปแล้ว":              "This project was not found. It may have been moved or deleted",
+	"ไม่รู้จักคำสั่ง %s":                                  "Unknown command %s",
+	"ข้อมูลภาพในงานไม่ถูกต้อง":                            "The picture data in this project is not valid",
+	"เปิดไฟล์นี้ไม่ได้ ไม่ใช่งานของ Admovio หรือไฟล์เสีย": "Could not open this file. It is not an Admovio project, or it is damaged",
+	"ไฟล์งานเสียหรือใหญ่เกินไป":                           "The project file is damaged or too large",
+	"ไฟล์งานไม่มีข้อมูลโปรเจ็กต์":                         "The file has no project data",
+	"ไฟล์คลิปเสียหรือไม่รองรับ":                           "The clip is damaged or not supported",
+	"ไม่พบภาพในคลิปนี้":                                   "No pictures were found in this clip",
+	"อ่านไฟล์เสียงนี้ไม่ได้":                              "Could not read this sound file",
+	// หน้าต่างเลือกไฟล์
+	"งานวิดีโอ (*.admovio)": "Video project (*.admovio)",
+	"วิดีโอ MP4 (*.mp4)":    "MP4 video (*.mp4)",
+	"ภาพ JPEG (*.jpg)":      "JPEG picture (*.jpg)",
+	"เปิดงาน":               "Open project",
+	"บันทึก":                "Save",
+	// ส่งออก
+	"ไม่พบตัวเข้ารหัส H.264 ให้ติดตั้ง ffmpeg ก่อน":   "No H.264 encoder was found. Install ffmpeg first",
+	"ที่เก็บไฟล์ไม่ถูกต้อง":                           "The file location is not valid",
+	"ชื่อไฟล์ต้องลงท้ายด้วย .mp4":                     "The file name must end in .mp4",
+	"ขนาดวิดีโอไม่ถูกต้อง":                            "The video size is not valid",
+	"ยังไม่ได้เริ่มส่งออก":                            "The export has not started",
+	"จำนวนภาพไม่ถูกต้อง":                              "The number of frames is not valid",
+	"ได้ภาพมาไม่ครบ":                                  "The frame is incomplete",
+	"ตัวเข้ารหัสหยุดกลางทาง %s":                       "The encoder stopped partway. %s",
+	"เข้ารหัสไม่สำเร็จ %s":                            "Encoding failed. %s",
+	"ใช้: admovio --export งาน.admovio ออก.mp4 [h|v]": "Usage: admovio --export project.admovio out.mp4 [h|v]",
+	// ไมโครโฟน
+	"เปิดไมโครโฟนไม่ได้":                   "Could not open the microphone",
+	"ไม่พบไมโครโฟน หรือโปรแกรมอื่นใช้อยู่": "No microphone was found, or another app is using it",
+	"ไม่ได้อัดเสียงอยู่":                   "Nothing is being recorded",
+	"ไม่ได้ยินเสียงจากไมโครโฟน":            "No sound came from the microphone",
+	// AI
+	"AI ตอบช้าเกินไป ลองอีกครั้ง":                              "AI took too long to answer. Try again",
+	"ยังไม่ได้ใส่คีย์ AI":                                      "No AI key has been added yet",
+	"ต่อกับ OpenRouter ไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองอีกครั้ง": "Could not reach OpenRouter. Check the internet connection and try again",
+	"คีย์ AI ใช้ไม่ได้ ตรวจในหน้าตั้งค่า":                      "The AI key does not work. Check it in AI settings",
+	"เงินใน OpenRouter ไม่พอ เติมเงินก่อน":                     "Not enough credit in OpenRouter. Add credit first",
+	"เรียก AI ถี่เกินไป รอสักครู่แล้วลองอีกครั้ง":              "Too many AI requests. Wait a moment and try again",
+	"AI ตอบว่าทำไม่ได้ (%d) %s":                                "AI could not do this (%d) %s",
+	"คำตอบจาก AI ไม่สมบูรณ์ ลองอีกครั้ง":                       "The answer from AI is incomplete. Try again",
+	"AI ไม่ได้ตอบอะไรกลับมา ลองอีกครั้ง":                       "AI sent nothing back. Try again",
+	"คำตอบยาวเกินไป ลองลดรายละเอียดแล้วสั่งใหม่":               "The answer is too long. Ask for less detail and try again",
+	"AI ปฏิเสธคำขอนี้ ลองเปลี่ยนคำ":                            "AI refused this request. Try different words",
+	"บทพากย์ว่างหรือยาวเกินไป":                                 "The narration is empty or too long",
+	"รับเสียงมาไม่ครบ ลองอีกครั้ง":                             "The sound did not arrive in full. Try again",
+	"AI ไม่ได้ส่งเสียงกลับมา ลองอีกครั้ง":                      "AI sent no sound back. Try again",
+	"ว่าง": "Empty",
+}

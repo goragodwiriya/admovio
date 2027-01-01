@@ -9,7 +9,6 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
-	"fmt"
 	"io"
 	"mime"
 	"net/http"
@@ -31,11 +30,12 @@ type settings struct {
 	Tone  string  `json:"tone"`
 	Cap   float64 `json:"cap"` // บาทต่อคลิป
 	Rate  float64 `json:"rate"`
+	Lang  string  `json:"lang"` // ภาษาของหน้าจอ th หรือ en
 }
 
 func defaults() settings {
 	return settings{Draft: "anthropic/claude-sonnet-5.6", Edit: "anthropic/claude-haiku-5.5", Voice: "google/gemini-3.8-flash-tts", Name: "Kore",
-		Tone: "พูดภาษาไทยแบบคลิปแนะนำแอป น้ำเสียงเป็นมิตร ชัดถ้อยชัดคำ", Cap: 10, Rate: 33.97}
+		Tone: toneTH, Cap: 10, Rate: 33.97, Lang: "th"}
 }
 
 type ai struct {
@@ -46,7 +46,7 @@ type ai struct {
 
 var (
 	errStop   = errors.New("stop")
-	errSlow   = errors.New("AI ตอบช้าเกินไป ลองอีกครั้ง")
+	errSlow   = bad("AI ตอบช้าเกินไป ลองอีกครั้ง")
 	chatWait  = 3 * time.Minute
 	voiceWait = 2 * time.Minute
 )
@@ -112,6 +112,9 @@ func (a *App) aiRoute(p string, r *http.Request) (any, error) {
 				}
 			}
 			s.Cap, s.Rate = min(max(s.Cap, 0), 100000), min(max(s.Rate, 1), 1000)
+			if s.Lang != "en" {
+				s.Lang = "th"
+			}
 			if in.NewKey != nil {
 				if s.Key = ""; strings.TrimSpace(*in.NewKey) != "" {
 					b, err := protect([]byte(strings.TrimSpace(*in.NewKey)))
@@ -124,6 +127,7 @@ func (a *App) aiRoute(p string, r *http.Request) (any, error) {
 			if err := a.store(s); err != nil {
 				return nil, err
 			}
+			english.Store(s.Lang == "en")
 		}
 		s = a.load()
 		s.Key = ""
@@ -140,13 +144,13 @@ func (a *App) aiRoute(p string, r *http.Request) (any, error) {
 	case "ai/voice":
 		return a.voice(r.Body)
 	}
-	return nil, errors.New("ไม่รู้จักคำสั่ง " + p)
+	return nil, bad("ไม่รู้จักคำสั่ง %s", p)
 }
 
 func (a *App) call(ctx context.Context, path string, body any) (*http.Response, error) {
 	k := a.key()
 	if k == "" {
-		return nil, errors.New("ยังไม่ได้ใส่คีย์ AI")
+		return nil, bad("ยังไม่ได้ใส่คีย์ AI")
 	}
 	var rd io.Reader
 	method := http.MethodGet
@@ -172,7 +176,7 @@ func (a *App) call(ctx context.Context, path string, body any) (*http.Response, 
 		if errors.Is(err, context.DeadlineExceeded) {
 			return nil, errSlow
 		}
-		return nil, errors.New("ต่อกับ OpenRouter ไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองอีกครั้ง")
+		return nil, bad("ต่อกับ OpenRouter ไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองอีกครั้ง")
 	}
 	if r.StatusCode == http.StatusOK {
 		return r, nil
@@ -186,16 +190,16 @@ func (a *App) call(ctx context.Context, path string, body any) (*http.Response, 
 func httpErr(code int, msg string) error {
 	switch code {
 	case 401:
-		return errors.New("คีย์ AI ใช้ไม่ได้ ตรวจในหน้าตั้งค่า")
+		return bad("คีย์ AI ใช้ไม่ได้ ตรวจในหน้าตั้งค่า")
 	case 402:
-		return errors.New("เงินใน OpenRouter ไม่พอ เติมเงินก่อน")
+		return bad("เงินใน OpenRouter ไม่พอ เติมเงินก่อน")
 	case 429:
-		return errors.New("เรียก AI ถี่เกินไป รอสักครู่แล้วลองอีกครั้ง")
+		return bad("เรียก AI ถี่เกินไป รอสักครู่แล้วลองอีกครั้ง")
 	}
 	if len([]rune(msg)) > 160 {
 		msg = string([]rune(msg)[:160])
 	}
-	return fmt.Errorf("AI ตอบว่าทำไม่ได้ (%d) %s", code, msg)
+	return bad("AI ตอบว่าทำไม่ได้ (%d) %s", code, msg)
 }
 
 // begin เริ่มงาน AI ใหม่ และจำวิธียกเลิกไว้ให้ปุ่มยกเลิก
@@ -252,7 +256,7 @@ func (a *App) chat(body io.Reader) (any, error) {
 		}
 	}
 	if err := json.NewDecoder(io.LimitReader(r.Body, 8<<20)).Decode(&out); err != nil {
-		return lost(ctx, errors.New("คำตอบจาก AI ไม่สมบูรณ์ ลองอีกครั้ง")), nil
+		return lost(ctx, bad("คำตอบจาก AI ไม่สมบูรณ์ ลองอีกครั้ง")), nil
 	}
 	if out.Error != nil {
 		return nil, httpErr(out.Error.Code, out.Error.Message)
@@ -260,7 +264,7 @@ func (a *App) chat(body io.Reader) (any, error) {
 	// มีค่าใช้จ่ายแล้ว ส่งกลับไปให้นับแม้คำตอบใช้ไม่ได้
 	res := obj{"cost": out.Usage.Cost, "model": model, "text": ""}
 	if len(out.Choices) == 0 {
-		res["bad"] = "AI ไม่ได้ตอบอะไรกลับมา ลองอีกครั้ง"
+		res["bad"] = tr("AI ไม่ได้ตอบอะไรกลับมา ลองอีกครั้ง")
 		return res, nil
 	}
 	c := out.Choices[0]
@@ -268,9 +272,9 @@ func (a *App) chat(body io.Reader) (any, error) {
 	case c.Error != nil:
 		res["bad"] = httpErr(0, c.Error.Message).Error()
 	case c.FinishReason == "length":
-		res["bad"] = "คำตอบยาวเกินไป ลองลดรายละเอียดแล้วสั่งใหม่"
+		res["bad"] = tr("คำตอบยาวเกินไป ลองลดรายละเอียดแล้วสั่งใหม่")
 	case c.FinishReason == "content_filter":
-		res["bad"] = "AI ปฏิเสธคำขอนี้ ลองเปลี่ยนคำ"
+		res["bad"] = tr("AI ปฏิเสธคำขอนี้ ลองเปลี่ยนคำ")
 	default:
 		res["text"] = c.Message.Content
 	}
@@ -279,15 +283,18 @@ func (a *App) chat(body io.Reader) (any, error) {
 
 // voice สร้างเสียงพากย์หนึ่งฉาก บทกับเสียงเดิมใช้ไฟล์เดิม ไม่เสียเงินซ้ำ
 func (a *App) voice(body io.Reader) (any, error) {
-	var in struct{ Text string }
+	var in struct{ Text, Lang string }
 	if err := json.NewDecoder(io.LimitReader(body, 1<<16)).Decode(&in); err != nil {
 		return nil, err
 	}
 	in.Text = strings.TrimSpace(in.Text)
 	if in.Text == "" || len([]rune(in.Text)) > 1000 {
-		return nil, errors.New("บทพากย์ว่างหรือยาวเกินไป")
+		return nil, bad("บทพากย์ว่างหรือยาวเกินไป")
 	}
 	s := a.load()
+	if s.Tone == toneTH && in.Lang == "en" {
+		s.Tone = toneEN
+	}
 	h := sha256.Sum256([]byte(strings.Join([]string{s.Voice, s.Name, s.Tone, in.Text}, "\x00")))
 	id := "v" + hex.EncodeToString(h[:12])
 	f := a.dir("assets", id+".snd")
@@ -316,10 +323,10 @@ func (a *App) voice(body io.Reader) (any, error) {
 	ct, par, _ := mime.ParseMediaType(r.Header.Get("Content-Type"))
 	pcm, err := io.ReadAll(io.LimitReader(r.Body, 64<<20))
 	if err != nil {
-		return lost(ctx, errors.New("รับเสียงมาไม่ครบ ลองอีกครั้ง")), nil
+		return lost(ctx, bad("รับเสียงมาไม่ครบ ลองอีกครั้ง")), nil
 	}
 	if strings.Contains(ct, "json") || len(pcm) < 2000 {
-		return lost(ctx, errors.New("AI ไม่ได้ส่งเสียงกลับมา ลองอีกครั้ง")), nil
+		return lost(ctx, bad("AI ไม่ได้ส่งเสียงกลับมา ลองอีกครั้ง")), nil
 	}
 	rate, ch := 24000, 1 // ค่าของ Gemini TTS
 	if v, err := strconv.Atoi(par["rate"]); err == nil && v >= 8000 && v <= 192000 {

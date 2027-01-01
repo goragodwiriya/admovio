@@ -30,14 +30,14 @@ func (r *recorder) start(file string) error {
 		err = c.Start()
 	}
 	if err != nil {
-		return errors.New("เปิดไมโครโฟนไม่ได้")
+		return bad("เปิดไมโครโฟนไม่ได้")
 	}
 	r.cmd, r.in, r.done = c, in, make(chan struct{})
 	go func(d chan struct{}) { c.Wait(); close(d) }(r.done)
 	select {
 	case <-r.done:
 		r.cmd = nil
-		return errors.New("ไม่พบไมโครโฟน หรือโปรแกรมอื่นใช้อยู่")
+		return bad("ไม่พบไมโครโฟน หรือโปรแกรมอื่นใช้อยู่")
 	case <-time.After(400 * time.Millisecond):
 	}
 	return nil
@@ -48,7 +48,7 @@ func (r *recorder) stop(file string) ([]byte, error) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	if r.cmd == nil {
-		return nil, errors.New("ไม่ได้อัดเสียงอยู่")
+		return nil, bad("ไม่ได้อัดเสียงอยู่")
 	}
 	io.WriteString(r.in, "q\n")
 	select {
@@ -60,7 +60,7 @@ func (r *recorder) stop(file string) ([]byte, error) {
 	defer os.Remove(file)
 	b, err := os.ReadFile(file)
 	if err != nil || len(b) < 2000 {
-		return nil, errors.New("ไม่ได้ยินเสียงจากไมโครโฟน")
+		return nil, bad("ไม่ได้ยินเสียงจากไมโครโฟน")
 	}
 	return b, nil
 }

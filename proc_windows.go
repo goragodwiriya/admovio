@@ -1,7 +1,6 @@
 package main
 
 import (
-	"errors"
 	"os/exec"
 	"syscall"
 	"unsafe"
@@ -21,7 +20,7 @@ func unprotect(b []byte) ([]byte, error) { return dpapi(b, false) }
 
 func dpapi(b []byte, seal bool) ([]byte, error) {
 	if len(b) == 0 {
-		return nil, errors.New("ว่าง")
+		return nil, bad("ว่าง")
 	}
 	in := windows.DataBlob{Size: uint32(len(b)), Data: &b[0]}
 	var out windows.DataBlob

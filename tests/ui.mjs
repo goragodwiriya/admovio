@@ -1,21 +1,6 @@
 // ทดสอบหน้าจอจริงใน Chrome แบบไม่มีหน้าต่าง: node tests/ui.mjs <โปรแกรมที่ build ด้วย -tags dev>
-// ใช้ Node 18 ขึ้นไป ไม่ต้องติดตั้งแพ็กเกจ ตั้ง CHROME ได้ถ้าไม่ได้ชื่อ google-chrome
-import{spawn,execFileSync}from'node:child_process';import fs from'node:fs';import os from'node:os';import path from'node:path';import assert from'node:assert/strict';
-const exe=path.resolve(process.argv[2]),tmp=fs.mkdtempSync(path.join(os.tmpdir(),'admovio-ui-')),kids=[],sleep=ms=>new Promise(r=>setTimeout(r,ms));
-const F=n=>path.join(tmp,n),env={...process.env,ADMOVIO_HOME:F('home'),ADMOVIO_SAVE:F('a.admovio'),ADMOVIO_VIDEO:F('out.mp4')};
-const finish=code=>{for(const k of kids)k.kill();setTimeout(()=>{try{fs.rmSync(tmp,{recursive:true,force:true})}catch{}process.exit(code)},600)};
-setTimeout(()=>{console.error('ใช้เวลานานเกินไป');finish(1)},120000).unref();
-let port=18500+process.pid%1000;
-let more={};
-const open=async(...args)=>{const addr='127.0.0.1:'+ ++port,app=spawn(exe,args,{env:{...env,...more,ADMOVIO_DEV:addr},stdio:'ignore'}),ch=spawn(process.env.CHROME||'google-chrome',['--headless=new','--no-first-run','--window-size=1400,1000','--autoplay-policy=no-user-gesture-required','--user-data-dir='+F('chrome'+port),'--remote-debugging-pipe','about:blank'],{stdio:['ignore','ignore','ignore','pipe','pipe']});kids.push(app,ch);
-let id=0,buf='',sid;const wait={},errors=[];ch.stdio[4].on('data',d=>{buf+=d;for(let i;(i=buf.indexOf('\0'))>=0;){const m=JSON.parse(buf.slice(0,i));buf=buf.slice(i+1);if(m.id)wait[m.id](m);else if(m.method==='Runtime.exceptionThrown')errors.push(m.params.exceptionDetails.exception?.description||m.params.exceptionDetails.text)}});
-const send=(method,params={})=>new Promise(r=>{wait[++id]=r;ch.stdio[3].write(JSON.stringify({id,method,params,...(sid?{sessionId:sid}:{})})+'\0')});
-let page;while(!page){page=(await send('Target.getTargets')).result.targetInfos.find(t=>t.type==='page');await sleep(100)}sid=(await send('Target.attachToTarget',{targetId:page.targetId,flatten:true})).result.sessionId;
-const run=async x=>{const r=(await send('Runtime.evaluate',{expression:`(async()=>{${x}})()`,awaitPromise:true,returnByValue:true})).result;if(r.exceptionDetails)throw Error(r.exceptionDetails.exception?.description||r.exceptionDetails.text);return r.result.value};
-const until=async(x,ms=20000)=>{for(const t=Date.now();Date.now()-t<ms;await sleep(100))if(await run(`return !!(${x})`).catch(()=>false))return;throw Error('รอไม่สำเร็จ: '+x)};
-await send('Runtime.enable');for(let i=0;i<50;i++){if(!(await send('Page.navigate',{url:`http://${addr}/`})).result.errorText)break;await sleep(100)}await until(`typeof INFO==='object'&&INFO.version&&$('#main').innerHTML`);
-return{run,until,errors,close:()=>{app.kill();ch.kill()}}};
-const ask=`dlg.open&&$('[data-a=lvDrop]')`,test=async(n,f)=>{await f();console.log('ผ่าน',n)};
+import{execFileSync}from'node:child_process';import fs from'node:fs';import assert from'node:assert/strict';import{F,env,open,test,sleep,finish}from'./chrome.mjs';
+const ask=`dlg.open&&$('[data-a=lvDrop]')`;
 try{
 let u=await open();
 await test('แม่แบบทุกแบบวาดได้ทั้งสองสัดส่วน ข้อความครบ และหน้าตาไม่ซ้ำกัน',async()=>{const r=await u.run(`const bad=[],look=new Set,c=stage(480,270),keep=S;for(const[k,T]of Object.entries(TEMPLATES)){if(!GROUPS[T.g]||!THEMES[T.style]||!T.n||!T.d||!(T.music in {'@bright':1,'@calm':1,'@beat':1}))bad.push(k+' ข้อมูลไม่ครบ');look.add(T.style+T.pri);for(const dir of['h','v'])for(const brief of['',T.demo?.[1]||BRIEF])for(const len of[15,60]){S={...fresh(),dir,len,brief,tpl:k,style:T.style,pri:T.pri,acc:T.acc,name:brief&&T.demo?.[0]||''};for(const s of draftScenes()){if(brief&&['steps','list','cards'].includes(s.type)&&!s.items.length||s.type!=='chat'&&!s.title)bad.push(k+' '+s.type+' ว่าง');if(s.asset2==='phone'&&!s.asset)bad.push(k+' มีจอตัวอย่างในคลิปผู้ใช้');draw(c,s,3,{dir})}}}S=keep;return{bad:[...new Set(bad)],n:Object.keys(TEMPLATES).length,look:look.size}`);assert.deepEqual(r.bad,[]);assert.equal(r.look,r.n);assert(r.n>=32);
@@ -40,6 +25,6 @@ for(const t of[1,8,15]){const[r,,b]=execFileSync('ffmpeg',['-v','error','-ss',t,
 await u.run(`D.close()`);await u.until(ask);await u.run(`D.lvDrop()`);await u.until(`S.name==='B'`)});
 assert.deepEqual(u.errors,[]);u.close();
 // ffmpeg ปลอม ผ่านการลองตัวเข้ารหัสแล้วค้าง ไม่รับภาพ
-fs.mkdirSync(F('bin'));fs.writeFileSync(F('bin/ffmpeg'),'#!/bin/sh\ncase "$*" in *lavfi*) exit 0;; esac\nexec sleep 60\n',{mode:0o755});more={ADMOVIO_HOME:F('home2'),PATH:F('bin')+':'+process.env.PATH};u=await open();
+fs.mkdirSync(F('bin'));fs.writeFileSync(F('bin/ffmpeg'),'#!/bin/sh\ncase "$*" in *lavfi*) exit 0;; esac\nexec sleep 60\n',{mode:0o755});Object.assign(env,{ADMOVIO_HOME:F('home2'),PATH:F('bin')+':'+process.env.PATH});u=await open();
 await test('ffmpeg ค้าง กดยกเลิกแล้วหลุดทันที',async()=>{await u.run(`S={...fresh(),music:null,scenes:[mk({type:'hook',title:'x',sec:4})]};render();D.export();D.run(0,$('[data-a=run]',dlg))`);await u.until(`$('progress',dlg)`);await sleep(1500);assert.equal(await u.run(`return !!busy`),true);await u.run(`D.close()`);await u.until(`!busy`,5000);assert(await u.run(`return $('#xp').textContent.includes('ยกเลิกแล้ว')`))});
 assert.deepEqual(u.errors,[]);console.log('ผ่านทั้งหมด');finish(0)}catch(e){console.error(e);finish(1)}
