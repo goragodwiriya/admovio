@@ -536,7 +536,7 @@ const EN={
 'AI เสนอหัวข้อคลิปให้ทั้งสัปดาห์จากข้อมูลของแบรนด์ เลือกข้อไหนก็ทำเป็นคลิปให้':'AI suggests a week of clip topics from what it knows about the brand. Choose any of them and it makes the clip.','เริ่มวันที่':'Start date','จำนวนหัวข้อ':'Topics','สัปดาห์นี้อยากเน้นอะไร':'What to focus on this week',
 'เช่น เมนูใหม่ โปรวันพุธ รับสมัครพนักงาน ไม่ใส่ก็ได้':'Such as a new menu, a Wednesday offer, or hiring. Optional','แบรนด์นี้ยังไม่มีข้อมูลให้ AI อ่าน หัวข้อจะกว้าง':'This brand has no details for AI to read, so the topics will be general.','ใส่ข้อมูลของแบรนด์':'Add brand details','เสนอหัวข้อใหม่ {0} บาท':'Suggest new topics, {0} baht',
 'ให้ AI วางแผน {0} บาท':'Plan with AI, {0} baht','เพิ่มหัวข้อเอง':'Add a topic','เลือก {0}':'Select {0}','หัวข้อ':'Topic',
-'รายละเอียด':'Details','ประโยคเปิด':'Opening line','เรื่องที่ต้องเล่า':'Points to cover','วันที่โพสต์':'Post date',
+'รายละเอียด':'Details','ควรเติมในรายละเอียด: {0} ไม่เติมก็ทำคลิปได้':'Worth adding in Details: {0}. You can also make the clip without it.','ประโยคเปิด':'Opening line','เรื่องที่ต้องเล่า':'Points to cover','วันที่โพสต์':'Post date',
 'เปิดคลิป':'Open clip','ยังไม่ส่งออก':'Not exported yet','ทำคลิปนี้':'Make this clip','ทำคลิป {0}':'Make the clip {0}',
 'เลือกไว้ {0} หัวข้อ โปรแกรมทำทีละคลิปให้ต่อกัน':'Topics selected: {0}. The clips are made one after another','ให้ AI ทำ {0} คลิป {1} บาท':'Make {0} clips with AI, {1} baht','ให้ AI ทำ {0} คลิป':'Make {0} clips with AI','AI กำลังวางแผน':'AI is planning',
 'ใส่ชื่อหัวข้อก่อน':'Enter the topic first','ทำเสร็จ {0} จาก {1} คลิป':'Clips made: {0} of {1}','จะเกินเพดาน {0} บาทต่อเดือน ปรับได้ในสมุดค่าใช้จ่าย':'This would go over the limit of {0} baht a month. You can change it in the AI spending log'
