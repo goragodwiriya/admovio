@@ -85,7 +85,7 @@ nav a:hover { text-decoration: underline; }
 .cols p { margin-top: .5rem; }
 
 .deep { background: var(--deep); color: #e4edef; --link: #7fd3e1; --quiet: #b3c6cc; }
-#wall { display: grid; grid-auto-flow: column; grid-template-rows: repeat(4, auto); grid-auto-columns: clamp(11.5rem, 22vw, 17rem); gap: 1.5rem 1.1rem; margin-top: 2.5rem; padding-bottom: 1.25rem; overflow-x: auto; padding-inline: max(1.25rem, (100vw - 76rem) / 2); scrollbar-color: #4b7480 transparent; }
+#wall { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem 1.1rem; margin-top: 2.5rem; max-height: min(44rem, 78vh); overflow-y: auto; scrollbar-gutter: stable; scrollbar-color: #4b7480 transparent; }
 #wall img { width: 100%; border-radius: .6rem; }
 #wall b, #wall span { display: block; line-height: 1.45; }
 #wall b { margin-top: .55rem; }
@@ -137,7 +137,7 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5
   .seg button { flex: 1 1 auto; padding: 0 .4rem; }
   .get { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hero .btn { padding-inline: 1rem; }
-  #wall { grid-auto-columns: 62vw; }
+  #wall { grid-template-columns: repeat(2, minmax(0, 1fr)); max-height: 70vh; }
   pre { padding-right: 1.2rem; font-size: .9375rem; }
   .code button { position: static; margin-top: .5rem; }
 }
