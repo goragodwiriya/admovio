@@ -288,3 +288,36 @@ func TestWebText(t *testing.T) {
 		t.Error(u, err)
 	}
 }
+
+// งานในคิวส่งออกอยู่ต่อหลังปิดโปรแกรม และสื่อที่งานนั้นใช้ไม่ถูกเก็บกวาด แม้โปรเจ็คถูกลบไปแล้ว
+func TestQueueKept(t *testing.T) {
+	a := testApp(t)
+	old := time.Now().Add(-30 * 24 * time.Hour)
+	for _, n := range []string{"q1", "unused"} {
+		f := a.dir("assets", n+".img")
+		os.WriteFile(f, []byte(n), 0o600)
+		os.Chtimes(f, old, old)
+	}
+	if _, b := call(a, "GET", "qjobs", nil); strings.TrimSpace(string(b)) != "{}" {
+		t.Fatalf("%s", b)
+	}
+	jobs := []byte(`{"jobs":[{"id":"a"}],"docs":{"k":{"S":{},"assets":{"q1":{"K":"image"}}}}}`)
+	if code, b := call(a, "POST", "qjobs", jobs); code != 200 {
+		t.Fatalf("%s", b)
+	}
+	if code, _ := call(a, "POST", "qjobs", []byte(`{"docs":{"k":{"assets":{"../x":{"K":"image"}}}}}`)); code != 400 {
+		t.Fatal("รหัสสื่อที่ผิดต้องไม่ผ่าน")
+	}
+	a.tidy([]byte(`{}`))
+	if !exists(a.dir("assets", "q1.img")) || exists(a.dir("assets", "unused.img")) {
+		t.Fatal("ต้องเหลือเฉพาะสื่อของงานในคิว")
+	}
+	if _, b := call(a, "GET", "qjobs", nil); !bytes.Contains(b, []byte(`"id":"a"`)) {
+		t.Fatalf("%s", b)
+	}
+	call(a, "POST", "qjobs", []byte(`{}`))
+	a.tidy([]byte(`{}`))
+	if exists(a.dir("assets", "q1.img")) {
+		t.Fatal("คิวว่างแล้วต้องเก็บกวาดได้")
+	}
+}

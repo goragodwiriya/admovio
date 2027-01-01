@@ -5,7 +5,7 @@ const exe=path.resolve(process.argv[2]),tmp=fs.mkdtempSync(path.join(os.tmpdir()
 export const F=n=>path.join(tmp,n),env={...process.env,ADMOVIO_HOME:F('home'),ADMOVIO_SAVE:F('a.admovio'),ADMOVIO_VIDEO:F('out.mp4'),ADMOVIO_FOLDER:F('out'),ADMOVIO_UPDATE:'off'};
 fs.mkdirSync(F('out'));
 export const finish=code=>{for(const k of kids)k.kill();setTimeout(()=>{try{fs.rmSync(tmp,{recursive:true,force:true})}catch{}process.exit(code)},600)};
-setTimeout(()=>{console.error('ใช้เวลานานเกินไป');finish(1)},120000).unref();
+setTimeout(()=>{console.error('ใช้เวลานานเกินไป');finish(1)},+process.env.ADMOVIO_WAIT||120000).unref();
 let port=20000+process.pid%1500*8; // เผื่อช่องให้แต่ละโปรเซส เทสต์หลายไฟล์จึงรันพร้อมกันได้
 export const open=async(...args)=>{const addr='127.0.0.1:'+ ++port,app=spawn(exe,args,{env:{...env,ADMOVIO_DEV:addr},stdio:'ignore'});kids.push(app);
 const v=await visit(`http://${addr}/`,`typeof INFO==='object'&&INFO.version&&$('#main').innerHTML`);return{...v,close:()=>{app.kill();v.close()}}};

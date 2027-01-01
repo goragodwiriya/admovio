@@ -54,6 +54,8 @@ Press *Add a document* and choose an `.xlsx`, `.csv` or `.tsv` file, or press *U
 
 - **The numbers stay true.** They are read from the file. AI only says which columns to use, so it cannot change a value. If you edit a value by hand, the chart is no longer linked to the table.
 - **It follows the voice.** When the narration says a label that is in the chart, that bar, point or slice is highlighted.
+- **Two sets of numbers.** Choose a second column under *Compare with* to put this year next to last year in one bar or line chart. Both columns should use the same unit. Without a table, press *Compare two series* and write `Label: first | second`. Bars show up to 6 groups.
+- **Next month's report.** *New clip from the next file* in the *Whole clip* tab makes a new project from the clip and the new file. AI rewrites the text that still has old data, scenes with a new script get a new voice, and the clip goes to the export queue. If old data or a figure that isn't in the table is left, it isn't queued and the app lists the scenes. The cover, captions and alternative openings aren't copied.
 - **New numbers.** *Replace with a new file* in the *Whole clip* tab, or a file with the same name, updates every chart that uses the table. Columns are matched by their headings and rows by their labels. The app then lists the scenes whose text or narration still has old numbers, and AI can update only those. It can't find old figures that are spelled out in words, so read the clip once more.
 - **Limits.** A clip can have up to 3 tables of 100 rows. Bars show the 8 highest values, lines the last 24 rows, and a pie adds the small ones up as *Other*. Rows named *Total* are left out.
 
@@ -71,7 +73,7 @@ Press *Add a document* and choose an `.xlsx`, `.csv` or `.tsv` file, or press *U
 
 - **Brands.** Save a name, logo, colors, font, contact details, voice and the facts AI should know. Pick the brand when you start a clip. Editing a brand later does not change finished clips.
 - **Sizes.** Export landscape 1920×1080, portrait 1080×1920, 4:5 1080×1350 and square 1080×1080 in one go.
-- **Export queue.** *Add to queue* in the export window makes the files in the background, one at a time, while you edit other clips. In *Projects*, select several clips and press *Export selected*. Each file uses the clip as it was when you added it. Closing the app stops the files that are left, and it asks first.
+- **Export queue.** *Add to queue* in the export window makes the files in the background, one at a time, while you edit other clips. In *Projects*, select several clips and press *Export selected*. Each file uses the clip as it was when you added it. If you close the app, it asks first, and makes the files that are left the next time you open it.
 - **Short clips.** *Short clip from this one* in the *Whole clip* tab lists every part of the clip with its length. Tick the ones you want, or let AI suggest versions with an opening headline. Diagram and code scenes can be cut between steps, and other scenes are used whole. Only a new opening line costs money to voice.
 - **Check before export.** The export window measures every scene at phone size and lists what to look at first. *Check the clip before export* in the *Whole clip* tab shows the same list. The check can't judge taste, and it can't read text inside your pictures.
 - **Openings.** Keep up to six first scenes for one clip, written by AI or drafted without it, and export them all to see which one works.
@@ -109,7 +111,7 @@ Press *Add a document* and choose an `.xlsx`, `.csv` or `.tsv` file, or press *U
 
 ## Let an AI assistant make clips
 
-`admovio mcp` is an MCP server over stdio with the tools `preview_video`, `create_video` and `read_project`. Give `brand` the name of a saved brand to use its look, `media_start` to begin partway through a long video, and `subtitle_words` for word-by-word subtitles. Videos are silent unless you set `media_sound`, and `ai_subtitles` makes subtitles from what is said in them, which uses AI. Set `kind` to `teach` for an animated explainer: list the pictures in `parts`, as SVG text, a file, or the name of a picture in the user's library, and show them step by step in scenes of type `board`. `ai_draw` lets Admovio's AI draw the parts that have no picture, and `subtitle_file` also saves an `.srt`. `look` sets the layout of a diagram, and a scene of type `code` takes `code` and the `lines` to highlight. `pronounce` says how words are read, `speaker` and `second_voice` give a scene another voice, and `cover` saves a cover picture next to the video. Scenes of type `chart` take a `shape`, and `tables` with `data` such as `T1:1:2` fills them from a spreadsheet. The result also lists YouTube chapters and what the check found. Admovio draws in a hidden window, so you need to be logged in to the desktop. On a Linux computer without a screen, install `xvfb`.
+`admovio mcp` is an MCP server over stdio with the tools `preview_video`, `create_video` and `read_project`. Give `brand` the name of a saved brand to use its look, `media_start` to begin partway through a long video, and `subtitle_words` for word-by-word subtitles. Videos are silent unless you set `media_sound`, and `ai_subtitles` makes subtitles from what is said in them, which uses AI. Set `kind` to `teach` for an animated explainer: list the pictures in `parts`, as SVG text, a file, or the name of a picture in the user's library, and show them step by step in scenes of type `board`. `ai_draw` lets Admovio's AI draw the parts that have no picture, and `subtitle_file` also saves an `.srt`. `look` sets the layout of a diagram, and a scene of type `code` takes `code` and the `lines` to highlight. `pronounce` says how words are read, `speaker` and `second_voice` give a scene another voice, and `cover` saves a cover picture next to the video. Scenes of type `chart` take a `shape`, and `tables` with `data` such as `T1:1:2` fills them from a spreadsheet. `T1:1:4+3` compares two columns. The result also lists YouTube chapters and what the check found. Admovio draws in a hidden window, so you need to be logged in to the desktop. On a Linux computer without a screen, install `xvfb`.
 
 ```json
 {"mcpServers": {"admovio": {"command": "/usr/bin/admovio", "args": ["mcp"]}}}
@@ -142,12 +144,15 @@ node tests/tools.mjs dist/admovio-dev
 node tests/studio.mjs dist/admovio-dev
 node tests/polish.mjs dist/admovio-dev
 node tests/extra.mjs dist/admovio-dev
+node tests/report.mjs dist/admovio-dev
 node tests/site.mjs dist/site
 ```
 
 Pictures on the website come from the app: `node packaging/site-shots.mjs dist/admovio-dev`, then `node packaging/site-clip.mjs dist/admovio`.
 
 `ui/words.js` and pdf.js in `ui/vendor` are made by `packaging/thai-words.mjs` and `packaging/pdfjs.mjs`. Each script says where its source comes from.
+
+Before a release, and whenever a request in `ui/model.js` or a default model changes, run `OPENROUTER_API_KEY=... node tests/models.mjs dist/admovio-dev`. It sends one short request of every kind to the real default models, because the other tests use a fake AI and can't tell whether a model accepts a request. It costs about 1 baht and isn't part of CI.
 
 Release: change `version` in `main.go` and the text in `.github/release.md`, commit, then push the tag `v<version>`. CI builds, tests and publishes the files. The website is published on every push to `main` that changes it.
 
@@ -173,6 +178,8 @@ Release: change `version` in `main.go` and the text in `.github/release.md`, com
 | `ui/quiz.js` | The closing question and its answer |
 | `ui/handout.js` | The PDF handout |
 | `ui/queue.js` | The export queue |
+| `ui/month.js` | A new clip from the next file of numbers |
+| `ui/model.js` | Every kind of answer the app asks AI for, and the model test |
 | `ui/say.js` `ui/words.js` | Pronunciation and the second voice, and the list of Thai words |
 | `ui/shelf.js` | The picture library |
 | `ui/fit.js` | Keeping a clip to the length the user chose |

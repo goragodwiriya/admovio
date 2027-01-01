@@ -176,12 +176,19 @@ func (a *App) kept(keep map[string]bool) bool {
 			l = append(l, f)
 		}
 	}
+	if f := a.dir("qjobs.json"); exists(f) { // งานในคิวส่งออกที่รอทำต่อ
+		l = append(l, f)
+	}
 	for _, f := range l {
 		b, err := os.ReadFile(f)
 		if err != nil {
 			return false
 		}
-		files, err := assetFiles(b)
+		read := assetFiles
+		if filepath.Base(f) == "qjobs.json" {
+			read = jobFiles
+		}
+		files, err := read(b)
 		if err != nil {
 			return false
 		}

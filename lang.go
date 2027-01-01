@@ -124,7 +124,7 @@ var en = map[string]string{
 	"ภาพ SVG (*.svg)":      "SVG image (*.svg)",
 	"เอกสาร PDF (*.pdf)":   "PDF document (*.pdf)",
 	"คิวส่งออกยังไม่เสร็จ": "The export queue isn't finished",
-	"เหลืออีก %d ไฟล์ ปิดโปรแกรมแล้วไฟล์ที่เหลือจะไม่ถูกทำ ปิดเลยไหม": "%d files are left. If you close Admovio now, they won't be made. Close anyway?",
+	"เหลืออีก %d ไฟล์ ปิดแล้วจะทำต่อเมื่อเปิดโปรแกรมครั้งหน้า ปิดเลยไหม": "%d files are left. If you close Admovio now, it picks them up again the next time you open it. Close anyway?",
 	"ชื่อไฟล์ต้องลงท้ายด้วย %s": "The file name must end with %s",
 	"ไฟล์ซับ (*.srt)":           "Subtitles (*.srt)",
 	"ไฟล์นี้ไม่ใช่ไฟล์สำรองของ Admovio หรือไฟล์เสีย":     "This is not an Admovio backup, or the file is damaged",

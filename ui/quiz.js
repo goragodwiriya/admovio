@@ -25,7 +25,7 @@ const quizView=()=>open(`<div class="f"><div><h2 id="dt">${tr('คำถาม�
 const quizPut=x=>{if(!roomFor(2))return;mark();const i=S.scenes.at(-1)?.type==='cta'?S.scenes.length-1:S.scenes.length,talk=S.scenes.some(s=>s.voice.trim()),q=mk({type:'quiz',title:x.t,items:x.o,ok:x.r,wait:5,voice:talk?x.ask:''}),a=mk({type:'answer',title:x.t,items:x.o,ok:x.r,sub:x.why,voice:talk?x.tell:''});q.sec=quizSec(q);a.sec=half(natural(a));const fit=!overLen();S.scenes.splice(i,0,q,a);/* ผู้ใช้เพิ่มเอง จึงไม่เตือนว่ายาวเกิน */if(fit&&overLen())S.long=Math.ceil(dur());S.sel=i;S.tab='scene';dlg.close();S.view='edit';location.hash='edit';render()};
 Object.assign(D,{
 quiz:()=>{if(needScenes()||busy)return;QZ=[];quizView()},
-qzAI:()=>{if(needKey()||overCap(EST.fit))return;const p=S.pid;return waiting(tr('AI กำลังคิดคำถาม'),async()=>{const j=await askAI(QUIZRULES(),quizAsk(),{list:{type:'array',items:OBJ({question:T_S,options:T_L,right:T_I,ask:T_S,why:T_S,tell:T_S})}},EST.fit,8000,'draft');const L=(Array.isArray(j.list)?j.list:[]).map(cleanQ).filter(Boolean).slice(0,4);if(!L.length)throw Error(tr('คำตอบจาก AI ใช้ไม่ได้ ลองอีกครั้ง'));QZ=L}).then(()=>{if(QZ&&S.pid===p)quizView()})},
+qzAI:()=>{if(needKey()||overCap(EST.fit))return;const p=S.pid;return waiting(tr('AI กำลังคิดคำถาม'),async()=>{const j=await askAI(QUIZRULES(),quizAsk(),'quiz',EST.fit,8000,'draft');const L=(Array.isArray(j.list)?j.list:[]).map(cleanQ).filter(Boolean).slice(0,4);if(!L.length)throw Error(tr('คำตอบจาก AI ใช้ไม่ได้ ลองอีกครั้ง'));QZ=L}).then(()=>{if(QZ&&S.pid===p)quizView()})},
 qzAdd:i=>{const x=QZ[i];if(x){quizPut(x);toast(tr('เพิ่มคำถามกับเฉลยแล้ว'))}},
 qzOwn:()=>quizPut({t:tc('ใส่คำถาม'),o:sample('quiz'),r:0,ask:'',why:'',tell:''}),
 qzOk:i=>{mark();S.scenes[S.sel].ok=+i;pan();light()},

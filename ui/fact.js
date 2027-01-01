@@ -15,7 +15,7 @@ const factSlots=()=>textSlots(S).filter(x=>x.t.replace(/\s/g,'').length>7&&!x.wi
 const factAsk=(L,web)=>`เรื่องที่สอน:\n${S.brief.slice(0,2000)||S.name}\n\n${web?web+'\n\n':''}ข้อความในคลิป:\n${L.map((x,i)=>`${i+1}. [${x.w}] ${x.t}`).join('\n')}`;
 // ประโยคที่อ้างจากหน้าเว็บแสดงเฉพาะที่มีอยู่ในหน้านั้นจริง AI แต่งคำอ้างขึ้นเองได้
 const flat=t=>String(t||'').toLowerCase().replace(/[\s"'“”‘’.,…]+/g,''),quoted=(t,pages)=>{const k=flat(t);return k.length>11&&pages.find(p=>flat(`${p.title} ${p.desc} ${p.text}`).includes(k))||null};
-const factCheck=async(U,say)=>{const pages=await readWeb(U,say);if(busy?.stop)throw Error('stop');say(tr('กำลังตรวจข้อเท็จจริง'));const L=factSlots(),j=await askAI(FACTRULES(),factAsk(L,webText(pages)),{issues:{type:'array',items:OBJ({n:T_I,level:E(Object.keys(LVL)),why:T_S,fix:T_S,quote:T_S})},summary:T_S},EST.fact+pages.length*EST.web,8000,'draft'),seen=new Set;
+const factCheck=async(U,say)=>{const pages=await readWeb(U,say);if(busy?.stop)throw Error('stop');say(tr('กำลังตรวจข้อเท็จจริง'));const L=factSlots(),j=await askAI(FACTRULES(),factAsk(L,webText(pages)),'fact',EST.fact+pages.length*EST.web,8000,'draft'),seen=new Set;
 FC={pid:S.pid,sum:str(j.summary,240),n:L.length,links:U,L:(Array.isArray(j.issues)?j.issues:[]).map(y=>{const x=L[y?.n-1],why=str(y?.why,400).trim();if(!x||!why||seen.has(x.key))return null;seen.add(x.key);const fix=str(y.fix,1000).trim(),p=quoted(y.quote,pages);return{key:x.key,was:x.t,w:x,lvl:Object.hasOwn(LVL,y.level)?y.level:'unsure',why,fix:fix===x.t?'':fix,quote:p?str(y.quote,200):'',src:p?siteOf(p.url):'',done:''}}).filter(Boolean)}};
 // ข้อความของข้อนี้ในงานตอนนี้ ถูกแก้ไปแล้วหรือฉากถูกลบคืน undefined
 const factSlot=x=>textSlots(S).find(y=>y.key===x.key&&y.t===x.was);

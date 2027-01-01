@@ -270,6 +270,7 @@ func (a *App) chat(body io.Reader) (any, error) {
 		User   any
 		Schema any
 		Max    int
+		Exact  bool // ใช้โมเดลที่ตั้งไว้เท่านั้น ไม่ให้โมเดลอื่นทำแทน ใช้ตอนทดสอบโมเดล
 	}
 	if err := json.NewDecoder(io.LimitReader(body, 32<<20)).Decode(&in); err != nil {
 		return nil, err
@@ -292,7 +293,7 @@ func (a *App) chat(body io.Reader) (any, error) {
 		"usage":           obj{"include": true},
 	}
 	r, err := a.call(ctx, "/chat/completions", req)
-	if err == errShape && model != s.Draft {
+	if err == errShape && model != s.Draft && !in.Exact {
 		// โมเดลแก้รับแบบคำตอบนี้ไม่ได้ ให้โมเดลร่างทำแทน ดีกว่าให้ผู้ใช้แก้คลิปไม่ได้
 		model = s.Draft
 		req["model"] = model

@@ -215,6 +215,10 @@ func TestChatShape(t *testing.T) {
 	if err != nil || r.(obj)["model"] != "big" || strings.Join(got, " ") != "small big" {
 		t.Fatal(err, r, got)
 	}
+	got = nil
+	if _, err = a.chat(strings.NewReader(`{"Kind":"edit","Exact":true}`)); err != errShape || len(got) != 1 {
+		t.Fatal("ตอนทดสอบโมเดลต้องไม่ให้โมเดลอื่นทำแทน", err, got)
+	}
 	got, raw = nil, "max_tokens is wrong"
 	if _, err = a.chat(strings.NewReader(`{"Kind":"edit"}`)); err == nil || len(got) != 1 {
 		t.Fatal(err, got)

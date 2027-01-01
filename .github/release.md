@@ -2,6 +2,14 @@
 
 Admovio makes short promo videos for people who don't edit video. Tell AI what clip you want, or pick one of 32 templates and type your own words. You get an MP4 in landscape, portrait, 4:5 or square.
 
+## New in 0.15.0
+
+- **Next month's report in one go.** Choose the new file and the app makes a whole new clip from the one you have. Charts change, AI rewrites the text that still has old data, scenes with a new script get a new voice, and the file goes to the export queue. If anything old is left, it stops and shows you the scene. The original clip stays as it was.
+- **Two sets of numbers in one chart.** Compare this year with last year, or one branch with another, as bars or lines. Choose the second column from the table, or type both values yourself. AI also gets the difference worked out, so it doesn't have to calculate.
+- **The export queue survives closing the app.** Open Admovio again and it makes the files that were left.
+- **Test your AI models.** One button in the AI settings sends short real requests to the models you chose and tells you which ones don't work, before you need them.
+- Fixed: a chart from a table could use a column of numbers as its labels instead of the names or months.
+
 ## New in 0.14.0
 
 - **A question at the end.** AI writes questions from what the clip taught. Viewers get time to think, a countdown, then the answer and the reason. You can also write your own.
@@ -114,6 +122,14 @@ This is an early version. On Windows it passes automated tests but has had littl
 **[หน้าแนะนำ มีคลิปให้ลองทำในหน้าเว็บ](https://goragodwiriya.github.io/admovio/)**
 
 Admovio เป็นโปรแกรมทำวิดีโอสั้นสำหรับคนที่ตัดต่อไม่เป็น เล่าให้ AI ฟังว่าอยากได้คลิปอะไร หรือเลือกจาก 32 แม่แบบแล้วใส่ข้อความเอง ได้ไฟล์ MP4 แนวนอน แนวตั้ง 4:5 หรือจัตุรัส
+
+### ใหม่ในรุ่น 0.15.0
+
+- **รายงานเดือนใหม่ในครั้งเดียว** เลือกไฟล์ใหม่ ได้คลิปใหม่ทั้งคลิปจากคลิปที่มีอยู่ กราฟเปลี่ยนตาม AI แก้ข้อความที่ยังเป็นข้อมูลเก่า พากย์ใหม่เฉพาะฉากที่บทเปลี่ยน แล้วเข้าคิวส่งออก ถ้ายังเหลือข้อมูลเก่า โปรแกรมจะหยุดและบอกว่าฉากไหน คลิปเดิมไม่เปลี่ยน
+- **เทียบสองชุดในกราฟเดียว** เช่น ปีนี้กับปีก่อน หรือสองสาขา เป็นแท่งหรือเส้น เลือกคอลัมน์ที่สองจากตาราง หรือพิมพ์สองค่าเอง โปรแกรมคิดผลต่างให้ AI ด้วย AI จึงไม่ต้องคำนวณเอง
+- **ปิดโปรแกรมแล้วคิวส่งออกยังอยู่** เปิดใหม่แล้วทำไฟล์ที่เหลือต่อให้เอง
+- **ทดสอบโมเดล AI** ปุ่มเดียวในหน้าตั้งค่า ส่งคำขอสั้น ๆ ไปยังโมเดลที่เลือกจริง แล้วบอกว่าตัวไหนใช้ไม่ได้ รู้ก่อนถึงเวลาใช้งาน
+- แก้แล้ว: กราฟจากตารางบางครั้งใช้คอลัมน์ตัวเลขเป็นป้ายแทนชื่อหรือเดือน
 
 ### ใหม่ในรุ่น 0.14.0
 

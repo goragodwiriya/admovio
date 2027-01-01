@@ -238,6 +238,24 @@ func (a *App) route(w http.ResponseWriter, r *http.Request, p string) (any, erro
 		n, _ := strconv.Atoi(q.Get("n"))
 		a.queue.Store(int32(n))
 		return obj{}, nil
+	case "qjobs":
+		// งานในคิวส่งออกที่ยังไม่เสร็จ พร้อมเอกสารของคลิปตอนที่สั่ง เปิดโปรแกรมครั้งหน้าจะทำต่อ
+		f := a.dir("qjobs.json")
+		if r.Method == http.MethodPost {
+			b, err := io.ReadAll(io.LimitReader(r.Body, qjobsMax+1))
+			if err == nil && len(b) <= qjobsMax {
+				_, err = jobFiles(b)
+			}
+			if err != nil || len(b) > qjobsMax {
+				return nil, bad("บันทึกไม่ได้")
+			}
+			return obj{}, writeFrom(f, bytes.NewReader(b))
+		}
+		b, err := os.ReadFile(f)
+		if err != nil || !json.Valid(b) {
+			return obj{}, nil
+		}
+		return json.RawMessage(b), nil
 	case "memory", "brands", "plans", "pieces", "series", "pace":
 		// ความจำของ AI ชุดแบรนด์ แผนโพสต์ คลังภาพ และชุดคลิปหลายตอน หน้าจอเป็นผู้อ่านและเขียนทั้งก้อน
 		f := a.dir(p + ".json")
@@ -495,6 +513,25 @@ type docAssets struct {
 		Svg bool
 		Au  bool // คลิปที่เก็บเสียงเดิมไว้
 	} `json:"assets"`
+}
+
+const qjobsMax = 32 << 20
+
+// jobFiles คืนชื่อสื่อที่งานในคิวส่งออกใช้
+func jobFiles(b []byte) ([]string, error) {
+	var d struct{ Docs map[string]json.RawMessage }
+	if err := json.Unmarshal(b, &d); err != nil {
+		return nil, err
+	}
+	var out []string
+	for _, v := range d.Docs {
+		l, err := assetFiles(v)
+		if err != nil {
+			return nil, err
+		}
+		out = append(out, l...)
+	}
+	return out, nil
 }
 
 func assetFiles(doc []byte) ([]string, error) {
@@ -861,6 +898,6 @@ func (a *App) keepOpen(ctx context.Context) bool {
 	if n < 1 || a.job != nil {
 		return false
 	}
-	r, err := wr.MessageDialog(ctx, wr.MessageDialogOptions{Type: wr.QuestionDialog, Title: tr("คิวส่งออกยังไม่เสร็จ"), Message: fmt.Sprintf(tr("เหลืออีก %d ไฟล์ ปิดโปรแกรมแล้วไฟล์ที่เหลือจะไม่ถูกทำ ปิดเลยไหม"), n), DefaultButton: "No"})
+	r, err := wr.MessageDialog(ctx, wr.MessageDialogOptions{Type: wr.QuestionDialog, Title: tr("คิวส่งออกยังไม่เสร็จ"), Message: fmt.Sprintf(tr("เหลืออีก %d ไฟล์ ปิดแล้วจะทำต่อเมื่อเปิดโปรแกรมครั้งหน้า ปิดเลยไหม"), n), DefaultButton: "No"})
 	return err == nil && r != "Yes"
 }
