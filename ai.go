@@ -33,6 +33,8 @@ type settings struct {
 	Lang  string  `json:"lang"`         // ภาษาของหน้าจอ th หรือ en
 	KB    string  `json:"kb,omitempty"` // วิธีเปิดเซิร์ฟเวอร์ kb MCP เข้ารหัสเหมือนคีย์ เพราะอาจมีรหัสผ่านใน env
 	Scope string  `json:"kbScope"`      // หมวดใน kb ที่โปรแกรมนี้อ่านและเขียน
+	// NoUpdate ปิดการถาม GitHub ว่ามีรุ่นใหม่ไหม
+	NoUpdate bool `json:"noUpdate,omitempty"`
 }
 
 func defaults() settings {
@@ -311,7 +313,7 @@ func (a *App) chat(body io.Reader) (any, error) {
 
 // voice สร้างเสียงพากย์หนึ่งฉาก บทกับเสียงเดิมใช้ไฟล์เดิม ไม่เสียเงินซ้ำ
 func (a *App) voice(body io.Reader) (any, error) {
-	var in struct{ Text, Lang string }
+	var in struct{ Text, Lang, Name string } // Name คือเสียงประจำแบรนด์ ว่างไว้ใช้เสียงในตั้งค่า
 	if err := json.NewDecoder(io.LimitReader(body, 1<<16)).Decode(&in); err != nil {
 		return nil, err
 	}
@@ -322,6 +324,9 @@ func (a *App) voice(body io.Reader) (any, error) {
 	s := a.load()
 	if s.Tone == toneTH && in.Lang == "en" {
 		s.Tone = toneEN
+	}
+	if in.Name = clipText(strings.TrimSpace(in.Name), 60); in.Name != "" {
+		s.Name = in.Name
 	}
 	h := sha256.Sum256([]byte(strings.Join([]string{s.Voice, s.Name, s.Tone, in.Text}, "\x00")))
 	id := "v" + hex.EncodeToString(h[:12])

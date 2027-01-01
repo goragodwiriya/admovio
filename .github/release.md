@@ -1,15 +1,16 @@
 **[What it does, with a clip you can try](https://goragodwiriya.github.io/admovio/en/)** · ภาษาไทยอยู่ด้านล่าง
 
-Admovio makes short promo videos for people who don't edit video. Tell AI what clip you want, or pick one of 32 templates and type your own words. You get an MP4, landscape or portrait.
+Admovio makes short promo videos for people who don't edit video. Tell AI what clip you want, or pick one of 32 templates and type your own words. You get an MP4 in landscape, portrait, 4:5 or square.
 
-## New in 0.6.0
+## New in 0.7.0
 
-- **Projects.** Every clip is saved on its own. Open one later, change it and export it again. Each project shows its real AI cost.
-- **Web pages.** Put a link in the chat and AI reads the page to plan the clip. With Chrome or Edge installed, it uses real pictures of the page.
-- **Memory.** AI remembers what you tell it and learns from finished clips. You can see, delete or switch it off, and connect your own knowledge base over MCP.
-- AI plans at least five scenes, so clips are no longer too short.
-- Fixed: after a successful export the app said that the export had failed. The MP4 was complete.
-- Fixed: a browser frame appeared around photos, and subtitles covered the text of full-screen scenes.
+- **Brands.** Save the name, logo, colors, font, contact details and voice of each business, and use them in every new clip.
+- **Four sizes in one export.** Landscape, portrait, 4:5 and square.
+- **Openings.** Ask AI for three more first scenes, then export them all to see which one works.
+- **Captions.** AI writes a caption and hashtags for Facebook, Instagram, TikTok, YouTube and LINE.
+- **Batches.** Add a product table from Excel, CSV or Google Sheets and get one clip for every row.
+- **New version notice.** The app asks GitHub once a day for the latest version. It sends none of your data, and you can turn it off.
+- Fixed: subtitles covered the boxes of list scenes in portrait clips, and ๆ could start a new line.
 
 ## Install
 
@@ -31,16 +32,17 @@ This is an early version. On Windows it passes automated tests but has had littl
 
 **[หน้าแนะนำ มีคลิปให้ลองทำในหน้าเว็บ](https://goragodwiriya.github.io/admovio/)**
 
-Admovio เป็นโปรแกรมทำวิดีโอสั้นสำหรับคนที่ตัดต่อไม่เป็น เล่าให้ AI ฟังว่าอยากได้คลิปอะไร หรือเลือกจาก 32 แม่แบบแล้วใส่ข้อความเอง ได้ไฟล์ MP4 แนวนอนหรือแนวตั้ง
+Admovio เป็นโปรแกรมทำวิดีโอสั้นสำหรับคนที่ตัดต่อไม่เป็น เล่าให้ AI ฟังว่าอยากได้คลิปอะไร หรือเลือกจาก 32 แม่แบบแล้วใส่ข้อความเอง ได้ไฟล์ MP4 แนวนอน แนวตั้ง 4:5 หรือจัตุรัส
 
-### ใหม่ในรุ่น 0.6.0
+### ใหม่ในรุ่น 0.7.0
 
-- **โปรเจ็ค** ทุกคลิปถูกเก็บให้เอง เปิดมาแก้แล้วส่งออกใหม่ทีหลังได้ แต่ละโปรเจ็คบอกค่า AI ที่จ่ายจริง
-- **หน้าเว็บ** วางลิงก์ในแชต AI อ่านหน้านั้นมาวางเรื่อง ถ้ามี Chrome หรือ Edge จะใช้ภาพหน้าเว็บจริงในคลิปด้วย
-- **ความจำ** AI จำสิ่งที่คุณบอกและเรียนรู้จากคลิปที่ทำเสร็จ ดู ลบ หรือปิดได้ และเชื่อม kb ของคุณผ่าน MCP ได้
-- AI วางเรื่องอย่างน้อยห้าฉาก คลิปจึงไม่สั้นเกินไป
-- แก้: ส่งออกสำเร็จแต่โปรแกรมบอกว่าไม่สำเร็จ ทั้งที่ไฟล์ MP4 ครบ
-- แก้: กรอบเบราว์เซอร์ขึ้นบนภาพถ่าย และซับทับข้อความของฉากเต็มจอ
+- **แบรนด์** เก็บชื่อ โลโก้ สี ฟอนต์ ช่องทางติดต่อ และเสียงพากย์ของแต่ละร้าน แล้วใช้กับทุกคลิปใหม่
+- **ส่งออกสี่ขนาดในครั้งเดียว** แนวนอน แนวตั้ง 4:5 และจัตุรัส
+- **ฉากเปิดหลายแบบ** ให้ AI คิดเพิ่มสามแบบ แล้วส่งออกครบทุกแบบไปลองว่าแบบไหนได้ผล
+- **แคปชัน** AI เขียนแคปชันและแฮชแท็กให้ Facebook, Instagram, TikTok, YouTube และ LINE
+- **ทำเป็นชุด** ใส่ตารางสินค้าจาก Excel, CSV หรือ Google Sheets ได้คลิปครบทุกแถว
+- **แจ้งรุ่นใหม่** โปรแกรมถาม GitHub วันละครั้งว่ารุ่นล่าสุดคืออะไร ไม่ส่งข้อมูลของคุณ และปิดได้
+- แก้: ซับทับกล่องข้อความในคลิปแนวตั้ง และ ๆ ไปขึ้นต้นบรรทัดใหม่
 
 ### ติดตั้ง
 

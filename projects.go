@@ -88,6 +88,9 @@ func (a *App) kept(keep map[string]bool) bool {
 	if err != nil {
 		return false
 	}
+	if f := a.dir("brands.json"); exists(f) { // โลโก้และฟอนต์ของชุดแบรนด์
+		l = append(l, f)
+	}
 	for _, f := range l {
 		b, err := os.ReadFile(f)
 		if err != nil {

@@ -22,6 +22,8 @@ def tone(path):
 
 png(out / "จอ 1.png", 900, 600)
 tone(out / "เสียง.wav")
+(out / "home").mkdir(exist_ok=True)
+(out / "home" / "brands.json").write_text(json.dumps({"list": [{"id": "aaaaaa", "name": "ร้านทดสอบ", "link": "Line @test", "pri": "#5b3a1e", "acc": "#f2b84b"}]}), encoding="utf-8")
 p = subprocess.Popen([exe, "mcp"], stdin=subprocess.PIPE, stdout=subprocess.PIPE, env=env)
 n = 0
 
@@ -53,7 +55,12 @@ r = call("tools/call", name="preview_video", arguments=dict(name="คิวด�
     dict(type="quote", title="ใช้ดีมาก", sub="ร้านตัวอย่าง"), dict(type="price", title="รายเดือน", sub="99 บาท", items=["ใช้ได้ทุกฟีเจอร์"])]))
 assert not r.get("isError"), r
 (out / "templates.jpg").write_bytes(base64.b64decode(r["content"][0]["data"]))
-for d in "hv":
+r = call("tools/call", name="preview_video", arguments=dict(name="เมนูใหม่", brand="ร้านทดสอบ", direction="s", scenes=video["scenes"]))
+assert not r.get("isError"), r
+(out / "brand.jpg").write_bytes(base64.b64decode(r["content"][0]["data"]))
+r = call("tools/call", name="preview_video", arguments=dict(name="x", brand="ไม่มี", scenes=video["scenes"]))
+assert r.get("isError") and "ร้านทดสอบ" in r["content"][0]["text"], r
+for d in "hvps":
     f = out / f"คลิป {d}.mp4"
     r = call("tools/call", name="create_video", arguments=dict(video, direction=d, output=str(f), overwrite=True))
     text = r["content"][0]["text"]

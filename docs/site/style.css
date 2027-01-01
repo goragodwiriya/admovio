@@ -132,7 +132,11 @@ footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5
   :root { font-size: 1rem; }
   nav { gap: 0 1.15rem; font-size: .9375rem; }
   .first { padding-top: .75rem; }
-  .stage.v { aspect-ratio: 4 / 5; }
+  .stage.v, .stage.p { aspect-ratio: 4 / 5; }
+  .stage.s { aspect-ratio: 1; }
+  .line:has(.seg) { flex-wrap: wrap; }
+  .seg { flex: 1 1 100%; }
+  .seg button { flex: 1 1 auto; padding: 0 .4rem; }
   .get { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hero .btn { padding-inline: 1rem; }
   #wall { grid-auto-columns: 62vw; }

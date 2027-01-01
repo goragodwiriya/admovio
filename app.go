@@ -90,7 +90,7 @@ func (a *App) dir(p ...string) string { return filepath.Join(append([]string{a.r
 func (a *App) mix() string { return a.dir(fmt.Sprintf("mix-%d.pcm", os.Getpid())) }
 
 // ชื่อไฟล์ที่ยอมรับ ไม่มี / หรือ .. จึงออกนอกโฟลเดอร์ไม่ได้
-var assetName = regexp.MustCompile(`^[a-z0-9]{1,40}(-\d{4})?\.(img|jpg|snd|svg)$`)
+var assetName = regexp.MustCompile(`^[a-z0-9]{1,40}(-\d{4})?\.(img|jpg|snd|svg|fnt)$`)
 var assetID = regexp.MustCompile(`^[a-z0-9]{1,40}$`)
 
 func (a *App) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -208,19 +208,33 @@ func (a *App) route(w http.ResponseWriter, r *http.Request, p string) (any, erro
 			return obj{}, nil
 		}
 		return a.openProject(f)
-	case "memory":
+	case "memory", "brands":
+		// ความจำของ AI และชุดแบรนด์ หน้าจอเป็นผู้อ่านและเขียนทั้งก้อน
+		f := a.dir(p + ".json")
 		if r.Method == http.MethodPost {
 			b, err := io.ReadAll(io.LimitReader(r.Body, 1<<20))
-			if err != nil || !json.Valid(b) {
-				return nil, bad("บันทึกความจำไม่ได้")
+			if err == nil {
+				_, err = assetFiles(b)
 			}
-			return obj{}, writeFrom(a.dir("memory.json"), bytes.NewReader(b))
+			if err != nil {
+				return nil, bad("บันทึกไม่ได้")
+			}
+			return obj{}, writeFrom(f, bytes.NewReader(b))
 		}
-		b, err := os.ReadFile(a.dir("memory.json"))
+		b, err := os.ReadFile(f)
 		if err != nil || !json.Valid(b) {
 			return obj{}, nil
 		}
 		return json.RawMessage(b), nil
+	case "table":
+		b, err := io.ReadAll(io.LimitReader(r.Body, 20<<20))
+		if err != nil {
+			return nil, err
+		}
+		t, err := readTable(b)
+		return obj{"rows": t}, err
+	case "update", "update/get":
+		return a.updateRoute(p, q)
 	case "web":
 		ctx, done := a.begin(webWait)
 		defer done()
@@ -261,7 +275,14 @@ func (a *App) route(w http.ResponseWriter, r *http.Request, p string) (any, erro
 			f, err := a.ask("cover", q.Get("name")+".jpg", ".jpg")
 			return obj{"path": f}, err
 		}
+		if q.Get("k") == "folder" {
+			f, err := a.ask("folder", "", "")
+			return obj{"path": f}, err
+		}
 		f, err := a.ask("video", q.Get("name")+".mp4", ".mp4")
+		return obj{"path": f}, err
+	case "outname":
+		f, err := freeName(q.Get("dir"), q.Get("name"), ".mp4")
 		return obj{"path": f}, err
 	case "reveal":
 		reveal(q.Get("path"))
@@ -326,7 +347,10 @@ func (a *App) ask(kind, name, ext string) (string, error) {
 	if kind == "open" {
 		return wr.OpenFileDialog(a.ctx, wr.OpenDialogOptions{Title: tr("เปิดงาน"), Filters: []wr.FileFilter{proj}})
 	}
-	name = regexp.MustCompile(`[\\/:*?"<>|\x00-\x1f]`).ReplaceAllString(name, "-")
+	if kind == "folder" {
+		return wr.OpenDirectoryDialog(a.ctx, wr.OpenDialogOptions{Title: tr("เลือกโฟลเดอร์เก็บวิดีโอ"), CanCreateDirectories: true})
+	}
+	name = badName.ReplaceAllString(name, "-")
 	if kind == "video" {
 		proj = wr.FileFilter{DisplayName: tr("วิดีโอ MP4 (*.mp4)"), Pattern: "*.mp4"}
 	}
@@ -338,6 +362,29 @@ func (a *App) ask(kind, name, ext string) (string, error) {
 		f += ext
 	}
 	return f, err
+}
+
+var badName = regexp.MustCompile(`[\\/:*?"<>|\x00-\x1f]`)
+
+// freeName ตั้งชื่อไฟล์ในโฟลเดอร์ที่ผู้ใช้เลือก โดยไม่ซ้ำกับไฟล์ที่มีอยู่
+func freeName(dir, name, ext string) (string, error) {
+	if st, err := os.Stat(dir); err != nil || !st.IsDir() || !filepath.IsAbs(dir) {
+		return "", bad("ไม่พบโฟลเดอร์ที่เลือก")
+	}
+	name = strings.Trim(badName.ReplaceAllString(clipText(name, 80), "-"), " .")
+	if name == "" {
+		name = "video"
+	}
+	for i := 1; i < 1000; i++ {
+		f := filepath.Join(dir, name+ext)
+		if i > 1 {
+			f = filepath.Join(dir, fmt.Sprintf("%s (%d)%s", name, i, ext))
+		}
+		if !exists(f) {
+			return f, nil
+		}
+	}
+	return "", bad("ไม่พบโฟลเดอร์ที่เลือก")
 }
 
 // เขียนลงไฟล์ชั่วคราวก่อน ไฟล์เดิมจึงไม่เสียถ้าดับกลางทาง
@@ -392,6 +439,8 @@ func assetFiles(doc []byte) ([]string, error) {
 			}
 		case "sound":
 			out = append(out, id+".snd")
+		case "font":
+			out = append(out, id+".fnt")
 		default:
 			out = append(out, id+".img")
 			if v.Svg {
@@ -402,7 +451,7 @@ func assetFiles(doc []byte) ([]string, error) {
 	return out, nil
 }
 
-// tidy ลบภาพและเสียงในที่พักของโปรแกรมที่ไม่มีโปรเจ็คไหนใช้แล้วเกิน 7 วัน
+// tidy ลบภาพและเสียงในที่พักของโปรแกรมที่ไม่มีโปรเจ็คหรือแบรนด์ไหนใช้แล้วเกิน 7 วัน
 func (a *App) tidy(doc []byte) {
 	files, err := assetFiles(doc)
 	if err != nil {
@@ -619,7 +668,7 @@ func renameAssets(doc []byte, to map[string]string) ([]byte, error) {
 	keys(d["assets"])
 	s, _ := d["S"].(map[string]any)
 	keys(s["blur"])
-	set(s, "logo", "music")
+	set(s, "logo", "music", "font")
 	pics, _ := s["pics"].([]any)
 	for i := range pics {
 		pics[i] = name(pics[i])

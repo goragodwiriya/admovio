@@ -16,7 +16,7 @@ import (
 	"github.com/wailsapp/wails/v2/pkg/options/windows"
 )
 
-var version = "0.6.0"
+var version = "0.7.0"
 
 //go:embed all:ui
 var embedded embed.FS
@@ -51,9 +51,9 @@ func main() {
 				os.Exit(2)
 			}
 		case "--export":
-			// admovio --export งาน.admovio ออก.mp4 [h|v] : เปิด เรนเดอร์ แล้วปิดเอง
+			// admovio --export งาน.admovio ออก.mp4 [h|v|p|s] : เปิด เรนเดอร์ แล้วปิดเอง
 			if len(args) < 3 {
-				fmt.Fprintln(os.Stderr, tr("ใช้: admovio --export งาน.admovio ออก.mp4 [h|v]"))
+				fmt.Fprintln(os.Stderr, tr("ใช้: admovio --export งาน.admovio ออก.mp4 [h|v|p|s]"))
 				os.Exit(2)
 			}
 			app.job = &job{In: args[1], Out: args[2]}

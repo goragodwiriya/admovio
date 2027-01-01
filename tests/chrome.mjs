@@ -2,7 +2,8 @@
 // ใช้ Node 18 ขึ้นไป ไม่ต้องติดตั้งแพ็กเกจ ตั้ง CHROME ได้ถ้าไม่ได้ชื่อ google-chrome
 import{spawn}from'node:child_process';import fs from'node:fs';import os from'node:os';import path from'node:path';
 const exe=path.resolve(process.argv[2]),tmp=fs.mkdtempSync(path.join(os.tmpdir(),'admovio-ui-')),kids=[];export const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-export const F=n=>path.join(tmp,n),env={...process.env,ADMOVIO_HOME:F('home'),ADMOVIO_SAVE:F('a.admovio'),ADMOVIO_VIDEO:F('out.mp4')};
+export const F=n=>path.join(tmp,n),env={...process.env,ADMOVIO_HOME:F('home'),ADMOVIO_SAVE:F('a.admovio'),ADMOVIO_VIDEO:F('out.mp4'),ADMOVIO_FOLDER:F('out'),ADMOVIO_UPDATE:'off'};
+fs.mkdirSync(F('out'));
 export const finish=code=>{for(const k of kids)k.kill();setTimeout(()=>{try{fs.rmSync(tmp,{recursive:true,force:true})}catch{}process.exit(code)},600)};
 setTimeout(()=>{console.error('ใช้เวลานานเกินไป');finish(1)},120000).unref();
 let port=20000+process.pid%1500*8; // เผื่อช่องให้แต่ละโปรเซส เทสต์หลายไฟล์จึงรันพร้อมกันได้

@@ -23,6 +23,14 @@ Every clip is saved on its own as a project. Open one from *Projects* to change 
 
 To move a clip to another computer, save it as an `.admovio` file.
 
+## Brands, sizes and batches
+
+- **Brands.** Save a name, logo, colors, font, contact details, voice and the facts AI should know. Pick the brand when you start a clip. Editing a brand later does not change finished clips.
+- **Sizes.** Export landscape 1920×1080, portrait 1080×1920, 4:5 1080×1350 and square 1080×1080 in one go.
+- **Openings.** Keep up to six first scenes for one clip, written by AI or drafted without it, and export them all to see which one works.
+- **Captions.** AI writes a caption and hashtags for Facebook, Instagram, TikTok, YouTube and LINE. You edit and copy them.
+- **Batches.** Make a clip for one product, then add a table (`.xlsx`, `.csv` or pasted cells). Row 1 holds the headings and row 2 is the product already in the clip. The app finds those words in the clip and swaps in every other row, pictures included. You can also type `{heading}` anywhere in the clip. Each row becomes an MP4 and a project, up to 100 rows.
+
 ## Web pages and memory
 
 - **Web pages.** Put a link in the chat and the AI reads that page to plan the clip. With Chrome or Edge installed, the app also takes pictures of the page at desktop and phone size. Without one of them it reads the text only. Pages that need a login don't work.
@@ -34,13 +42,14 @@ To move a clip to another computer, save it as an `.admovio` file.
 - AI runs through [OpenRouter](https://openrouter.ai) with your own key. The app shows an estimated price first, and stops when one clip passes a limit you set (10 baht to start with).
 - When you use AI, your story, the script and the words in the scenes go to OpenRouter and the model provider. Pictures you attach in the chat are reduced and sent too, unless you untick *Show my pictures to AI*.
 - What the AI remembers about the topic, the text and pictures of a web page you link to, and what it finds in your knowledge base are sent the same way.
-- Without AI, nothing leaves your computer, except that the app opens a web page when you ask for pictures of it. Videos are always made on your computer.
+- The facts you save with a brand are sent when a clip of that brand uses AI.
+- Without AI, nothing leaves your computer, with two exceptions: the app opens a web page when you ask for pictures of it, and once a day it asks GitHub for the latest version. That request carries none of your data, and you can turn it off by clicking the version number at the bottom left. Videos are always made on your computer.
 - The key is kept in your user settings folder: encrypted for your account on Windows, in a file only you can read on Linux.
 - A project file keeps your original pictures. If you hid private details in a picture, share the MP4, not the project.
 
 ## Let an AI assistant make clips
 
-`admovio mcp` is an MCP server over stdio with the tools `preview_video`, `create_video` and `read_project`.
+`admovio mcp` is an MCP server over stdio with the tools `preview_video`, `create_video` and `read_project`. Give `brand` the name of a saved brand to use its look.
 
 ```json
 {"mcpServers": {"admovio": {"command": "/usr/bin/admovio", "args": ["mcp"]}}}
@@ -65,6 +74,7 @@ go build -tags dev,webkit2_41 -o dist/admovio-dev .
 node tests/ui.mjs dist/admovio-dev
 node tests/lang.mjs dist/admovio-dev
 node tests/know.mjs dist/admovio-dev
+node tests/more.mjs dist/admovio-dev
 node tests/site.mjs dist/site
 ```
 
@@ -81,6 +91,9 @@ Release: change `version` in `main.go` and the text in `.github/release.md`, com
 | `ui/ai.js` | Chat, story, edits, drawings, narration and MCP jobs |
 | `ui/app.js` | The screens |
 | `ui/library.js` `projects.go` | The project library and real AI cost |
+| `ui/brand.js` | Brands, and swapping words in a clip |
+| `ui/post.js` | Openings and captions |
+| `ui/batch.js` `table.go` `update.go` | Clips from a table, and the new version notice |
 | `ui/know.js` `kb.go` `web.go` | Memory, the knowledge base over MCP, and reading web pages |
 | `ui/lang.js` `lang.go` | English for every text. The Thai text in the code is the key. Tests fail when one is missing |
 | `encode.go` `yuv.go` | Sends frames to ffmpeg (Linux) |

@@ -52,7 +52,7 @@
     <section class="try" aria-label="Try a clip on this page">
       <div class="stage"><canvas id="clip" width="1280" height="720" role="img" aria-label="A sample clip that follows the name, business and color you choose"></canvas></div>
       <div class="line"><button type="button" id="play" aria-label="Play"></button><div class="track"><i id="bar"></i></div>
-        <div class="seg"><button type="button" data-dir="h">Landscape</button><button type="button" data-dir="v">Portrait</button></div></div>
+        <div class="seg"><button type="button" data-dir="h">Landscape</button><button type="button" data-dir="v">Portrait</button><button type="button" data-dir="p">4:5</button><button type="button" data-dir="s">1:1</button></div></div>
       <div id="shops" class="shops"></div>
       <div class="line"><label for="shop">Your name</label><input id="shop" type="text" maxlength="40" autocomplete="off" spellcheck="false" placeholder="Type a shop or app name"><label for="color">Color</label><input id="color" type="color" value="#0b7285"></div>
       <p class="tip">Type the name of your own shop. Your browser draws this clip live with the same code as the app, and nothing you type is sent anywhere.</p>
@@ -85,6 +85,19 @@
   </div>
 </section>
 
+<section>
+  <div class="wrap">
+    <h2>Make one clip, use it everywhere</h2>
+    <p class="lead">Save your look once, then let the app make every size and every product.</p>
+    <div class="cols two">
+      <div><h3>Brands</h3><p>Keep the name, logo, colors, font, contact details and voice of each business. New clips use them right away, so clips for different clients never get mixed up.</p></div>
+      <div><h3>Four sizes in one go</h3><p>Export landscape, portrait, 4:5 and square together. The app lays out the text again for each size, and AI writes captions and hashtags for each channel.</p></div>
+      <div><h3>Several openings</h3><p>Ask AI for three more first scenes, export them all, then post and see which one makes people stop.</p></div>
+      <div><h3>A product table becomes clips</h3><p>Make the clip for one product, then add your Excel table. The app swaps the name, price and picture and makes a clip for every row, up to 100 at a time.</p></div>
+    </div>
+  </div>
+</section>
+
 <section id="templates" class="deep">
   <div class="wrap">
     <h2>Start from <span data-count="templates">32</span> templates, no AI needed</h2>
@@ -101,7 +114,7 @@
       <video controls preload="none" playsinline width="1280" height="720" poster="../site/en/admovio.webp" src="../site/en/admovio.mp4"></video>
     </div>
     <dl>
-      <div><dt>The file you get</dt><dd>An MP4 in landscape 1920×1080, portrait 1080×1920, or both in one go, and a cover picture if you want one</dd></div>
+      <div><dt>The file you get</dt><dd>An MP4 in landscape 1920×1080, portrait 1080×1920, feed 1080×1350 or square 1080×1080, all in one go if you like, and a cover picture</dd></div>
       <div><dt>Your pictures</dt><dd>Add pictures, screen recordings or animated SVG, choose where to zoom, and hide private details before you export</dd></div>
       <div><dt>Sound</dt><dd>Use the built-in music or your own. Record your voice or let AI speak. The music gets quieter during narration</dd></div>
       <div><dt>Subtitles</dt><dd>Show the narration as subtitles, with line breaks that respect Thai words</dd></div>
@@ -122,8 +135,8 @@
     </ul>
     <p class="tip">The app's own estimates, from the prices of its default models on December 31, 2026. The app shows them in Thai baht. The real price depends on the model and the length.</p>
     <div class="cols two">
-      <div><h3>Stays on your computer</h3><p>Projects, pictures, clips, recordings, the AI's memory and the whole video export. Without AI, the app sends nothing out, except to open a web page you want pictures of. Your key is also kept on your computer, and on Windows it is encrypted for your account.</p></div>
-      <div><h3>Leaves when you use AI</h3><p>Your story, the script, the words in the scenes, what the AI remembers, web pages you link to and what it finds in your knowledge base go to OpenRouter and the model provider. Pictures you attach in the chat are reduced and sent too. To keep them, untick "Show my pictures to AI".</p></div>
+      <div><h3>Stays on your computer</h3><p>Projects, pictures, clips, recordings, the AI's memory and the whole video export. Without AI, the app sends nothing out, except to open a web page you want pictures of and to ask GitHub once a day whether there is a new version. That request carries none of your data, and you can turn it off. Your key is also kept on your computer, and on Windows it is encrypted for your account.</p></div>
+      <div><h3>Leaves when you use AI</h3><p>Your story, the script, the words in the scenes, your brand details, what the AI remembers, web pages you link to and what it finds in your knowledge base go to OpenRouter and the model provider. Pictures you attach in the chat are reduced and sent too. To keep them, untick "Show my pictures to AI".</p></div>
     </div>
     <p class="note"><b>No key? AI can still draft your script.</b> Copy the prompt from the app into Claude or the AI chat you already use, then paste the answer back. The app builds the scenes.</p>
   </div>
@@ -150,6 +163,7 @@
     <ul class="know">
       <li>This is an early version. On Windows it passes automated tests but has had little hands-on use.</li>
       <li>There is no macOS version yet.</li>
+      <li>When a new version is out, the app tells you at the bottom left and can download it. Your projects stay.</li>
       <li>Only the first 30 seconds of a screen recording are used.</li>
       <li>A project file keeps your original pictures. If you hid private details, share the MP4 instead.</li>
     </ul>

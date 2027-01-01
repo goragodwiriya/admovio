@@ -37,6 +37,16 @@ const toneEN = "Speak like a friendly app promo video, clear and natural"
 
 var en = map[string]string{
 	// ไฟล์และงาน
+	"บันทึกไม่ได้":                                           "Could not save",
+	"เลือกโฟลเดอร์เก็บวิดีโอ":                                "Choose a folder for the videos",
+	"ไม่พบโฟลเดอร์ที่เลือก":                                  "The chosen folder was not found",
+	"อ่านตารางนี้ไม่ได้ ใช้ไฟล์ .xlsx หรือ .csv":             "Could not read this table. Use an .xlsx or .csv file",
+	"ตารางต้องมีหัวตารางหนึ่งแถว และสินค้าอย่างน้อยหนึ่งแถว": "The table needs one heading row and at least one product row",
+	// รุ่นใหม่
+	"ตรวจรุ่นใหม่ไม่ได้ ลองอีกครั้งเมื่อต่ออินเทอร์เน็ต":  "Could not check for a new version. Try again when you are online",
+	"ไม่พบรุ่นที่ใหม่กว่านี้":                             "There is no newer version",
+	"โหลดรุ่นใหม่ไม่สำเร็จ ลองอีกครั้ง":                   "Could not download the new version. Try again",
+	"ไฟล์ที่โหลดมาไม่ตรงกับที่ประกาศไว้ จึงไม่ได้เก็บไว้": "The download does not match the published checksum, so it was not kept",
 	"ชื่อไฟล์ไม่ถูกต้อง":                                  "The file name is not valid",
 	"ไม่พบไฟล์ภาพ":                                        "The picture file was not found",
 	"ไม่พบไฟล์ของงาน":                                     "The file for this job was not found",
@@ -53,7 +63,6 @@ var en = map[string]string{
 	"อ่านไฟล์เสียงนี้ไม่ได้":                              "Could not read this sound file",
 	"รหัสโปรเจ็คไม่ถูกต้อง":                               "The project ID is not valid",
 	"ไม่พบโปรเจ็คนี้ อาจถูกลบไปแล้ว":                      "This project was not found. It may have been deleted",
-	"บันทึกความจำไม่ได้":                                  "Could not save the memory",
 	// หน้าต่างเลือกไฟล์
 	"งานวิดีโอ (*.admovio)": "Video project (*.admovio)",
 	"วิดีโอ MP4 (*.mp4)":    "MP4 video (*.mp4)",
@@ -61,16 +70,16 @@ var en = map[string]string{
 	"เปิดงาน":               "Open project",
 	"บันทึก":                "Save",
 	// ส่งออก
-	"ไม่พบตัวเข้ารหัส H.264 ให้ติดตั้ง ffmpeg ก่อน":   "No H.264 encoder was found. Install ffmpeg first",
-	"ที่เก็บไฟล์ไม่ถูกต้อง":                           "The file location is not valid",
-	"ชื่อไฟล์ต้องลงท้ายด้วย .mp4":                     "The file name must end in .mp4",
-	"ขนาดวิดีโอไม่ถูกต้อง":                            "The video size is not valid",
-	"ยังไม่ได้เริ่มส่งออก":                            "The export has not started",
-	"จำนวนภาพไม่ถูกต้อง":                              "The number of frames is not valid",
-	"ได้ภาพมาไม่ครบ":                                  "The frame is incomplete",
-	"ตัวเข้ารหัสหยุดกลางทาง %s":                       "The encoder stopped partway. %s",
-	"เข้ารหัสไม่สำเร็จ %s":                            "Encoding failed. %s",
-	"ใช้: admovio --export งาน.admovio ออก.mp4 [h|v]": "Usage: admovio --export project.admovio out.mp4 [h|v]",
+	"ไม่พบตัวเข้ารหัส H.264 ให้ติดตั้ง ffmpeg ก่อน":       "No H.264 encoder was found. Install ffmpeg first",
+	"ที่เก็บไฟล์ไม่ถูกต้อง":                               "The file location is not valid",
+	"ชื่อไฟล์ต้องลงท้ายด้วย .mp4":                         "The file name must end in .mp4",
+	"ขนาดวิดีโอไม่ถูกต้อง":                                "The video size is not valid",
+	"ยังไม่ได้เริ่มส่งออก":                                "The export has not started",
+	"จำนวนภาพไม่ถูกต้อง":                                  "The number of frames is not valid",
+	"ได้ภาพมาไม่ครบ":                                      "The frame is incomplete",
+	"ตัวเข้ารหัสหยุดกลางทาง %s":                           "The encoder stopped partway. %s",
+	"เข้ารหัสไม่สำเร็จ %s":                                "Encoding failed. %s",
+	"ใช้: admovio --export งาน.admovio ออก.mp4 [h|v|p|s]": "Usage: admovio --export project.admovio out.mp4 [h|v|p|s]",
 	// ไมโครโฟน
 	"เปิดไมโครโฟนไม่ได้":                   "Could not open the microphone",
 	"ไม่พบไมโครโฟน หรือโปรแกรมอื่นใช้อยู่": "No microphone was found, or another app is using it",

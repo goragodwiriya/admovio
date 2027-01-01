@@ -119,8 +119,8 @@ let S;
   };
   const shape = d => {
     dir = d;
-    cv.width = d === 'v' ? 720 : 1280;
-    cv.height = d === 'v' ? 1280 : 720;
+    cv.width = SIZES[d].w * 2 / 3;
+    cv.height = SIZES[d].h * 2 / 3;
     cv.parentElement.className = 'stage ' + d;
     document.querySelectorAll('[data-dir]').forEach(b => b.setAttribute('aria-pressed', b.dataset.dir === d));
     build();
