@@ -3,11 +3,12 @@ on:
   pull_request:
   push:
     branches: [main]
+    tags: ["v*"]
 permissions:
   contents: read
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
 jobs:
   windows:
     runs-on: windows-latest
@@ -57,6 +58,7 @@ jobs:
       - run: sudo apt-get update -q && sudo apt-get install -yq libgtk-3-dev libwebkit2gtk-4.1-dev ffmpeg xvfb dbus-x11
       - run: go vet -tags dev,webkit2_41 . && go test -race -tags dev,webkit2_41 .
       - run: go build -tags dev,webkit2_41 -o out/admovio-dev . && node tests/ui.mjs out/admovio-dev && node tests/lang.mjs out/admovio-dev
+      - run: packaging/build.sh site && node tests/site.mjs dist/site
       - run: packaging/build.sh linux
       - run: sudo apt-get install -yq ./dist/admovio_*_amd64.deb
       - run: xvfb-run -a dbus-run-session -- python3 tests/smoke.py /usr/bin/admovio out
@@ -70,3 +72,28 @@ jobs:
             dist/*.deb
             out/*.mp4
             out/*.jpg
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [windows, linux]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - name: tag ต้องตรงกับรุ่นใน main.go
+        run: grep -qx "var version = \"${GITHUB_REF_NAME#v}\"" main.go
+      - uses: actions/download-artifact@v8
+        with:
+          path: dl
+      # ชื่อไฟล์คงที่ทุกรุ่น ปุ่มโหลดบนหน้าเว็บ (releases/latest/download/...) จึงไม่ต้องแก้
+      - run: |
+          mkdir files
+          cp dl/windows/dist/Admovio-*-windows-x64.exe files/Admovio-windows-x64.exe
+          cp dl/linux/dist/admovio_*_amd64.deb files/admovio_amd64.deb
+          cp THIRD_PARTY.md files/
+          cd files
+          sha256sum Admovio-windows-x64.exe admovio_amd64.deb | tee SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" --verify-tag --title "Admovio ${GITHUB_REF_NAME#v}" --notes-file ../.github/release.md Admovio-windows-x64.exe admovio_amd64.deb SHA256SUMS THIRD_PARTY.md
+        env:
+          GH_TOKEN: ${{ github.token }}

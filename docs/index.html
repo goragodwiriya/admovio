@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admovio โปรแกรมทำวิดีโอสั้นสำหรับคนที่ตัดต่อไม่เป็น</title>
+<meta name="description" content="Admovio โปรแกรมทำวิดีโอโปรโมตบน Windows และ Linux เล่าให้ AI ฟัง หรือเลือกแม่แบบแล้วใส่ข้อความเอง ได้ไฟล์ MP4 แนวนอนและแนวตั้ง ฟรีและเปิดโค้ด">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Admovio พิมพ์บอก แล้วได้คลิปพร้อมโพสต์">
+<meta property="og:description" content="โปรแกรมทำวิดีโอสั้นสำหรับคนที่ตัดต่อไม่เป็น บน Windows และ Linux ฟรีและเปิดโค้ด">
+<meta property="og:url" content="https://goragodwiriya.github.io/admovio/">
+<meta property="og:image" content="https://goragodwiriya.github.io/admovio/site/th/og.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:locale" content="th_TH"><meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://goragodwiriya.github.io/admovio/">
+<link rel="alternate" hreflang="th" href="https://goragodwiriya.github.io/admovio/">
+<link rel="alternate" hreflang="en" href="https://goragodwiriya.github.io/admovio/en/">
+<link rel="alternate" hreflang="x-default" href="https://goragodwiriya.github.io/admovio/en/">
+<link rel="icon" href="site/icon.svg" type="image/svg+xml">
+<link rel="preload" href="site/anuphan-thai.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="site/style.css">
+<script defer src="site/app/lang.js"></script>
+<script defer src="site/app/scene.js"></script>
+<script defer src="site/app/themes.js"></script>
+<script defer src="site/page.js"></script>
+</head>
+<body>
+
+<div class="hero">
+  <header class="wrap top">
+    <a class="brand" href="#main"><svg viewBox="90 90 340 332" width="34" height="33" aria-hidden="true"><path d="M122 150H262M122 256H200M122 362H262" stroke="currentColor" stroke-opacity=".7" stroke-width="52" stroke-linecap="round"/><path d="M268 176v160a16 16 0 0 0 25 13l118-80a16 16 0 0 0 0-26l-118-80a16 16 0 0 0-25 13Z" fill="currentColor"/></svg>Admovio</a>
+    <nav aria-label="ในหน้านี้">
+      <a href="#templates">แม่แบบ</a>
+      <a href="#ai">ราคา AI</a>
+      <a href="#install">ติดตั้ง</a>
+      <a href="https://github.com/goragodwiriya/admovio">GitHub</a>
+      <a href="en/" hreflang="en" lang="en">English</a>
+    </nav>
+  </header>
+
+  <main id="main" class="wrap first">
+    <div class="say">
+      <h1><span>พิมพ์บอก</span> <span>แล้วได้คลิป</span> <span>พร้อมโพสต์</span></h1>
+      <p>Admovio เป็นโปรแกรมทำวิดีโอสั้นสำหรับคนที่ตัดต่อไม่เป็น เล่าให้ AI ฟังว่าอยากได้คลิปอะไร หรือเลือก<span class="nb">แม่แบบ</span>แล้วใส่ข้อความเอง ใช้ฟรีและเปิดโค้ด</p>
+      <p class="get">
+        <a class="btn" href="https://github.com/goragodwiriya/admovio/releases/latest/download/Admovio-windows-x64.exe">โหลดสำหรับ Windows <small>.exe 14 MB</small></a>
+        <a class="btn" href="https://github.com/goragodwiriya/admovio/releases/latest/download/admovio_amd64.deb">โหลดสำหรับ Linux <small>.deb 4.4 MB</small></a>
+      </p>
+    </div>
+    <section class="try" aria-label="ลองทำคลิปในหน้านี้">
+      <div class="stage"><canvas id="clip" width="1280" height="720" role="img" aria-label="คลิปตัวอย่างที่เปลี่ยนตามชื่อ ธุรกิจ และสีที่เลือก"></canvas></div>
+      <div class="line"><button type="button" id="play" aria-label="เล่น"></button><div class="track"><i id="bar"></i></div>
+        <div class="seg"><button type="button" data-dir="h">แนวนอน</button><button type="button" data-dir="v">แนวตั้ง</button></div></div>
+      <div id="shops" class="shops"></div>
+      <div class="line"><label for="shop">ชื่อของคุณ</label><input id="shop" type="text" maxlength="40" autocomplete="off" spellcheck="false" placeholder="พิมพ์ชื่อร้านหรือแอป"><label for="color">สี</label><input id="color" type="color" value="#0b7285"></div>
+      <p class="tip">ลองพิมพ์ชื่อร้านของคุณ คลิปนี้วาดสดในเบราว์เซอร์ด้วยโค้ดชุดเดียวกับในโปรแกรม ไม่มีข้อมูลส่งออกไป</p>
+    </section>
+  </main>
+</div>
+
+<section>
+  <div class="wrap">
+    <h2>ไม่ชอบตรงไหน พิมพ์บอกในแชต</h2>
+    <p class="lead">ดูคลิปอยู่ซ้าย สั่งแก้อยู่ขวา ในภาพคือคำสั่งสามข้อที่โปรแกรมทำเอง จึงไม่เสียค่า AI เลย</p>
+    <a class="pic" href="site/th/edit.webp"><img src="site/th/edit.webp" width="1760" height="1113" loading="lazy" alt="หน้าแก้คลิปของ Admovio คลิปร้านกาแฟแนวตั้งอยู่กลาง แชตอยู่ขวา มีคำสั่ง สลับฉาก 3 กับ 4, เปลี่ยนเป็นสีน้ำเงิน และทำเป็นแนวตั้ง แถบฉากอยู่ล่าง"></a>
+    <div class="cols">
+      <div><h3>เรื่องง่ายไม่ต้องจ่าย</h3><p>ลบฉาก สลับฉาก เปลี่ยนสี เปลี่ยนแนวตั้งแนวนอน หรือย่อเหลือ 30 วินาที พิมพ์ได้โดยไม่ต้องมีคีย์ AI</p></div>
+      <div><h3>เรื่องที่ต้องคิด ให้ AI ทำ</h3><p>วางเรื่องใหม่ทั้งคลิป เขียนบท ปรับน้ำเสียง วาดภาพประกอบเคลื่อนไหว และพากย์เสียง</p></div>
+      <div><h3>แก้ด้วยมือก็ได้</h3><p>คลิกข้อความบนภาพแล้วพิมพ์ทับ เปลี่ยนภาพ เวลา และเพลงได้ทุกฉาก ย้อนกลับได้เสมอ</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="templates" class="deep">
+  <div class="wrap">
+    <h2>เริ่มจาก <span data-count="templates">32</span> <span class="nb">แม่แบบ</span> ไม่ต้องใช้ AI</h2>
+    <p class="lead">มีตั้งแต่เปิดตัวแอป ร้านอาหาร รับสมัครงาน ไปจนถึงการ์ดเชิญ เปลี่ยนสไตล์ได้ <span data-count="styles">20</span> แบบโดยข้อความไม่หาย ช่องที่เป็นราคา ตัวเลข หรือคำพูดลูกค้า โปรแกรมเว้นไว้ให้คุณกรอก ไม่แต่งให้</p>
+  </div>
+  <ul id="wall" tabindex="0" aria-label="แม่แบบทั้งหมด"></ul>
+</section>
+
+<section>
+  <div class="wrap made">
+    <div>
+      <h2>คลิปนี้ Admovio ทำเอง</h2>
+      <p class="lead">แปดฉาก 34 วินาที พร้อมเพลงในตัว ภาพในคลิปคือหน้าจอจริงของโปรแกรม ส่งออกเป็น 1080p แล้วย่อเหลือ 720p สำหรับหน้าเว็บ</p>
+      <video controls preload="none" playsinline width="1280" height="720" poster="site/th/admovio.webp" src="site/th/admovio.mp4"></video>
+    </div>
+    <dl>
+      <div><dt>ไฟล์ที่ได้</dt><dd>MP4 แนวนอน 1920×1080 หรือแนวตั้ง 1080×1920 สั่งสองแบบพร้อมกันได้ และบันทึกภาพปกได้</dd></div>
+      <div><dt>ภาพของคุณ</dt><dd>ใส่ภาพ คลิปหน้าจอ หรือ SVG เคลื่อนไหว เลือกจุดซูม และปิดข้อมูลส่วนตัวในภาพก่อนส่งออก</dd></div>
+      <div><dt>เสียง</dt><dd>เพลงในตัว หรือเพลงของคุณ อัดเสียงเองหรือให้ AI พากย์ เพลงเบาลงเองตอนมีเสียงพูด</dd></div>
+      <div><dt>ซับ</dt><dd>แสดงบทพากย์เป็นซับได้ ขึ้นบรรทัดใหม่ตามคำไทย</dd></div>
+      <div><dt>ภาษา</dt><dd>หน้าจอไทยและอังกฤษ ภาษาในคลิปเลือกแยกได้</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section id="ai" class="tint">
+  <div class="wrap">
+    <h2>AI ใช้คีย์ของคุณเอง และรู้ราคาก่อนกด</h2>
+    <p class="lead">Admovio ไม่เก็บเงินและไม่มีเซิร์ฟเวอร์ของตัวเอง ค่า AI จ่ายตรงกับ <a href="https://openrouter.ai">OpenRouter</a> ตามที่ใช้ โปรแกรมบอกราคาประมาณก่อนเริ่ม และหยุดเองเมื่อคลิปหนึ่งเกิน 10 บาท เพดานนี้ปรับได้</p>
+    <ul class="cost" aria-label="ราคาประมาณต่อครั้ง">
+      <li><span>วางเรื่องและเขียนบททั้งคลิป</span><i style="width:100%"></i><b>ราว 3.1 บาท</b></li>
+      <li><span>วาดภาพเคลื่อนไหวหนึ่งภาพ</span><i style="width:55%"></i><b>ราว 1.7 บาท</b></li>
+      <li><span>พากย์เสียง 45 วินาที</span><i style="width:22%"></i><b>ราว 0.7 บาท</b></li>
+      <li><span>สั่งแก้หนึ่งครั้ง</span><i style="width:3%"></i><b>ราว 0.1 บาท</b></li>
+    </ul>
+    <p class="tip">ค่าประมาณในโปรแกรม คิดจากราคาโมเดลตั้งต้นเมื่อ 31 ธ.ค. 2026 ที่ 33.97 บาทต่อดอลลาร์ ราคาจริงขึ้นกับโมเดลและความยาว</p>
+    <div class="cols two">
+      <div><h3>อยู่ในเครื่องคุณ</h3><p>ไฟล์งาน ภาพ คลิป เสียงที่อัด และการส่งออกวิดีโอทั้งหมด ถ้าไม่ใช้ AI โปรแกรมไม่ส่งอะไรออกไป คีย์เก็บในเครื่องเช่นกัน บน Windows เข้ารหัสไว้กับบัญชีของคุณ</p></div>
+      <div><h3>ส่งออกไปเมื่อคุณกดใช้ AI</h3><p>เรื่องที่เล่า บท และข้อความในฉาก ไปที่ OpenRouter และผู้ให้บริการโมเดล ภาพที่แนบในแชตถูกย่อแล้วส่งไปด้วย ถ้าไม่ต้องการ เอาเครื่องหมายที่ "ส่งภาพให้ AI ดู" ออก</p></div>
+    </div>
+    <p class="note"><b>ไม่มีคีย์ก็ให้ AI ร่างบทได้</b> คัดลอกคำสั่งจากโปรแกรมไปวางใน Claude หรือแชต AI ที่คุณใช้อยู่ แล้ววางคำตอบกลับมา โปรแกรมสร้างฉากให้</p>
+  </div>
+</section>
+
+<section id="install">
+  <div class="wrap">
+    <h2>ติดตั้ง</h2>
+    <div class="cols two">
+      <div>
+        <h3>Windows 10 และ 11 (64 บิต)</h3>
+        <p>โหลด <a href="https://github.com/goragodwiriya/admovio/releases/latest/download/Admovio-windows-x64.exe">Admovio-windows-x64.exe</a> แล้วเปิดได้เลย ไม่ต้องติดตั้ง</p>
+        <p>ไฟล์ยังไม่ได้เซ็นรับรอง ครั้งแรก Windows อาจเตือน ให้กด <b>ข้อมูลเพิ่มเติม</b> แล้วกด <b>เรียกใช้ต่อไป</b> ต้องมี WebView2 ซึ่งมากับ Windows 11 และ Windows 10 ที่อัปเดตแล้ว</p>
+      </div>
+      <div>
+        <h3>Ubuntu 22.04, Mint 21, Debian 12 ขึ้นไป (64 บิต)</h3>
+        <p>โหลด <a href="https://github.com/goragodwiriya/admovio/releases/latest/download/admovio_amd64.deb">admovio_amd64.deb</a> แล้วรันคำสั่งนี้ในโฟลเดอร์ที่โหลดไว้</p>
+        <div class="code"><pre><code id="apt">sudo apt install ./admovio_amd64.deb</code></pre><button type="button" data-copy="apt">คัดลอก</button></div>
+        <p>ระบบลง ffmpeg และส่วนที่ต้องใช้ให้เอง แล้วเปิด Admovio จากเมนู</p>
+      </div>
+    </div>
+    <p>ตรวจไฟล์ที่โหลดได้จาก <code>SHA256SUMS</code> ใน<a href="https://github.com/goragodwiriya/admovio/releases/latest">หน้ารุ่นล่าสุด</a></p>
+    <h3>ควรรู้ก่อนโหลด</h3>
+    <ul class="know">
+      <li>ยังเป็นรุ่นแรก ๆ บน Windows ผ่านการทดสอบอัตโนมัติ แต่ยังไม่ได้ลองใช้งานจริงมากนัก</li>
+      <li>ยังไม่มีรุ่นสำหรับ macOS</li>
+      <li>คลิปหน้าจอที่นำเข้าใช้ได้ 30 วินาทีแรก</li>
+      <li>ไฟล์งานเก็บภาพต้นฉบับไว้ ถ้าปิดข้อมูลในภาพแล้วจะส่งให้คนอื่น ให้ส่งไฟล์ MP4</li>
+    </ul>
+  </div>
+</section>
+
+<section class="deep">
+  <div class="wrap made">
+    <div>
+      <h2>ให้ผู้ช่วย AI สั่งทำคลิปแทนได้</h2>
+      <p class="lead">Admovio เป็นเซิร์ฟเวอร์ MCP ในตัว ผู้ช่วยอย่าง <a href="https://goragodwiriya.github.io/kit/">Kit</a> หรือ Claude จึงดูภาพตัวอย่าง สร้าง MP4 และอ่านไฟล์งานได้เอง คลิปแนะนำข้างบนก็สั่งทำทางนี้</p>
+    </div>
+    <div class="code"><pre><code id="mcp">{
+  "mcpServers": {
+    "admovio": {
+      "command": "/usr/bin/admovio",
+      "args": ["mcp"]
+    }
+  }
+}</code></pre><button type="button" data-copy="mcp">คัดลอก</button><p class="tip">บน Windows เปลี่ยน command เป็นที่อยู่เต็มของไฟล์ Admovio-windows-x64.exe</p></div>
+  </div>
+</section>
+
+<footer class="wrap">
+  <p><b>Admovio</b> ใช้และแก้โค้ดต่อได้ฟรีตามสัญญาอนุญาต MIT</p>
+  <p class="links"><a href="https://github.com/goragodwiriya/admovio">โค้ดบน GitHub</a> <a href="https://github.com/goragodwiriya/admovio/issues">แจ้งปัญหา</a> <a href="https://github.com/goragodwiriya/admovio/blob/main/THIRD_PARTY.md">ซอฟต์แวร์ที่ใช้</a> <a href="https://goragodwiriya.github.io/laisen/">Laisen โปรแกรมแก้ไข SVG</a></p>
+</footer>
+</body>
+</html>

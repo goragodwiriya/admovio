@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admovio: make short promo videos without editing skills</title>
+<meta name="description" content="Admovio makes promo videos on Windows and Linux. Tell AI what you want, or pick a template and type your own words. You get a landscape or portrait MP4. Free and open source.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Admovio: describe it, get a clip ready to post">
+<meta property="og:description" content="A short video maker for people who don't edit video. For Windows and Linux, free and open source.">
+<meta property="og:url" content="https://goragodwiriya.github.io/admovio/en/">
+<meta property="og:image" content="https://goragodwiriya.github.io/admovio/site/en/og.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:locale" content="en_US"><meta property="og:locale:alternate" content="th_TH">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="canonical" href="https://goragodwiriya.github.io/admovio/en/">
+<link rel="alternate" hreflang="th" href="https://goragodwiriya.github.io/admovio/">
+<link rel="alternate" hreflang="en" href="https://goragodwiriya.github.io/admovio/en/">
+<link rel="alternate" hreflang="x-default" href="https://goragodwiriya.github.io/admovio/en/">
+<link rel="icon" href="../site/icon.svg" type="image/svg+xml">
+<link rel="preload" href="../site/anuphan-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../site/style.css">
+<script defer src="../site/app/lang.js"></script>
+<script defer src="../site/app/scene.js"></script>
+<script defer src="../site/app/themes.js"></script>
+<script defer src="../site/page.js"></script>
+</head>
+<body>
+
+<div class="hero">
+  <header class="wrap top">
+    <a class="brand" href="#main"><svg viewBox="90 90 340 332" width="34" height="33" aria-hidden="true"><path d="M122 150H262M122 256H200M122 362H262" stroke="currentColor" stroke-opacity=".7" stroke-width="52" stroke-linecap="round"/><path d="M268 176v160a16 16 0 0 0 25 13l118-80a16 16 0 0 0 0-26l-118-80a16 16 0 0 0-25 13Z" fill="currentColor"/></svg>Admovio</a>
+    <nav aria-label="On this page">
+      <a href="#templates">Templates</a>
+      <a href="#ai">AI cost</a>
+      <a href="#install">Install</a>
+      <a href="https://github.com/goragodwiriya/admovio">GitHub</a>
+      <a href="../" hreflang="th" lang="th">ภาษาไทย</a>
+    </nav>
+  </header>
+
+  <main id="main" class="wrap first">
+    <div class="say">
+      <h1>Describe it. Get a clip ready to post.</h1>
+      <p>Admovio makes short videos for people who don't edit video. Tell AI what clip you want, or pick a template and type your own words. Free and open source.</p>
+      <p class="get">
+        <a class="btn" href="https://github.com/goragodwiriya/admovio/releases/latest/download/Admovio-windows-x64.exe">Download for Windows <small>.exe 14 MB</small></a>
+        <a class="btn" href="https://github.com/goragodwiriya/admovio/releases/latest/download/admovio_amd64.deb">Download for Linux <small>.deb 4.4 MB</small></a>
+      </p>
+    </div>
+    <section class="try" aria-label="Try a clip on this page">
+      <div class="stage"><canvas id="clip" width="1280" height="720" role="img" aria-label="A sample clip that follows the name, business and color you choose"></canvas></div>
+      <div class="line"><button type="button" id="play" aria-label="Play"></button><div class="track"><i id="bar"></i></div>
+        <div class="seg"><button type="button" data-dir="h">Landscape</button><button type="button" data-dir="v">Portrait</button></div></div>
+      <div id="shops" class="shops"></div>
+      <div class="line"><label for="shop">Your name</label><input id="shop" type="text" maxlength="40" autocomplete="off" spellcheck="false" placeholder="Type a shop or app name"><label for="color">Color</label><input id="color" type="color" value="#0b7285"></div>
+      <p class="tip">Type the name of your own shop. Your browser draws this clip live with the same code as the app, and nothing you type is sent anywhere.</p>
+    </section>
+  </main>
+</div>
+
+<section>
+  <div class="wrap">
+    <h2>Don't like something? Say so in the chat</h2>
+    <p class="lead">Watch the clip on the left and ask for changes on the right. The app handled the three requests in this picture by itself, so they cost nothing.</p>
+    <a class="pic" href="../site/en/edit.webp"><img src="../site/en/edit.webp" width="1760" height="1113" loading="lazy" alt="The Admovio editor: a portrait coffee shop clip in the middle, the chat on the right with the requests Swap scenes 3 and 4, Make it blue, and Make it portrait, and the strip of scenes below"></a>
+    <div class="cols">
+      <div><h3>Simple changes are free</h3><p>Delete or swap scenes, change the color, switch between landscape and portrait, or shorten to 30 seconds. Just type it, no AI key needed.</p></div>
+      <div><h3>AI does the thinking</h3><p>It plans a whole new story, writes the script, changes the tone, draws animated pictures and speaks the narration.</p></div>
+      <div><h3>Or change it by hand</h3><p>Click the words on the picture and type over them. Set the picture, time and music of every scene, and undo anything.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="templates" class="deep">
+  <div class="wrap">
+    <h2>Start from <span data-count="templates">32</span> templates, no AI needed</h2>
+    <p class="lead">There is one for an app launch, a restaurant, a job opening and even a wedding invitation. Switch between <span data-count="styles">20</span> styles and keep your words. Prices, figures and customer quotes are left blank for you to fill in. The app never makes them up.</p>
+  </div>
+  <ul id="wall" tabindex="0" aria-label="All templates"></ul>
+</section>
+
+<section>
+  <div class="wrap made">
+    <div>
+      <h2>Admovio made this clip</h2>
+      <p class="lead">Eight scenes, 34 seconds, with built-in music. The pictures in it are real screens of the app. It was exported at 1080p, then reduced to 720p for this page.</p>
+      <video controls preload="none" playsinline width="1280" height="720" poster="../site/en/admovio.webp" src="../site/en/admovio.mp4"></video>
+    </div>
+    <dl>
+      <div><dt>The file you get</dt><dd>An MP4 in landscape 1920×1080, portrait 1080×1920, or both in one go, and a cover picture if you want one</dd></div>
+      <div><dt>Your pictures</dt><dd>Add pictures, screen recordings or animated SVG, choose where to zoom, and hide private details before you export</dd></div>
+      <div><dt>Sound</dt><dd>Use the built-in music or your own. Record your voice or let AI speak. The music gets quieter during narration</dd></div>
+      <div><dt>Subtitles</dt><dd>Show the narration as subtitles, with line breaks that respect Thai words</dd></div>
+      <div><dt>Language</dt><dd>The app is in Thai and English. The language of the clip is a separate choice</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section id="ai" class="tint">
+  <div class="wrap">
+    <h2>AI runs on your own key, and you see the price first</h2>
+    <p class="lead">Admovio takes no payment and has no server of its own. You pay <a href="https://openrouter.ai">OpenRouter</a> directly for what you use. The app shows an estimate before you start, and stops when one clip passes 10 baht (about $0.30). You can change that limit.</p>
+    <ul class="cost" aria-label="Estimated price each time">
+      <li><span>Plan and write a whole clip</span><i style="width:100%"></i><b>about $0.09</b></li>
+      <li><span>Draw one animated picture</span><i style="width:55%"></i><b>about $0.05</b></li>
+      <li><span>Speak 45 seconds of narration</span><i style="width:22%"></i><b>about $0.02</b></li>
+      <li><span>Ask for one change</span><i style="width:3%"></i><b>about $0.003</b></li>
+    </ul>
+    <p class="tip">The app's own estimates, from the prices of its default models on December 31, 2026. The app shows them in Thai baht. The real price depends on the model and the length.</p>
+    <div class="cols two">
+      <div><h3>Stays on your computer</h3><p>Projects, pictures, clips, recordings and the whole video export. Without AI, the app sends nothing out. Your key is also kept on your computer, and on Windows it is encrypted for your account.</p></div>
+      <div><h3>Leaves when you use AI</h3><p>Your story, the script and the words in the scenes go to OpenRouter and the model provider. Pictures you attach in the chat are reduced and sent too. To keep them, untick "Show my pictures to AI".</p></div>
+    </div>
+    <p class="note"><b>No key? AI can still draft your script.</b> Copy the prompt from the app into Claude or the AI chat you already use, then paste the answer back. The app builds the scenes.</p>
+  </div>
+</section>
+
+<section id="install">
+  <div class="wrap">
+    <h2>Install</h2>
+    <div class="cols two">
+      <div>
+        <h3>Windows 10 and 11 (64-bit)</h3>
+        <p>Download <a href="https://github.com/goragodwiriya/admovio/releases/latest/download/Admovio-windows-x64.exe">Admovio-windows-x64.exe</a> and open it. There is nothing to install.</p>
+        <p>The file isn't signed yet, so Windows may warn you the first time. Click <b>More info</b>, then <b>Run anyway</b>. It needs WebView2, which is part of Windows 11 and updated Windows 10.</p>
+      </div>
+      <div>
+        <h3>Ubuntu 22.04, Mint 21, Debian 12 or newer (64-bit)</h3>
+        <p>Download <a href="https://github.com/goragodwiriya/admovio/releases/latest/download/admovio_amd64.deb">admovio_amd64.deb</a>, then run this in the folder you saved it to</p>
+        <div class="code"><pre><code id="apt">sudo apt install ./admovio_amd64.deb</code></pre><button type="button" data-copy="apt">Copy</button></div>
+        <p>This also installs ffmpeg and everything else it needs. Then open Admovio from the menu.</p>
+      </div>
+    </div>
+    <p>Check your download against <code>SHA256SUMS</code> on the <a href="https://github.com/goragodwiriya/admovio/releases/latest">latest release</a>.</p>
+    <h3>Good to know</h3>
+    <ul class="know">
+      <li>This is an early version. On Windows it passes automated tests but has had little hands-on use.</li>
+      <li>There is no macOS version yet.</li>
+      <li>Only the first 30 seconds of a screen recording are used.</li>
+      <li>A project file keeps your original pictures. If you hid private details, share the MP4 instead.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="deep">
+  <div class="wrap made">
+    <div>
+      <h2>Let an AI assistant make clips for you</h2>
+      <p class="lead">Admovio has an MCP server built in. An assistant such as <a href="https://goragodwiriya.github.io/kit/en/">Kit</a> or Claude can preview scenes, create an MP4 and read project files. The clip above was made this way.</p>
+    </div>
+    <div class="code"><pre><code id="mcp">{
+  "mcpServers": {
+    "admovio": {
+      "command": "/usr/bin/admovio",
+      "args": ["mcp"]
+    }
+  }
+}</code></pre><button type="button" data-copy="mcp">Copy</button><p class="tip">On Windows, set command to the full path of Admovio-windows-x64.exe</p></div>
+  </div>
+</section>
+
+<footer class="wrap">
+  <p><b>Admovio</b> is free to use and change under the MIT license</p>
+  <p class="links"><a href="https://github.com/goragodwiriya/admovio">Code on GitHub</a> <a href="https://github.com/goragodwiriya/admovio/issues">Report a problem</a> <a href="https://github.com/goragodwiriya/admovio/blob/main/THIRD_PARTY.md">Third-party software</a> <a href="https://goragodwiriya.github.io/laisen/#en">Laisen, an SVG editor</a></p>
+</footer>
+</body>
+</html>

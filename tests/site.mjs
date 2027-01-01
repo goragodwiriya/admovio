@@ -1,0 +1,27 @@
+// ทดสอบหน้าเว็บใน Chrome: packaging/build.sh site && node tests/site.mjs dist/site [โฟลเดอร์เก็บภาพหน้าจอ]
+import http from'node:http';import fs from'node:fs';import path from'node:path';import assert from'node:assert/strict';import{visit,test,finish}from'./chrome.mjs';
+const root=path.resolve(process.argv[2]),shots=process.argv[3],TYPE={html:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8',css:'text/css; charset=utf-8',svg:'image/svg+xml',webp:'image/webp',jpg:'image/jpeg',woff2:'font/woff2',mp4:'video/mp4'},missing=[];
+// เปิดใต้ /admovio/ เหมือนบน GitHub Pages ลิงก์ที่ขึ้นต้นด้วย / จึงถูกจับได้
+const web=http.createServer((q,r)=>{const u=decodeURIComponent(new URL(q.url,'http://x').pathname),f=path.join(root,u.replace(/^\/admovio/,''),u.endsWith('/')?'index.html':'');if(u==='/favicon.ico')return r.writeHead(204).end();if(!u.startsWith('/admovio/')||!fs.existsSync(f)||!fs.statSync(f).isFile()){missing.push(u);return r.writeHead(404).end()}r.writeHead(200,{'content-type':TYPE[path.extname(f).slice(1)]||'application/octet-stream'});fs.createReadStream(f).pipe(r)});
+await new Promise(r=>web.listen(0,'127.0.0.1',r));const at=`http://127.0.0.1:${web.address().port}/admovio/`;
+try{for(const[l,p]of[['th',''],['en','en/']]){const u=await visit(at+p,`document.documentElement.dataset.ready===''`);
+// ลายนิ้วมือของภาพบนจอ ใช้ดูว่าภาพเปลี่ยน
+const pic=`(()=>{const c=document.createElement('canvas');c.width=32;c.height=18;const g=c.getContext('2d');g.drawImage(document.querySelector('#clip'),0,0,32,18);return[...g.getImageData(0,0,32,18).data].join()})()`;
+await test(l+': ตัวลองเล่นเปลี่ยนตามธุรกิจ ชื่อ สี และสัดส่วน',async()=>{await u.run(`if(document.querySelector('#play').dataset.on==='true')document.querySelector('#play').click()`);const look=new Set([await u.run('return '+pic)]);const n=await u.run(`return document.querySelectorAll('[data-shop]').length`);assert(n>=5);
+for(let i=0;i<n;i++){await u.run(`document.querySelectorAll('[data-shop]')[${i}].click()`);await u.until(`Object.values(A).every(a=>a.im.complete&&a.im.naturalWidth)`);look.add(await u.run('return '+pic))}assert(look.size>=n,'ภาพซ้ำกัน');
+await u.run(`const e=document.querySelector('#shop');e.value='<b>ร้านทดสอบ</b>';e.dispatchEvent(new Event('input'))`);assert.equal(await u.run(`return S.name`),'<b>ร้านทดสอบ</b>');const a=await u.run('return '+pic);await u.run(`const e=document.querySelector('#color');e.value='#ffe066';e.dispatchEvent(new Event('input'))`);assert.notEqual(await u.run('return '+pic),a);
+// สีอ่อนหรือเข้มแค่ไหน ตัวหนังสือในส่วนแรกต้องอ่านออก
+for(const c of['#ffe066','#ffffff','#000000','#22c55e','#0b7285','#888888'])assert(await u.run(`const e=document.querySelector('#color');e.value='${c}';e.dispatchEvent(new Event('input'));const s=document.documentElement.style;return contrast(s.getPropertyValue('--hero'),s.getPropertyValue('--on'))`)>=4.5,c);
+await u.run(`document.querySelector('[data-dir=v]').click()`);assert.deepEqual(await u.run(`const c=document.querySelector('#clip');return[c.width,c.height]`),[720,1280]);
+// แนวตั้งต้องอยู่ในกรอบเดิมและไม่ผิดสัดส่วน
+assert(await u.run(`const c=document.querySelector('#clip').getBoundingClientRect(),s=document.querySelector('.stage').getBoundingClientRect();return c.top>=s.top-1&&c.bottom<=s.bottom+1&&c.left>=s.left-1&&c.right<=s.right+1&&Math.abs(c.width/c.height-9/16)<.01`),'ภาพแนวตั้งล้นกรอบ');await u.run(`document.querySelector('[data-dir=h]').click();document.querySelector('#shop').value='';document.querySelector('[data-shop]').click()`)});
+await test(l+': ภาพครบ ลิงก์ในหน้ามีปลายทาง และไม่ล้นจอ',async()=>{await u.run(`for(const i of document.images)i.loading='eager'`);await u.until(`[...document.images].every(i=>i.complete&&i.naturalWidth)`);assert.equal(await u.run(`return document.querySelectorAll('#wall li').length`),await u.run(`return Object.keys(TEMPLATES).length`));
+assert.deepEqual(await u.run(`return[...document.querySelectorAll('a[href^="#"]')].map(a=>a.getAttribute('href')).filter(h=>!document.querySelector(h))`),[]);
+// ภาพแชร์ คลิป และหน้าอีกภาษา ไม่ได้โหลดตอนเปิดหน้า จึงตรวจเอง
+assert.deepEqual(await u.run(`const L=[document.querySelector('video').src,document.querySelector('nav [hreflang]').href,document.querySelector('meta[property="og:image"]').content.replace('https://goragodwiriya.github.io/admovio/','${at}')],o=[];for(const x of L)if(!(await fetch(x,{method:'HEAD'})).ok)o.push(x);return o`),[]);
+for(const w of[1440,1024,768,390,320]){await u.size(w,900);assert(await u.run(`return document.documentElement.scrollWidth`)<=w,`ล้นจอที่ ${w}`);if(shots)fs.writeFileSync(`${shots}/${l}-${w}.png`,await u.shot(w,w<700?844:900))}});
+if(shots){// ภาพสำหรับแชร์ ย่อเป็น JPEG แล้ววางที่ docs/site/<ภาษา>/og.jpg
+await u.run(`document.head.insertAdjacentHTML('beforeend','<style id=og>::-webkit-scrollbar{display:none}.hero{height:630px}nav,.get,.try>:not(.stage){display:none!important}.wrap{width:1080px}.first{padding-block:60px 0}</style>')`);fs.writeFileSync(`${shots}/${l}-og.png`,await u.shot(1200,630));await u.run(`document.querySelector('#og').remove()`);
+for(const[n,w]of[['full',1440],['phone',390]]){await u.size(w,900);const h=await u.run(`return document.documentElement.scrollHeight`);fs.writeFileSync(`${shots}/${l}-${n}.png`,await u.shot(w,h))}}
+assert.deepEqual(u.errors,[]);u.close()}
+assert.deepEqual(missing,[]);console.log('ผ่านทั้งหมด');finish(0)}catch(e){console.error(e,missing);finish(1)}

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# สร้างไฟล์สำหรับแจกใน dist/: build.sh linux | windows
+# สร้างไฟล์สำหรับแจกใน dist/: build.sh linux | windows | site
 set -euo pipefail
 cd "$(dirname "$0")/.."
 V=$(sed -n 's/^var version = "\(.*\)"/\1/p' main.go)
@@ -13,12 +13,15 @@ linux)
   install -Dm644 build/icon.svg "$T/usr/share/icons/hicolor/scalable/apps/admovio.svg"
   install -Dm644 ui/icon.png "$T/usr/share/icons/hicolor/256x256/apps/admovio.png"
   install -Dm644 THIRD_PARTY.md "$T/usr/share/doc/admovio/THIRD_PARTY.md"
+  { echo "Source: https://github.com/goragodwiriya/admovio"; echo "Fonts and libraries inside: THIRD_PARTY.md in this folder"; echo; cat LICENSE; } > "$T/usr/share/doc/admovio/copyright"
+  chmod 644 "$T/usr/share/doc/admovio/copyright"
   mkdir -p "$T/DEBIAN"
   cat > "$T/DEBIAN/control" <<C
 Package: admovio
 Version: $V
 Architecture: amd64
 Maintainer: goragodwiriya <goragodwiriya@users.noreply.github.com>
+Homepage: https://goragodwiriya.github.io/admovio/
 Section: video
 Priority: optional
 Installed-Size: $(du -sk "$T/usr" | cut -f1)
@@ -32,9 +35,14 @@ C
   dpkg-deb --root-owner-group --build "$T" "dist/admovio_${V}_amd64.deb" ;;
 windows)
   # ไม่ใช้ CGO จึงสร้างจาก Linux ได้ wails ใส่ไอคอนและข้อมูลรุ่นให้
-  sed -i "s/\"productVersion\": \".*\"/\"productVersion\": \"$V\"/" wails.json
+  sed -i "s/\"productVersion\": \"[^\"]*\"/\"productVersion\": \"$V\"/" wails.json
   "${WAILS:-wails}" build -clean -platform windows/amd64 -tags nodynamic -skipbindings -s -trimpath -o Admovio.exe
   cp build/bin/Admovio.exe "dist/Admovio-$V-windows-x64.exe" ;;
-*) echo "ใช้: $0 linux|windows" >&2; exit 2 ;;
+site)
+  # หน้าเว็บใช้โค้ดวาดชุดเดียวกับโปรแกรม จึงคัดลอกมาตอนสร้าง ไม่เก็บสำเนาไว้ใน docs/
+  mkdir -p dist/site/site/app
+  cp -R docs/. dist/site/
+  cp ui/lang.js ui/scene.js ui/themes.js dist/site/site/app/ ;;
+*) echo "ใช้: $0 linux|windows|site" >&2; exit 2 ;;
 esac
 ls -l dist
