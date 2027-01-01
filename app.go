@@ -767,6 +767,8 @@ func renameAssets(doc []byte, to map[string]string) ([]byte, error) {
 		m, _ := x.(map[string]any)
 		set(m, "asset")
 	}
+	cover, _ := s["cover"].(map[string]any)
+	set(cover, "img", "pic")
 	return json.Marshal(d)
 }
 

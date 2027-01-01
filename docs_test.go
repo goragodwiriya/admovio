@@ -159,3 +159,14 @@ func TestImage(t *testing.T) {
 		}
 	}
 }
+
+// รหัสภาพชนกันตอนเปิดไฟล์งาน ภาพปกต้องเปลี่ยนตาม แต่ข้อความบนปกไม่ถูกแตะ
+func TestRenameCover(t *testing.T) {
+	b, err := renameAssets([]byte(`{"S":{"cover":{"t":"aaaaaa","img":"aaaaaa","pic":"aaaaaa"},"scenes":[]},"assets":{"aaaaaa":{"K":"image"}}}`), map[string]string{"aaaaaa": "bbbbbb"})
+	if s := string(b); err != nil || !strings.Contains(s, `"img":"bbbbbb"`) || !strings.Contains(s, `"pic":"bbbbbb"`) || !strings.Contains(s, `"t":"aaaaaa"`) {
+		t.Errorf("ได้ %s %v", s, err)
+	}
+	if _, err := renameAssets([]byte(`{"S":{"cover":null}}`), map[string]string{"aaaaaa": "bbbbbb"}); err != nil {
+		t.Error(err)
+	}
+}
