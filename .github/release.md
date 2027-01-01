@@ -11,6 +11,7 @@ Admovio makes short promo videos for people who don't edit video. Tell AI what c
 - **Handouts with your brand.** The PDF now has your logo, colors, contact details and a QR code to your clip or shop.
 - AI assistants can use key figures and targets too.
 - Fixed: writing captions sometimes failed because AI sent back empty text. The app now tries once more by itself.
+- Fixed: a picture deleted from the library and brought back right away could be missing the next time the app was opened.
 
 ## New in 0.15.0
 
@@ -142,6 +143,7 @@ Admovio เป็นโปรแกรมทำวิดีโอสั้นส
 - **เอกสารแจกเป็นของแบรนด์คุณ** PDF มีโลโก้ สี ช่องทางติดต่อ และ QR ไปยังคลิปหรือร้าน
 - ผู้ช่วย AI ที่สั่งงานผ่าน MCP ใช้ฉากสรุปตัวเลขและเส้นเป้าได้ด้วย
 - แก้แล้ว: เขียนแคปชันไม่สำเร็จเป็นบางครั้งเพราะ AI ตอบเปล่า ตอนนี้โปรแกรมลองใหม่ให้เองหนึ่งครั้ง
+- แก้แล้ว: ภาพที่ลบจากคลังแล้วกดเอาคืนทันที อาจหายไปเมื่อเปิดโปรแกรมครั้งถัดไป
 
 ### ใหม่ในรุ่น 0.15.0
 

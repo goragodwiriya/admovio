@@ -4,7 +4,9 @@ const I={chat:'M20 11.500a7.500 7.500 0 0 1-11 6.600L4 20l1.900-5A7.500 7.500 0 
 let recent=[];
 const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${I[n]}"/></svg>`;
 // WebView2 ส่งเนื้อหาแบบ Blob ไม่ถึงโปรแกรมในบางรุ่น จึงแปลงเป็น ArrayBuffer ก่อน
-const api=async(p,body)=>{if(body instanceof Blob)body=await body.arrayBuffer();const r=await fetch('/api/'+p,body===undefined?undefined:{method:'POST',body}),t=r.headers.get('content-type')||'';if(!r.ok)throw Error(await r.text());return t.includes('json')?r.json():r.arrayBuffer()};
+const call=async(p,body)=>{if(body instanceof Blob)body=await body.arrayBuffer();const r=await fetch('/api/'+p,body===undefined?undefined:{method:'POST',body}),t=r.headers.get('content-type')||'';if(!r.ok)throw Error(await r.text());return t.includes('json')?r.json():r.arrayBuffer()};
+// รายการที่บันทึกทั้งก้อน ต้องถึงดิสก์ตามลำดับที่สั่ง ไม่อย่างนั้นของที่เพิ่งลบแล้วเอาคืนจะหายเพราะก้อนเก่าไปถึงทีหลัง
+const LISTS=/^(?:memory|brands|plans|pieces|series|pace|qjobs)$/,lastOf={},api=(p,body)=>{if(!LISTS.test(p))return call(p,body);const r=(lastOf[p]||Promise.resolve()).then(()=>call(p,body));lastOf[p]=r.catch(()=>{});return r};
 const q=encodeURIComponent;
 const BRIEF='คิวดี เป็นแอปจองคิวสำหรับร้านอาหารและคลินิก\nปัญหา: ลูกค้ายืนรอนานจนเดินหนี\n- สแกน QR หน้าร้านแล้วรับคิวได้ทันที\n- หน้าร้านเห็นทุกคิวในจอเดียว\n- แจ้งเตือนเมื่อใกล้ถึงคิว\n- ดูรายงานรายวันได้\n- ใช้ร่วมกันได้หลายสาขา\nอยากให้คนดูทดลองใช้ฟรี 30 วัน';
 
