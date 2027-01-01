@@ -24,15 +24,19 @@ import (
 
 // AI ทั้งหมดผ่าน OpenRouter ด้วยคีย์ของผู้ใช้ คีย์อยู่ฝั่งนี้เท่านั้น หน้าจอไม่เคยได้รับ
 type settings struct {
-	Key   string  `json:"key,omitempty"` // เข้ารหัสด้วย DPAPI บน Windows
-	Draft string  `json:"draft"`
-	Edit  string  `json:"edit"`
-	Voice string  `json:"voice"`
-	Hear  string  `json:"hear"`  // ถอดเสียงพูดในคลิปเป็นข้อความ
-	Image string  `json:"image"` // วาดพื้นหลังของภาพปก
-	Talk  string  `json:"talk"`  // ทำคลิปคนพูดจากภาพกับเสียง
-	Name  string  `json:"name"`  // ชื่อเสียงพากย์
-	Tone  string  `json:"tone"`
+	Key   string `json:"key,omitempty"` // เข้ารหัสด้วย DPAPI บน Windows
+	Draft string `json:"draft"`
+	Edit  string `json:"edit"`
+	Voice string `json:"voice"`
+	Hear  string `json:"hear"`  // ถอดเสียงพูดในคลิปเป็นข้อความ
+	Image string `json:"image"` // วาดพื้นหลังของภาพปก
+	Talk  string `json:"talk"`  // ทำคลิปคนพูดจากภาพกับเสียง
+	Name  string `json:"name"`  // ชื่อเสียงพากย์
+	Tone  string `json:"tone"`
+	// Eco ให้โมเดลแก้คลิปวางเรื่องใหม่แทนโมเดลร่าง ถูกกว่าหลายเท่า
+	Eco bool `json:"eco"`
+	// Proof ถอดเสียงพากย์กลับมาเทียบกับบทให้เองหลังพากย์
+	Proof bool    `json:"proof"`
 	Cap   float64 `json:"cap"` // บาทต่อคลิป
 	// MonthCap คือบาทต่อเดือนรวมทุกคลิป 0 คือไม่จำกัด
 	MonthCap float64 `json:"monthCap"`
@@ -48,7 +52,7 @@ type settings struct {
 
 func defaults() settings {
 	return settings{Draft: "anthropic/claude-sonnet-5.6", Edit: "anthropic/claude-haiku-5.5", Voice: "google/gemini-3.8-flash-tts", Hear: "elevenlabs/scribe-v3", Image: "google/gemini-nano-banana-3", Talk: "heygen/heygen-avatar-6-turbo", Name: "Kore",
-		Tone: toneTH, Cap: 10, Rate: 33.97, Lang: "th", Scope: "Admovio Clips"}
+		Tone: toneTH, Cap: 10, Rate: 33.97, Lang: "th", Scope: "Admovio Clips", Eco: true, Proof: true}
 }
 
 type ai struct {
@@ -82,6 +86,11 @@ func (a *App) load() settings {
 	s := defaults()
 	if b, err := os.ReadFile(a.dir("settings.json")); err == nil {
 		json.Unmarshal(b, &s)
+		var had struct{ Eco *bool }
+		// เคยเลือกโมเดลร่างเองไว้ก่อนมีโหมดประหยัด ให้ใช้โมเดลนั้นต่อ
+		if json.Unmarshal(b, &had) == nil && had.Eco == nil && s.Draft != defaults().Draft {
+			s.Eco = false
+		}
 	}
 	return s
 }

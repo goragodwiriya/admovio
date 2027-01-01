@@ -6,7 +6,7 @@ const cleanSer=s=>isId(s?.id)?{id:s.id,name:str(s.name,80),i:Math.round(num(s.i,
 const cleanSeries=s=>({id:isId(s?.id)?s.id:fresh().pid.padEnd(6,'0'),name:str(s?.name,80).trim()||tr('ชุดคลิป'),about:str(s?.about,4000),docs:cleanDocs(s?.docs),len:EPLEN.includes(s?.len)?s.len:90,dir:Object.hasOwn(SIZES,s?.dir)?s.dir:'h',brand:isId(s?.brand)?s.brand:'',voice:s?.voice===true,at:num(s?.at,0,1e14,0),list:(Array.isArray(s?.list)?s.list:[]).slice(0,6).map(e=>({id:isId(e?.id,1)?e.id:nid(),title:str(e?.title,120).trim(),points:str(Array.isArray(e?.points)?e.points.slice(0,7).map(x=>'- '+str(x,240)).join('\n'):e?.points,1600),pid:isId(e?.pid)?e.pid:''}))});
 const loadSeries=async()=>{try{SE=((await api('series')).list||[]).map(cleanSeries).filter(s=>s.list.length)}catch{}};
 const saveSeries=()=>{for(const s of SE)if(s.list.every(madeOf))s.docs=[];return api('series',JSON.stringify({list:SE})).catch(fail)};
-const serNow=()=>SE.find(s=>s.id===sec),epCost=s=>EST.teach+(s.voice?s.len*EST.sec:0)+s.docs.reduce((a,d)=>a+d.t.length,0)*1.5e-6;
+const serNow=()=>SE.find(s=>s.id===sec),epCost=s=>newCost('teach')+(s.voice?s.len*EST.sec:0)+s.docs.reduce((a,d)=>a+d.t.length,0)*1.5e-6;
 const SERRULES=`คุณเป็นครูที่วางหลักสูตรคลิปสอน แบ่งเรื่องใหญ่เป็นคลิปสั้นหลายตอนที่ดูต่อกันได้
 - แต่ละตอนสอนเรื่องเดียวจบในตัว เล่าพอดีกับความยาวที่กำหนด ตอนแรกปูพื้น ตอนต่อไปต่อยอด ไม่เล่าซ้ำกัน เรียงจากง่ายไปยาก
 - name: ชื่อชุด ไม่เกิน 40 ตัวอักษร, title: ชื่อตอน ไม่เกิน 50 ตัวอักษร ไม่ต้องใส่เลขตอน, points: 3 ถึง 5 ประเด็นที่ตอนนั้นต้องสอน เจาะจงพอให้เขียนบทต่อได้

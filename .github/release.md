@@ -2,6 +2,18 @@
 
 Admovio makes short promo videos for people who don't edit video. Tell AI what clip you want, or pick one of 32 templates and type your own words. You get an MP4 in landscape, portrait, 4:5 or square.
 
+## New in 0.19.0
+
+- **The app listens to its own narration.** After narrating, it turns the sound back into text, compares it with your script and shows lines that were misread, skipped or changed. Narrate just that part again. The check costs less than 0.1 baht for 30 seconds and can be turned off.
+- **Planning a promo clip costs much less.** Economy mode is on by default and plans promo clips with the cheaper model, for under 1 baht instead of 2 to 4 in our tests. Explainer clips still use the stronger model. You can turn it off in the AI settings, and it stays off if you had chosen your own drafting model.
+- **Numbers with sources.** Numbers found on a page you linked get its link and date. Add a source for the others yourself. The app adds a closing scene that lists them, warns about numbers older than 90 days, and can read the page again to see if they are still there. No AI is used.
+- **Your own character.** Bring an SVG file and show the app the mouth, eyes, head and arm, or let AI draw a character from a description for about 1.7 baht.
+- **Characters with feelings.** They look happy, curious, surprised or worried to match the scene, and you can choose the mood yourself. No AI cost.
+- **A person in a small circle.** Put a speaking person in a corner while the scene shows a screen, chart or list. It uses the narration you already have, at about 1.7 baht a second, and you can keep the person only until the end of a sentence.
+- **Better checks and subtitles.** The check before export warns about charts that don't say what their numbers are, and charts can now show a unit under the title. Subtitles break between phrases, so a verb stays with its question word and a number with its unit.
+- AI assistants can use sources, moods and the small circle too.
+- Fixed: buttons in the fact check results were the wrong size.
+
 ## New in 0.18.0
 
 - **A mascot for your brand.** Pick a robot, cat, bear, rabbit or bird in your brand color. It points at what appears, nods at the end of a line and moves its mouth with the narration. It is drawn on your computer, so there is no AI cost.
@@ -148,6 +160,18 @@ This is an early version. On Windows it passes automated tests but has had littl
 **[หน้าแนะนำ มีคลิปให้ลองทำในหน้าเว็บ](https://goragodwiriya.github.io/admovio/)**
 
 Admovio เป็นโปรแกรมทำวิดีโอสั้นสำหรับคนที่ตัดต่อไม่เป็น เล่าให้ AI ฟังว่าอยากได้คลิปอะไร หรือเลือกจาก 32 แม่แบบแล้วใส่ข้อความเอง ได้ไฟล์ MP4 แนวนอน แนวตั้ง 4:5 หรือจัตุรัส
+
+### ใหม่ในรุ่น 0.19.0
+
+- **โปรแกรมฟังเสียงพากย์ให้เอง** พากย์เสร็จแล้วถอดเสียงกลับเป็นข้อความ เทียบกับบท และชี้ประโยคที่อ่านผิด ตกคำ หรือพูดเกิน กดพากย์ใหม่เฉพาะช่วงนั้นได้ ค่าตรวจไม่ถึง 0.1 บาทต่อ 30 วินาที ปิดได้
+- **วางเรื่องคลิปโปรโมตถูกลงมาก** โหมดประหยัดเปิดมาให้เลย วางเรื่องด้วยโมเดลที่ถูกกว่า ในการทดสอบของเราไม่ถึง 1 บาท จากเดิม 2 ถึง 4 บาท คลิปสอนยังใช้โมเดลเดิม ปิดได้ในตั้งค่า AI และถ้าเคยเลือกโมเดลร่างบทเองไว้จะยังไม่เปิดให้
+- **ตัวเลขมีที่มา** ตัวเลขที่ตรงกับหน้าเว็บที่คุณให้ลิงก์ได้ลิงก์กับวันที่เอง ที่เหลือใส่เองได้ โปรแกรมทำฉากอ้างอิงท้ายคลิป เตือนเมื่อข้อมูลเก่าเกิน 90 วัน และอ่านหน้าเว็บอีกครั้งเพื่อดูว่าตัวเลขยังอยู่ไหม ไม่ใช้ AI
+- **ตัวละครของคุณเอง** นำไฟล์ SVG เข้ามาแล้วชี้ว่าส่วนไหนคือปาก ตา หัว และแขน หรือให้ AI วาดจากคำบอก ราว 1.7 บาท
+- **ตัวละครมีอารมณ์** ดีใจ สงสัย ตกใจ หรือกังวลตามเนื้อหาของฉาก เลือกเองได้ ไม่มีค่า AI
+- **คนพูดในกรอบเล็ก** คนพูดอยู่มุมจอขณะที่ฉากแสดงหน้าจอ กราฟ หรือรายการ ใช้เสียงพากย์ที่มีอยู่แล้ว ราว 1.7 บาทต่อวินาที เลือกให้ขึ้นถึงแค่จบประโยคที่ต้องการได้
+- **ตัวตรวจและซับดีขึ้น** เตือนกราฟที่ไม่บอกหน่วย กราฟมีบรรทัดหน่วยใต้หัวข้อแล้ว และซับตัดตามวลี กริยาไม่แยกจากคำถาม ตัวเลขไม่แยกจากหน่วย
+- ผู้ช่วย AI ที่สั่งงานผ่าน MCP ใส่ที่มา อารมณ์ และคนพูดในกรอบเล็กได้ด้วย
+- แก้แล้ว: ปุ่มในหน้าต่างผลตรวจข้อเท็จจริงมีขนาดเพี้ยน
 
 ### ใหม่ในรุ่น 0.18.0
 

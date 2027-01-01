@@ -11,7 +11,7 @@ const loadPlans=async()=>{try{PL=((await api('plans')).list||[]).map(cleanPlan)}
 const savePlans=()=>api('plans',JSON.stringify({list:PL.filter(p=>BR.some(b=>b.id===p.b))})).catch(fail);
 const planNow=()=>{if(!BR.some(b=>b.id===plb))plb=(brandOf()||BR[0])?.id||'';let p=PL.find(p=>p.b===plb);if(!p&&plb)PL.push(p=cleanPlan({b:plb}));return p};
 const madeOf=t=>t.pid&&LIB.find(c=>c.id===t.pid),dayName=(p,t)=>dayOf(p.from,t.day-1).toLocaleDateString(LANG==='en'?'en-GB':'th-TH',{weekday:'short',day:'numeric',month:'short'});
-const clipCost=t=>t.kind==='teach'?EST.teach:EST.draft+(drawOn?EST.draw*DRAWMAX:0),clipCosts=L=>L.reduce((a,t)=>a+clipCost(t),0);
+const clipCost=t=>t.kind==='teach'?newCost('teach'):newCost('promo')+(drawOn?EST.draw*DRAWMAX:0),clipCosts=L=>L.reduce((a,t)=>a+clipCost(t),0);
 const PLANRULES=`คุณวางแผนโพสต์วิดีโอสั้นให้ธุรกิจขนาดเล็ก เสนอหัวข้อคลิปตามจำนวนที่ขอ แต่ละหัวข้อทำเป็นคลิปแยกกันได้ทันที
 - หัวข้อต้องต่างกันจริง สลับระหว่างแก้ปัญหาของลูกค้า สอนใช้หรือให้ความรู้ เบื้องหลัง ตอบคำถามที่พบบ่อย และชวนซื้อ ชวนซื้อไม่เกินหนึ่งในสามของทั้งหมด
 - kind: promo คลิปโปรโมตทั่วไป, teach คลิปสอนที่เป็นแอนิเมชันแผนภาพล้วน ใช้กับหัวข้อที่อธิบายว่าสิ่งหนึ่งทำงานอย่างไร เกิดขึ้นได้อย่างไร หรือมีขั้นตอนอย่างไร ไม่เกินหนึ่งในสามของทั้งหมด ไม่มีหัวข้อที่เหมาะก็ไม่ต้องมี

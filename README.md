@@ -76,6 +76,9 @@ Press *Add a document* and choose an `.xlsx`, `.csv` or `.tsv` file, or press *U
 
 - **Brands.** Save a name, logo, colors, font, contact details, voice and the facts AI should know. Pick the brand when you start a clip. Editing a brand later does not change finished clips.
 - **Mascot.** Give a brand its own character: a robot, cat, bear, rabbit or bird in any color. It points, nods and moves its mouth with the narration, and a second one speaks for the second voice. It only appears where it covers no text. Choose it in the *Whole clip* tab or in the brand. No AI cost.
+- **Your own character.** In the mascot window, bring an SVG file and pick its mouth, eyes, head and pointing arm from the list or by clicking the picture. Or describe one and let AI draw it, about 1.7 baht. Keep it with the brand.
+- **Moods.** Characters look happy, curious, surprised or worried to match the words of the scene. Change the mood in the *This scene* tab.
+- **Sources.** *Sources of the numbers* in the *Whole clip* tab matches numbers with the pages you linked. Add a link or a name for the rest, then put a sources scene at the end or copy the list with links. Numbers older than 90 days are flagged before export. No AI cost.
 - **Sizes.** Export landscape 1920×1080, portrait 1080×1920, 4:5 1080×1350 and square 1080×1080 in one go.
 - **Export queue.** *Add to queue* in the export window makes the files in the background, one at a time, while you edit other clips. In *Projects*, select several clips and press *Export selected*. Each file uses the clip as it was when you added it. If you close the app, it asks first, and makes the files that are left the next time you open it.
 - **Short clips.** *Short clip from this one* in the *Whole clip* tab lists every part of the clip with its length. Tick the ones you want, or let AI suggest versions with an opening headline. Diagram and code scenes can be cut between steps, and other scenes are used whole. Only a new opening line costs money to voice.
@@ -91,6 +94,8 @@ Press *Add a document* and choose an `.xlsx`, `.csv` or `.tsv` file, or press *U
 
 - **Your own video.** Add a screen recording or a phone video of any length up to 8 GB. If it is longer than 30 seconds, you choose the part to use, and can take several parts from one file. Only those parts are kept. They keep their own sound, which you can make louder, quieter or silent in each scene. It gets quieter while narration speaks.
 - **A person who speaks.** *Let a person speak this scene* turns a picture of a person and one line into a scene with moving lips, up to 20 seconds. Create an invented adult or use your own picture if you have permission. Saved people can be used again in any clip. It costs about 1.7 baht ($0.05) a second, and the video always carries a *Made with AI* label. Don't use it as a customer review.
+- **A person in a small circle.** *Add a person in a small circle* works in every kind of scene. The person speaks the narration the scene already has, in a corner that covers no text. Choose how many sentences to show, because you pay by the second.
+- **Check the reading.** After narrating, the app turns the sound back into text and lists what doesn't match the script. Listen, narrate that part again, or say how a word is read. It costs less than 0.1 baht for 30 seconds. Turn it off in the AI settings.
 - **Subtitles from speech.** *Make subtitles from speech* turns what is said in a video into subtitles that follow it. Listen to each line and correct what AI misheard. It costs less than 0.1 baht for 30 seconds.
 - **Subtitles from the script.** Show the narration as subtitles, or as large words with the one being spoken in color. The timing comes from the pauses in the real sound, so a word can be slightly early or late.
 - **Subtitle files.** *Save subtitles as .srt* makes a file you can upload with the video on YouTube or Facebook, without AI. The file name ends in `.th_TH.srt` or `.en_US.srt`, which is how Facebook reads the language.
@@ -104,6 +109,7 @@ Press *Add a document* and choose an `.xlsx`, `.csv` or `.tsv` file, or press *U
 ## AI, cost and privacy
 
 - AI runs through [OpenRouter](https://openrouter.ai) with your own key. The app shows an estimated price first, and stops when one clip passes a limit you set (10 baht to start with). You can add a monthly limit too.
+- Economy mode plans promo clips with the cheaper editing model. It is on by default. Turn it off in the AI settings to use the drafting model.
 - When you use AI, your story, the script and the words in the scenes go to OpenRouter and the model provider. Pictures you attach in the chat are reduced and sent too, unless you untick *Show my pictures to AI*.
 - When you add a document, the text of the pages you chose and the pictures you ticked are sent. A cover sends the story and the text of the clip, and then a description of the background.
 - The sound of a video goes to OpenRouter to be turned into text when you press *Make subtitles from speech*. In the chat it also happens for videos you attach. The box then reads *Send pictures and video sound to AI*, and no sound is sent if you untick it.
@@ -175,6 +181,8 @@ Release: change `version` in `main.go` and the text in `.github/release.md`, com
 | `ui/spend.js` `spend.go` | The AI spending log and the monthly limit |
 | `ui/face.js` `talk.go` | Scenes with a person who speaks |
 | `ui/mascot.js` | The brand mascot: drawing, movement and finding a free corner |
+| `ui/ownmas.js` `ui/cam.js` | Characters from an SVG file, and the person in a small circle |
+| `ui/proof.js` `ui/cite.js` | Checking the narration against the script, and sources of numbers |
 | `ui/board.js` | Diagram scenes of explainer clips, and saving them as SVG |
 | `ui/look.js` | Timeline, cycle and layer diagrams, and code scenes |
 | `ui/doc.js` `docs.go` | Reading PDF, Word and PowerPoint files |
