@@ -16,7 +16,7 @@ import (
 	"github.com/wailsapp/wails/v2/pkg/options/windows"
 )
 
-var version = "0.5.0"
+var version = "0.6.0"
 
 //go:embed all:ui
 var embedded embed.FS
@@ -85,6 +85,7 @@ func main() {
 		OnStartup:        func(ctx context.Context) { app.ctx = ctx },
 		OnShutdown: func(context.Context) {
 			app.enc.cancel()
+			app.kb.close()
 			app.rec.mu.Lock()
 			app.rec.kill()
 			app.rec.mu.Unlock()

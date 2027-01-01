@@ -30,12 +30,14 @@ type settings struct {
 	Tone  string  `json:"tone"`
 	Cap   float64 `json:"cap"` // บาทต่อคลิป
 	Rate  float64 `json:"rate"`
-	Lang  string  `json:"lang"` // ภาษาของหน้าจอ th หรือ en
+	Lang  string  `json:"lang"`         // ภาษาของหน้าจอ th หรือ en
+	KB    string  `json:"kb,omitempty"` // วิธีเปิดเซิร์ฟเวอร์ kb MCP เข้ารหัสเหมือนคีย์ เพราะอาจมีรหัสผ่านใน env
+	Scope string  `json:"kbScope"`      // หมวดใน kb ที่โปรแกรมนี้อ่านและเขียน
 }
 
 func defaults() settings {
 	return settings{Draft: "anthropic/claude-sonnet-5.6", Edit: "anthropic/claude-haiku-5.5", Voice: "google/gemini-3.8-flash-tts", Name: "Kore",
-		Tone: toneTH, Cap: 10, Rate: 33.97, Lang: "th"}
+		Tone: toneTH, Cap: 10, Rate: 33.97, Lang: "th", Scope: "Admovio Clips"}
 }
 
 type ai struct {
@@ -53,14 +55,15 @@ var (
 
 // lost ใช้เมื่อคำขอไปถึง OpenRouter แล้วแต่ไม่ได้คำตอบที่ใช้ได้
 // ผู้ให้บริการทำงานต่อและคิดเงินเต็มแม้เรายกเลิก หน้าจอจึงต้องนับค่าใช้จ่ายแบบประมาณ
-func lost(ctx context.Context, err error) obj {
+// gen คือเลขคำขอ ถ้ารู้ หน้าจอใช้ถามยอดจริงทีหลังได้
+func lost(ctx context.Context, err error, gen string) obj {
 	switch ctx.Err() {
 	case context.Canceled:
 		err = errStop
 	case context.DeadlineExceeded:
 		err = errSlow
 	}
-	return obj{"lost": true, "cost": 0, "text": "", "bad": err.Error()}
+	return obj{"lost": true, "cost": 0, "text": "", "bad": err.Error(), "gen": gen}
 }
 
 func (a *App) load() settings {
@@ -80,14 +83,28 @@ func (a *App) store(s settings) error {
 }
 
 func (a *App) key() string {
-	if k := a.load().Key; k != "" {
-		if b, err := base64.StdEncoding.DecodeString(k); err == nil {
-			if p, err := unprotect(b); err == nil {
-				return string(p)
-			}
-		}
+	if k := unseal(a.load().Key); k != "" {
+		return k
 	}
 	return os.Getenv("OPENROUTER_API_KEY")
+}
+
+// seal และ unseal ใช้กับค่าลับในไฟล์ตั้งค่า
+func seal(s string) (string, error) {
+	if s = strings.TrimSpace(s); s == "" {
+		return "", nil
+	}
+	b, err := protect([]byte(s))
+	return base64.StdEncoding.EncodeToString(b), err
+}
+
+func unseal(s string) string {
+	if b, err := base64.StdEncoding.DecodeString(s); err == nil && len(b) > 0 {
+		if p, err := unprotect(b); err == nil {
+			return string(p)
+		}
+	}
+	return ""
 }
 
 func (a *App) aiRoute(p string, r *http.Request) (any, error) {
@@ -103,10 +120,10 @@ func (a *App) aiRoute(p string, r *http.Request) (any, error) {
 			if err := json.NewDecoder(io.LimitReader(r.Body, 1<<16)).Decode(&in); err != nil {
 				return nil, err
 			}
-			k := s.Key
+			k, kb := s.Key, s.KB
 			s, d := in.settings, defaults()
-			s.Key = k
-			for _, v := range []struct{ to, or *string }{{&s.Draft, &d.Draft}, {&s.Edit, &d.Edit}, {&s.Voice, &d.Voice}, {&s.Name, &d.Name}} {
+			s.Key, s.KB = k, kb
+			for _, v := range []struct{ to, or *string }{{&s.Draft, &d.Draft}, {&s.Edit, &d.Edit}, {&s.Voice, &d.Voice}, {&s.Name, &d.Name}, {&s.Scope, &d.Scope}} {
 				if *v.to = strings.TrimSpace(*v.to); *v.to == "" {
 					*v.to = *v.or
 				}
@@ -116,12 +133,9 @@ func (a *App) aiRoute(p string, r *http.Request) (any, error) {
 				s.Lang = "th"
 			}
 			if in.NewKey != nil {
-				if s.Key = ""; strings.TrimSpace(*in.NewKey) != "" {
-					b, err := protect([]byte(strings.TrimSpace(*in.NewKey)))
-					if err != nil {
-						return nil, err
-					}
-					s.Key = base64.StdEncoding.EncodeToString(b)
+				var err error
+				if s.Key, err = seal(*in.NewKey); err != nil {
+					return nil, err
 				}
 			}
 			if err := a.store(s); err != nil {
@@ -129,9 +143,12 @@ func (a *App) aiRoute(p string, r *http.Request) (any, error) {
 			}
 			english.Store(s.Lang == "en")
 		}
-		s = a.load()
-		s.Key = ""
-		return obj{"has": a.key() != "", "set": s}, nil
+		return a.aiInfo(), nil
+	case "ai/spent":
+		ctx, done := context.WithTimeout(context.Background(), 20*time.Second)
+		defer done()
+		cost, exact := a.spent(ctx, r.URL.Query().Get("id"))
+		return obj{"cost": cost, "exact": exact}, nil
 	case "ai/stop":
 		a.ai.mu.Lock()
 		defer a.ai.mu.Unlock()
@@ -145,6 +162,17 @@ func (a *App) aiRoute(p string, r *http.Request) (any, error) {
 		return a.voice(r.Body)
 	}
 	return nil, bad("ไม่รู้จักคำสั่ง %s", p)
+}
+
+// aiInfo คือค่าตั้งที่หน้าจอเห็นได้ คีย์และรหัสใน kb ไม่อยู่ในนี้
+func (a *App) aiInfo() obj {
+	s := a.load()
+	kb := ""
+	if c, err := parseKB(unseal(s.KB)); err == nil {
+		kb = c.String()
+	}
+	s.Key, s.KB = "", ""
+	return obj{"has": a.key() != "", "set": s, "kb": kb}
 }
 
 func (a *App) call(ctx context.Context, path string, body any) (*http.Response, error) {
@@ -237,7 +265,7 @@ func (a *App) chat(body io.Reader) (any, error) {
 		"usage":           obj{"include": true},
 	})
 	if err == errStop || err == errSlow {
-		return lost(ctx, err), nil
+		return lost(ctx, err, ""), nil
 	}
 	if err != nil {
 		return nil, err
@@ -256,7 +284,7 @@ func (a *App) chat(body io.Reader) (any, error) {
 		}
 	}
 	if err := json.NewDecoder(io.LimitReader(r.Body, 8<<20)).Decode(&out); err != nil {
-		return lost(ctx, bad("คำตอบจาก AI ไม่สมบูรณ์ ลองอีกครั้ง")), nil
+		return lost(ctx, bad("คำตอบจาก AI ไม่สมบูรณ์ ลองอีกครั้ง"), r.Header.Get("X-Generation-Id")), nil
 	}
 	if out.Error != nil {
 		return nil, httpErr(out.Error.Code, out.Error.Message)
@@ -314,7 +342,7 @@ func (a *App) voice(body io.Reader) (any, error) {
 	defer done()
 	r, err := a.call(ctx, "/audio/speech", obj{"model": s.Voice, "input": in.Text, "voice": s.Name, "instructions": s.Tone, "response_format": "pcm"})
 	if err == errStop || err == errSlow {
-		return lost(ctx, err), nil
+		return lost(ctx, err, ""), nil
 	}
 	if err != nil {
 		return nil, err
@@ -323,10 +351,10 @@ func (a *App) voice(body io.Reader) (any, error) {
 	ct, par, _ := mime.ParseMediaType(r.Header.Get("Content-Type"))
 	pcm, err := io.ReadAll(io.LimitReader(r.Body, 64<<20))
 	if err != nil {
-		return lost(ctx, bad("รับเสียงมาไม่ครบ ลองอีกครั้ง")), nil
+		return lost(ctx, bad("รับเสียงมาไม่ครบ ลองอีกครั้ง"), r.Header.Get("X-Generation-Id")), nil
 	}
 	if strings.Contains(ct, "json") || len(pcm) < 2000 {
-		return lost(ctx, bad("AI ไม่ได้ส่งเสียงกลับมา ลองอีกครั้ง")), nil
+		return lost(ctx, bad("AI ไม่ได้ส่งเสียงกลับมา ลองอีกครั้ง"), r.Header.Get("X-Generation-Id")), nil
 	}
 	rate, ch := 24000, 1 // ค่าของ Gemini TTS
 	if v, err := strconv.Atoi(par["rate"]); err == nil && v >= 8000 && v <= 192000 {
@@ -350,7 +378,7 @@ func (a *App) voice(body io.Reader) (any, error) {
 		}
 		cost = sec * 25 * 18e-6 // 25 โทเค็นต่อวินาที ราคาปี 2027
 	}
-	return obj{"id": id, "dur": dur, "cost": cost, "exact": exact}, nil
+	return obj{"id": id, "dur": dur, "cost": cost, "exact": exact, "gen": r.Header.Get("X-Generation-Id")}, nil
 }
 
 // spent ถามค่าใช้จ่ายจริงของเสียง เพราะคำตอบเป็นเสียงล้วน ไม่มีราคามาด้วย

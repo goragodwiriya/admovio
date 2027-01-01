@@ -49,6 +49,7 @@ type App struct {
 	enc     encoder
 	rec     recorder
 	ai      ai
+	kb      kbClient
 	exit    int
 	result  string
 }
@@ -135,6 +136,12 @@ func (a *App) route(w http.ResponseWriter, r *http.Request, p string) (any, erro
 	if p == "ai" || strings.HasPrefix(p, "ai/") {
 		return a.aiRoute(p, r)
 	}
+	if p == "projects" || strings.HasPrefix(p, "projects/") {
+		return a.projectRoute(p, r)
+	}
+	if strings.HasPrefix(p, "kb/") {
+		return a.kbRoute(p, r)
+	}
 	switch p {
 	case "rec/start":
 		return obj{}, a.rec.start(a.dir("rec.wav"))
@@ -169,7 +176,20 @@ func (a *App) route(w http.ResponseWriter, r *http.Request, p string) (any, erro
 		return obj{"exe": exe, "os": runtime.GOOS, "version": version, "ffmpeg": ff == nil, "job": a.job, "cores": runtime.NumCPU()}, nil
 	case "auto":
 		if r.Method == http.MethodPost {
-			return obj{"ok": true}, writeFrom(a.dir("auto.json"), r.Body)
+			b, err := io.ReadAll(r.Body)
+			if err != nil {
+				return nil, err
+			}
+			if id := q.Get("id"); id != "" {
+				f, err := a.projectFile(id)
+				if err == nil {
+					err = a.keepProject(f, b)
+				}
+				if err != nil {
+					return nil, err
+				}
+			}
+			return obj{"ok": true}, writeFrom(a.dir("auto.json"), bytes.NewReader(b))
 		}
 		if a.job != nil {
 			return a.openProject(a.job.In)
@@ -188,6 +208,23 @@ func (a *App) route(w http.ResponseWriter, r *http.Request, p string) (any, erro
 			return obj{}, nil
 		}
 		return a.openProject(f)
+	case "memory":
+		if r.Method == http.MethodPost {
+			b, err := io.ReadAll(io.LimitReader(r.Body, 1<<20))
+			if err != nil || !json.Valid(b) {
+				return nil, bad("บันทึกความจำไม่ได้")
+			}
+			return obj{}, writeFrom(a.dir("memory.json"), bytes.NewReader(b))
+		}
+		b, err := os.ReadFile(a.dir("memory.json"))
+		if err != nil || !json.Valid(b) {
+			return obj{}, nil
+		}
+		return json.RawMessage(b), nil
+	case "web":
+		ctx, done := a.begin(webWait)
+		defer done()
+		return a.web(ctx, q.Get("url"))
 	case "recent":
 		return obj{"list": a.recent()}, nil
 	case "recent/open":
@@ -365,7 +402,7 @@ func assetFiles(doc []byte) ([]string, error) {
 	return out, nil
 }
 
-// tidy ลบภาพและเสียงในที่พักของโปรแกรมที่งานล่าสุดไม่ใช้แล้วเกิน 7 วัน
+// tidy ลบภาพและเสียงในที่พักของโปรแกรมที่ไม่มีโปรเจ็คไหนใช้แล้วเกิน 7 วัน
 func (a *App) tidy(doc []byte) {
 	files, err := assetFiles(doc)
 	if err != nil {
@@ -374,6 +411,9 @@ func (a *App) tidy(doc []byte) {
 	keep := map[string]bool{}
 	for _, f := range files {
 		keep[f] = true
+	}
+	if !a.kept(keep) {
+		return
 	}
 	es, _ := os.ReadDir(a.dir("assets"))
 	for _, e := range es {

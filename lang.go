@@ -51,6 +51,9 @@ var en = map[string]string{
 	"ไฟล์คลิปเสียหรือไม่รองรับ":                           "The clip is damaged or not supported",
 	"ไม่พบภาพในคลิปนี้":                                   "No pictures were found in this clip",
 	"อ่านไฟล์เสียงนี้ไม่ได้":                              "Could not read this sound file",
+	"รหัสโปรเจ็คไม่ถูกต้อง":                               "The project ID is not valid",
+	"ไม่พบโปรเจ็คนี้ อาจถูกลบไปแล้ว":                      "This project was not found. It may have been deleted",
+	"บันทึกความจำไม่ได้":                                  "Could not save the memory",
 	// หน้าต่างเลือกไฟล์
 	"งานวิดีโอ (*.admovio)": "Video project (*.admovio)",
 	"วิดีโอ MP4 (*.mp4)":    "MP4 video (*.mp4)",
@@ -73,6 +76,19 @@ var en = map[string]string{
 	"ไม่พบไมโครโฟน หรือโปรแกรมอื่นใช้อยู่": "No microphone was found, or another app is using it",
 	"ไม่ได้อัดเสียงอยู่":                   "Nothing is being recorded",
 	"ไม่ได้ยินเสียงจากไมโครโฟน":            "No sound came from the microphone",
+	// หน้าเว็บ
+	"ลิงก์ไม่ถูกต้อง ใช้ลิงก์ที่ขึ้นต้นด้วย https://":  "The link is not valid. Use one that starts with https://",
+	"หน้าเว็บ %s ตอบช้าเกินไป":                         "The web page %s took too long to answer",
+	"เปิดหน้าเว็บ %s ไม่ได้ %s":                        "Could not open the web page %s. %s",
+	"หน้าเว็บ %s ตอบว่า %d ลองเปิดในเบราว์เซอร์ดูก่อน": "The web page %s answered %d. Try opening it in a browser first",
+	"ลิงก์นี้ไม่ใช่หน้าเว็บ":                           "This link is not a web page",
+	// kb
+	"ตั้งค่า kb ไม่ถูกต้อง วางข้อความตั้งค่า MCP หรือคำสั่งที่ใช้เปิดเซิร์ฟเวอร์": "The kb setting is not valid. Paste the MCP setting, or the command that starts the server",
+	"kb ไม่ตอบ ตรวจว่าเซิร์ฟเวอร์เปิดได้":                                         "The kb did not answer. Check that its server can start",
+	"kb ตอบว่าทำไม่ได้ %s":                                             "The kb could not do this. %s",
+	"เปิดเซิร์ฟเวอร์ kb ไม่ได้ %s":                                     "Could not start the kb server. %s",
+	"เซิร์ฟเวอร์นี้ไม่มีเครื่องมือ knowledge_add และ knowledge_search": "This server does not have the tools knowledge_add and knowledge_search",
+	"ยังไม่ได้เชื่อมต่อ kb":                                            "No kb is connected",
 	// AI
 	"AI ตอบช้าเกินไป ลองอีกครั้ง":                              "AI took too long to answer. Try again",
 	"ยังไม่ได้ใส่คีย์ AI":                                      "No AI key has been added yet",

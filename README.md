@@ -17,11 +17,24 @@ Makes short promo videos on Windows and Linux, for people who don't edit video. 
 
 The app is in Thai and English. Switch with the button at the bottom left. The language of the clip is a separate choice.
 
+## Projects
+
+Every clip is saved on its own as a project. Open one from *Projects* to change it and export it again, or make a copy for a new version. Each project shows what its AI work really cost, and the page shows the total.
+
+To move a clip to another computer, save it as an `.admovio` file.
+
+## Web pages and memory
+
+- **Web pages.** Put a link in the chat and the AI reads that page to plan the clip. With Chrome or Edge installed, the app also takes pictures of the page at desktop and phone size. Without one of them it reads the text only. Pages that need a login don't work.
+- **Memory.** The AI remembers lasting things you tell it, such as your brand color, and learns from the clips you finish. See, add, delete or switch it off in *AI settings*, *View and edit*. It refuses anything that looks like a password or key.
+- **Your own knowledge base.** In the same place you can connect an MCP server that has `knowledge_add` and `knowledge_search`. The app then keeps what it remembers and a summary of each exported clip there, and searches it when you start a clip. It uses only the category you set.
+
 ## AI, cost and privacy
 
 - AI runs through [OpenRouter](https://openrouter.ai) with your own key. The app shows an estimated price first, and stops when one clip passes a limit you set (10 baht to start with).
 - When you use AI, your story, the script and the words in the scenes go to OpenRouter and the model provider. Pictures you attach in the chat are reduced and sent too, unless you untick *Show my pictures to AI*.
-- Without AI, nothing leaves your computer. Videos are always made on your computer.
+- What the AI remembers about the topic, the text and pictures of a web page you link to, and what it finds in your knowledge base are sent the same way.
+- Without AI, nothing leaves your computer, except that the app opens a web page when you ask for pictures of it. Videos are always made on your computer.
 - The key is kept in your user settings folder: encrypted for your account on Windows, in a file only you can read on Linux.
 - A project file keeps your original pictures. If you hid private details in a picture, share the MP4, not the project.
 
@@ -51,6 +64,7 @@ go test -tags dev,webkit2_41 .
 go build -tags dev,webkit2_41 -o dist/admovio-dev .
 node tests/ui.mjs dist/admovio-dev
 node tests/lang.mjs dist/admovio-dev
+node tests/know.mjs dist/admovio-dev
 node tests/site.mjs dist/site
 ```
 
@@ -66,6 +80,8 @@ Release: change `version` in `main.go` and the text in `.github/release.md`, com
 | `ui/export.js` | Sound, built-in music and MP4 export |
 | `ui/ai.js` | Chat, story, edits, drawings, narration and MCP jobs |
 | `ui/app.js` | The screens |
+| `ui/library.js` `projects.go` | The project library and real AI cost |
+| `ui/know.js` `kb.go` `web.go` | Memory, the knowledge base over MCP, and reading web pages |
 | `ui/lang.js` `lang.go` | English for every text. The Thai text in the code is the key. Tests fail when one is missing |
 | `encode.go` `yuv.go` | Sends frames to ffmpeg (Linux) |
 | `ai.go` | Calls OpenRouter and keeps the key |

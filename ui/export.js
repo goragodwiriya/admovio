@@ -1,6 +1,6 @@
 // ส่งออก MP4: วาดเฉพาะภาพที่เปลี่ยน ภาพที่นิ่งส่งครั้งเดียวแล้วบอกจำนวนซ้ำ
 const FPS=30,SR=48000;
-const HW=c=>tr({h264_nvenc:'การ์ดจอ NVIDIA',h264_vaapi:'การ์ดจอ',libx264:'ซีพียู',libopenh264:'ซีพียู',webcodecs:'ตัวเข้ารหัสของระบบ'})[c];
+const HW=c=>tr({h264_nvenc:'การ์ดจอ NVIDIA',h264_vaapi:'การ์ดจอ',libx264:'ซีพียู',libopenh264:'ซีพียู',webcodecs:'ตัวเข้ารหัสของระบบ'}[c]||c);
 
 /* ---------- เสียง ---------- */
 const pcmBuf=ab=>{const s=new Int16Array(ab,0,ab.byteLength>>1),n=s.length>>1,b=new AudioBuffer({length:Math.max(1,n),numberOfChannels:2,sampleRate:SR}),l=b.getChannelData(0),r=b.getChannelData(1);for(let i=0;i<n;i++){l[i]=s[i*2]/32768;r[i]=s[i*2+1]/32768}return b};

@@ -103,7 +103,7 @@ let S;
     const o = SHOPS[key], n = nameIn.value.trim() || o.name;
     S = { name: n, lang: LANG, style: o.style, pri: colorIn.value, acc: o.acc, trans: o.trans, dir, logo: null, subs: false, blur: {}, pics: [], scenes: [] };
     scenes = o.s.map(([type, title, sub = '', items = [], asset = null]) => ({
-      type, title: title.replace('{n}', n), sub: sub.replace('{n}', n), items, asset, asset2: null, frame: type === 'full' ? 'none' : 'auto', focus: null, voice: '', snd: null, sec: SEC[type] || 2.8,
+      type, title: title.replace('{n}', n), sub: sub.replace('{n}', n), items, asset, asset2: null, frame: 'auto', focus: null, voice: '', snd: null, sec: SEC[type] || 2.8,
     }));
     scenes.forEach(s => load(s.asset));
     paintPage();

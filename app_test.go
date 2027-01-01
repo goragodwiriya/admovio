@@ -250,6 +250,7 @@ func TestAILost(t *testing.T) {
 	var early atomic.Bool // ส่งหัวและคำตอบบางส่วนก่อนเงียบ
 	s := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if early.Load() {
+			w.Header().Set("X-Generation-Id", "gen-1")
 			w.Write([]byte(`{"choices":[`))
 			w.(http.Flusher).Flush()
 		}
@@ -278,11 +279,12 @@ func TestAILost(t *testing.T) {
 			}
 			code, b := call(a, "POST", c.path, []byte(c.body))
 			var r struct {
-				Lost bool
-				Bad  string
+				Lost     bool
+				Bad, Gen string
 			}
 			json.Unmarshal(b, &r)
-			if code != 200 || !r.Lost || r.Bad != c.bad {
+			// รู้เลขคำขอเมื่อไร ต้องส่งให้หน้าจอไว้ถามยอดจริงทีหลัง
+			if code != 200 || !r.Lost || r.Bad != c.bad || (r.Gen == "gen-1") != e {
 				t.Errorf("%s หยุดเอง=%v ตอบบางส่วน=%v: %d %s", c.path, c.stop, e, code, b)
 			}
 		}

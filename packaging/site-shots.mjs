@@ -12,7 +12,7 @@ s:[['full','Drip coffee this morning?','Thai beans, freshly roasted',[],0,'How a
 say:['Swap scenes 3 and 4','Make it blue','Make it portrait']}};
 try{const u=await open(),pics=['drip','bakery'].map(n=>fs.readFileSync(site+'pic/'+n+'.webp').toString('base64'));
 for(const[l,t]of Object.entries(T)){const shot=async n=>webp(await u.shot(1360,860,1.5),path.join(out,l,n+'.webp'),1760);
-await u.run(`await D.lang('${l}');S=fresh();S.lang='${l}';go('chat');render();$('#q').value=${JSON.stringify(t.q)};$('#q').dispatchEvent(new Event('input',{bubbles:true}))`);await shot('chat');
+await u.run(`await keepNow();S=fresh();for(const c of LIB)await api('projects/drop?id='+c.id,'');await loadLib();/* โปรเจ็คของภาษาก่อนไม่ต้องโผล่ในเมนู */await D.lang('${l}');S=fresh();S.lang='${l}';go('chat');render();$('#q').value=${JSON.stringify(t.q)};$('#q').dispatchEvent(new Event('input',{bubbles:true}))`);await shot('chat');
 // ภาพหน้าแม่แบบ วาดด้วยโค้ดเดียวกับหน้าแม่แบบในโปรแกรม
 await u.run(`go('tpl')`);await u.until(`$$('[data-tt]').length&&$$('[data-tt]').every(c=>c.done)`);await shot('tpl');
 for(const[k,b]of Object.entries(await u.run(`return Object.fromEntries($$('[data-tt]').map(c=>[c.dataset.tt,c.toDataURL('image/png').split(',')[1]]))`)))webp(Buffer.from(b,'base64'),path.join(out,l,'t',k+'.webp'),400,80);
