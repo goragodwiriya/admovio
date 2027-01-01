@@ -83,7 +83,7 @@ func TestSubtitleFile(t *testing.T) {
 	if b, _ := os.ReadFile(f); string(b) != srt {
 		t.Errorf("ในไฟล์ %q", b)
 	}
-	for p, n := range map[string]string{"x/srt": "a.ics", "x/cal": "b.srt"} {
+	for p, n := range map[string]string{"x/srt": "a.ics", "x/cal": "b.srt", "x/pdf": "c.exe"} {
 		g := filepath.Join(d, n)
 		if code, _ := call(a, "POST", p+"?path="+url.QueryEscape(g), []byte("x")); code == 200 || exists(g) {
 			t.Errorf("%s เขียน %s ได้", p, n)
@@ -97,7 +97,7 @@ func TestMCPExtraFileExists(t *testing.T) {
 	for _, c := range []struct {
 		name string
 		opt  obj
-	}{{"คลิป.srt", obj{"subtitle_file": true}}, {"คลิป.jpg", obj{"cover": obj{"title": "พาดหัว"}}}} {
+	}{{"คลิป.srt", obj{"subtitle_file": true}}, {"คลิป.pdf", obj{"handout": true}}, {"คลิป.jpg", obj{"cover": obj{"title": "พาดหัว"}}}} {
 		d := t.TempDir()
 		f := filepath.Join(d, c.name)
 		os.WriteFile(f, []byte("ของเดิม"), 0o600)
@@ -186,5 +186,37 @@ func TestJobTables(t *testing.T) {
 	plan(filepath.Join(d, "no.csv"))
 	if err := a.readJob(f); err == nil {
 		t.Fatal("ไฟล์ที่ไม่มีต้องไม่ผ่าน")
+	}
+}
+
+// แบบคำตอบใหญ่เกินที่โมเดลแก้รับได้ โมเดลร่างทำแทน ส่วนคำขอที่ผิดเรื่องอื่นไม่ลองซ้ำ
+func TestChatShape(t *testing.T) {
+	var got []string
+	raw := "The compiled grammar is too large"
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var in struct{ Model string }
+		json.NewDecoder(r.Body).Decode(&in)
+		got = append(got, in.Model)
+		if in.Model == "small" {
+			w.WriteHeader(400)
+			json.NewEncoder(w).Encode(obj{"error": obj{"message": "Provider returned error", "metadata": obj{"raw": raw}}})
+			return
+		}
+		json.NewEncoder(w).Encode(obj{"choices": []obj{{"message": obj{"content": "{}"}, "finish_reason": "stop"}}, "usage": obj{"cost": 0.01}})
+	}))
+	defer srv.Close()
+	t.Setenv("ADMOVIO_AI", srv.URL)
+	t.Setenv("OPENROUTER_API_KEY", "test")
+	a := testApp(t)
+	if code, b := call(a, "POST", "ai", []byte(`{"edit":"small","draft":"big"}`)); code != 200 {
+		t.Fatalf("%d %s", code, b)
+	}
+	r, err := a.chat(strings.NewReader(`{"Kind":"edit"}`))
+	if err != nil || r.(obj)["model"] != "big" || strings.Join(got, " ") != "small big" {
+		t.Fatal(err, r, got)
+	}
+	got, raw = nil, "max_tokens is wrong"
+	if _, err = a.chat(strings.NewReader(`{"Kind":"edit"}`)); err == nil || len(got) != 1 {
+		t.Fatal(err, got)
 	}
 }

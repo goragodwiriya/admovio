@@ -1,17 +1,17 @@
 /* ---------- คุมความยาว: บอกว่าเกินที่ตั้งไว้เท่าไร ตัดเวลาว่างก่อน แล้วให้ AI ย่อบทเฉพาะฉากที่ยาว พากย์ใหม่เฉพาะฉากนั้น ---------- */
 // S.long คือความยาวที่ผู้ใช้ยอมรับแล้ว ไม่เตือนซ้ำจนกว่าจะยาวกว่านั้น
 // เสียงที่ AI ทำมีชื่อไฟล์จากบท v ตามด้วยเลขฐานสิบหก 24 ตัว เสียงที่ผู้ใช้อัดหรือใส่เองไม่ถูกแทน
-const isAI=k=>typeof k==='string'&&/^v[0-9a-f]{24}$/.test(k),vlen=s=>s.voice.replace(/\s/g,'').length,fitable=s=>!s.trim&&vlen(s)>24&&(!s.snd||isAI(s.snd));
-// ตัวอักษรต่อวินาที วัดจากเสียงจริงของคลิปนี้ถ้ามี
+const isAI=k=>typeof k==='string'&&/^v[0-9a-f]{24}$/.test(k),/* ความยาวบทตามเสียงอ่าน ไม่ใช่จำนวนตัวอักษร */vlen=s=>sayLen(s.voice),fitable=s=>!s.trim&&vlen(s)>20&&(!s.snd||isAI(s.snd));
+// หน่วยเสียงต่อวินาที วัดจากเสียงจริงของคลิปนี้ถ้ามี
 const cpsOf=()=>{const L=S.scenes.filter(s=>A[s.snd]?.dur>1&&vlen(s)),d=L.reduce((a,s)=>a+A[s.snd].dur,0);return L.length>1?Math.max(5,Math.min(25,L.reduce((a,s)=>a+vlen(s),0)/d)):cps()};
 // เวลาที่ฉากนี้ควรใช้: พูดจบ และอ่านข้อความบนจอทัน
-const readSec=s=>1.5+[s.title,s.sub,...s.items].join('').replace(/\s/g,'').length/16,natural=s=>isB(s)?needSec(s):Math.min(30,Math.max(2,readSec(s),speak(s)+.4)),half=v=>Math.ceil(v*2)/2;
+const readSec=s=>1.5+[s.title,s.sub,...s.items].join('').replace(/\s/g,'').length/16,/* ฉากคำถามต้องเหลือเวลาให้คิดหลังพูดจบ */waitOf=s=>s.type==='quiz'?s.wait||5:0,natural=s=>isB(s)?needSec(s):Math.min(30,Math.max(2,readSec(s),(s.voice.trim()?speak(s):readSec(s))+.4+waitOf(s))),half=v=>Math.ceil(v*2)/2;
 // aimLen คือความยาวที่ต้องการระหว่างแปล แทนความยาวที่ตั้งไว้ของคลิป
 let aimLen=0;const goal=()=>aimLen||S.len;
 const slack=s=>s.trim||!s.voice.trim()?0:Math.max(0,s.sec-half(natural(s)));
 const tolOf=()=>Math.max(2,goal()*.05);
 const overLen=()=>{const d=dur();return d-S.len>tolOf()&&d>(S.long||0)+1&&(S.kind==='teach'&&S.scenes.some(s=>s.voice.trim())||S.scenes.some(s=>isAI(s.snd)))?d-S.len:0};
-// ฉากที่ต้องย่อบท ยาวสุดก่อน เหลือไม่น้อยกว่า 58% ของบทตอนเริ่มย่อ (was) แม้ย่อสองรอบ max คือจำนวนตัวอักษรที่เหลือได้
+// ฉากที่ต้องย่อบท ยาวสุดก่อน เหลือไม่น้อยกว่า 58% ของบทตอนเริ่มย่อ (was) แม้ย่อสองรอบ max คือหน่วยเสียงที่เหลือได้
 const fitPlan=(was=new Map)=>{const need=dur()-goal()-S.scenes.reduce((a,s)=>a+slack(s),0);if(need<=tolOf()/2)return[];const room=s=>vlen(s)-Math.ceil((was.get(s)||vlen(s))*.58),L=S.scenes.filter(s=>fitable(s)&&room(s)>5).sort((a,b)=>vlen(b)-vlen(a)),want=need*cpsOf()*1.12;let n=0,sum=0;while(n<L.length&&sum*.7<want)sum+=room(L[n++]);const k=Math.min(1,want/(sum||1));return L.slice(0,n).map(s=>({s,max:Math.floor(vlen(s)-room(s)*k)}))};
 const fitCost=L=>L.length?EST.fit+(L.some(x=>x.s.snd)?voiceCost(L.map(x=>x.s))*.7:0):0;
 const FITRULES=`คุณเป็นบรรณาธิการบทพากย์ ย่อบทของฉากที่ให้มา keep บอกว่าบทของฉากนั้นควรเหลือราวกี่ส่วนในร้อยของเดิม นับทุกท่อนรวมกัน

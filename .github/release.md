@@ -2,6 +2,16 @@
 
 Admovio makes short promo videos for people who don't edit video. Tell AI what clip you want, or pick one of 32 templates and type your own words. You get an MP4 in landscape, portrait, 4:5 or square.
 
+## New in 0.14.0
+
+- **A question at the end.** AI writes questions from what the clip taught. Viewers get time to think, a countdown, then the answer and the reason. You can also write your own.
+- **A PDF handout.** Save the diagrams, charts and narration of a clip as A4 pages to give to your audience. Questions stay in place and the answers are at the end. The text can be searched and copied. No AI, no cost.
+- **An export queue.** Send several clips, in several sizes, to the queue and keep editing while they are made. You can also select clips in *Projects* and export them all.
+- **New numbers, same clip.** Put in next month's file and every chart built on the old one changes. The app lists the scenes whose text or narration still has old numbers, and AI can update just those.
+- **Clip length is closer the first time.** The app learns how fast each voice really speaks, and counts figures the way they are read aloud. If a new script is too long, it is shortened before you pay for the voice.
+- AI assistants can add questions to a clip and ask for the PDF handout too.
+- Fixed: changing a finished clip in the chat failed with "(400) Provider returned error" when the default editing model was used. This affected explainers since 0.10.0 and promo clips since 0.12.0.
+
 ## New in 0.13.0
 
 - **Fix one sentence of the narration.** Play the voice part by part. When AI reads a name or a phrase wrong, voice only that part again. Everything else stays as it was, and you pay for that part only. You can go back to the old voice.
@@ -104,6 +114,16 @@ This is an early version. On Windows it passes automated tests but has had littl
 **[หน้าแนะนำ มีคลิปให้ลองทำในหน้าเว็บ](https://goragodwiriya.github.io/admovio/)**
 
 Admovio เป็นโปรแกรมทำวิดีโอสั้นสำหรับคนที่ตัดต่อไม่เป็น เล่าให้ AI ฟังว่าอยากได้คลิปอะไร หรือเลือกจาก 32 แม่แบบแล้วใส่ข้อความเอง ได้ไฟล์ MP4 แนวนอน แนวตั้ง 4:5 หรือจัตุรัส
+
+### ใหม่ในรุ่น 0.14.0
+
+- **คำถามท้ายคลิป** AI แต่งคำถามจากเรื่องที่คลิปสอน คนดูมีเวลาคิด มีนับถอยหลัง แล้วเฉลยพร้อมเหตุผล เขียนคำถามเองก็ได้
+- **เอกสารแจก PDF** รวมแผนภาพ กราฟ และบทของคลิปเป็นหน้า A4 ไว้แจกคนดู คำถามอยู่ในเนื้อหา เฉลยอยู่ท้ายเอกสาร ค้นหาและคัดลอกข้อความได้ ไม่ใช้ AI ไม่เสียเงิน
+- **คิวส่งออก** สั่งหลายคลิปหลายขนาดทิ้งไว้ แล้วแก้คลิปอื่นต่อได้ระหว่างรอ หรือเลือกหลายคลิปในหน้า *โปรเจ็ค* แล้วส่งออกพร้อมกัน
+- **ตัวเลขใหม่ คลิปเดิม** ใส่ไฟล์ของเดือนใหม่ กราฟทุกฉากที่ใช้ไฟล์เดิมเปลี่ยนตาม โปรแกรมบอกว่าข้อความหรือบทพากย์ฉากไหนยังเป็นตัวเลขเก่า และให้ AI แก้เฉพาะฉากนั้นได้
+- **ความยาวใกล้ที่ตั้งไว้ตั้งแต่ครั้งแรก** โปรแกรมจำความเร็วจริงของแต่ละเสียง และนับตัวเลขตามที่อ่านออกเสียง ถ้าบทใหม่ยาวเกิน จะย่อให้ก่อนเสียค่าพากย์
+- ผู้ช่วย AI ที่สั่งงานผ่าน MCP ใส่คำถามในคลิปและขอเอกสารแจก PDF ได้ด้วย
+- แก้แล้ว: สั่งแก้คลิปที่ทำเสร็จแล้วในแชตไม่ได้ ขึ้นว่า "(400) Provider returned error" เมื่อใช้โมเดลแก้คลิปที่โปรแกรมตั้งมาให้ เกิดกับคลิปสอนตั้งแต่รุ่น 0.10.0 และคลิปโปรโมตตั้งแต่รุ่น 0.12.0
 
 ### ใหม่ในรุ่น 0.13.0
 

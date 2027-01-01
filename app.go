@@ -20,6 +20,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"sync/atomic"
 	"time"
 
 	"github.com/wailsapp/wails/v2/pkg/options"
@@ -50,7 +51,8 @@ type App struct {
 	rec     recorder
 	ai      ai
 	kb      kbClient
-	back    string // ไฟล์สำรองที่ผู้ใช้เลือกไว้ รอยืนยันก่อนกู้
+	queue   atomic.Int32 // ไฟล์ที่ยังเหลือในคิวส่งออกของหน้าจอ
+	back    string       // ไฟล์สำรองที่ผู้ใช้เลือกไว้ รอยืนยันก่อนกู้
 	exit    int
 	result  string
 }
@@ -168,12 +170,12 @@ func (a *App) route(w http.ResponseWriter, r *http.Request, p string) (any, erro
 		w.Header().Set("Content-Type", "application/octet-stream")
 		w.Write(b)
 		return nil, nil
-	case "x/cal", "x/srt":
+	case "x/cal", "x/srt", "x/pdf":
 		f := q.Get("path")
-		if ext := map[string]string{"x/cal": ".ics", "x/srt": ".srt"}[p]; strings.ToLower(filepath.Ext(f)) != ext {
+		if ext := map[string]string{"x/cal": ".ics", "x/srt": ".srt", "x/pdf": ".pdf"}[p]; strings.ToLower(filepath.Ext(f)) != ext {
 			return nil, bad("ชื่อไฟล์ต้องลงท้ายด้วย %s", ext)
 		}
-		return obj{}, writeUser(f, io.LimitReader(r.Body, 1<<20))
+		return obj{}, writeUser(f, r.Body)
 	case "have":
 		// วิดีโอที่ส่งออกไว้ไฟล์ไหนยังอยู่ ผู้ใช้อาจย้ายหรือลบไปแล้ว
 		var in, out []string
@@ -232,7 +234,11 @@ func (a *App) route(w http.ResponseWriter, r *http.Request, p string) (any, erro
 		return a.openProject(f)
 	case "spend":
 		return a.spendRoute(r)
-	case "memory", "brands", "plans", "pieces", "series":
+	case "queue":
+		n, _ := strconv.Atoi(q.Get("n"))
+		a.queue.Store(int32(n))
+		return obj{}, nil
+	case "memory", "brands", "plans", "pieces", "series", "pace":
 		// ความจำของ AI ชุดแบรนด์ แผนโพสต์ คลังภาพ และชุดคลิปหลายตอน หน้าจอเป็นผู้อ่านและเขียนทั้งก้อน
 		f := a.dir(p + ".json")
 		if r.Method == http.MethodPost {
@@ -314,6 +320,10 @@ func (a *App) route(w http.ResponseWriter, r *http.Request, p string) (any, erro
 		}
 		if q.Get("k") == "srt" {
 			f, err := a.ask("srt", q.Get("name")+".srt", ".srt")
+			return obj{"path": f}, err
+		}
+		if q.Get("k") == "pdf" {
+			f, err := a.ask("pdf", q.Get("name")+".pdf", ".pdf")
 			return obj{"path": f}, err
 		}
 		if q.Get("k") == "svg" {
@@ -411,6 +421,9 @@ func (a *App) ask(kind, name, ext string) (string, error) {
 	}
 	if kind == "srt" {
 		proj = wr.FileFilter{DisplayName: tr("ไฟล์ซับ (*.srt)"), Pattern: "*.srt"}
+	}
+	if kind == "pdf" {
+		proj = wr.FileFilter{DisplayName: tr("เอกสาร PDF (*.pdf)"), Pattern: "*.pdf"}
 	}
 	if kind == "svg" {
 		proj = wr.FileFilter{DisplayName: tr("ภาพ SVG (*.svg)"), Pattern: "*.svg"}
@@ -840,4 +853,14 @@ func tail(b []byte) string {
 		s = s[len(s)-300:]
 	}
 	return strings.ToValidUTF8(s, "")
+}
+
+// keepOpen ถามก่อนปิดโปรแกรมระหว่างที่คิวส่งออกยังทำไม่เสร็จ คืน true เมื่อผู้ใช้ไม่ปิด
+func (a *App) keepOpen(ctx context.Context) bool {
+	n := a.queue.Load()
+	if n < 1 || a.job != nil {
+		return false
+	}
+	r, err := wr.MessageDialog(ctx, wr.MessageDialogOptions{Type: wr.QuestionDialog, Title: tr("คิวส่งออกยังไม่เสร็จ"), Message: fmt.Sprintf(tr("เหลืออีก %d ไฟล์ ปิดโปรแกรมแล้วไฟล์ที่เหลือจะไม่ถูกทำ ปิดเลยไหม"), n), DefaultButton: "No"})
+	return err == nil && r != "Yes"
 }

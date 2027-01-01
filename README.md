@@ -35,6 +35,8 @@ Choose *Explainer, fully animated* on the first page and type what you want to t
 - **Picture library.** In the diagram window, press *Save all to picture library* and use the same pictures in other clips. Their main and accent colors change to match the new clip. AI looks in the library first when it plans an explainer, so you don't pay to draw the same thing twice. You can add your own SVG and picture files on the *Pictures* page.
 - **Fact check.** *Check facts* makes AI read every line again. It lists what is wrong, misleading or uncertain, with new text you can accept or ignore. Add up to two links you trust and it compares the clip with those pages. A quote is shown only if it really appears on the page. AI can still miss mistakes.
 - **Sounds.** New explainers have quiet sounds when pictures appear and arrows arrive. Turn them off in the *Whole clip* tab.
+- **Closing question.** *Closing question* in the *Whole clip* tab lets AI write questions from what the clip taught. Pick one and the app adds a question scene with a countdown and an answer scene after it. Edit either one and the other follows. Check the answer before you post.
+- **PDF handout.** *PDF handout* in the same tab saves the diagrams, charts and narration as A4 pages, with the answers at the end. It needs no AI. The pages are pictures with searchable text over them.
 - **Layouts.** Besides the usual flow, a diagram can be a timeline, a cycle or stacked layers. AI picks one, and you can change it in the *This scene* tab.
 - **Code.** A code scene shows up to 4,000 characters of code and highlights the lines being explained. Long code scrolls by itself.
 - **Without AI.** *Build a diagram yourself* starts with three empty parts. Add your own SVG or picture to each.
@@ -52,6 +54,7 @@ Press *Add a document* and choose an `.xlsx`, `.csv` or `.tsv` file, or press *U
 
 - **The numbers stay true.** They are read from the file. AI only says which columns to use, so it cannot change a value. If you edit a value by hand, the chart is no longer linked to the table.
 - **It follows the voice.** When the narration says a label that is in the chart, that bar, point or slice is highlighted.
+- **New numbers.** *Replace with a new file* in the *Whole clip* tab, or a file with the same name, updates every chart that uses the table. Columns are matched by their headings and rows by their labels. The app then lists the scenes whose text or narration still has old numbers, and AI can update only those. It can't find old figures that are spelled out in words, so read the clip once more.
 - **Limits.** A clip can have up to 3 tables of 100 rows. Bars show the 8 highest values, lines the last 24 rows, and a pie adds the small ones up as *Other*. Rows named *Total* are left out.
 
 ## Length, language and voice
@@ -68,6 +71,7 @@ Press *Add a document* and choose an `.xlsx`, `.csv` or `.tsv` file, or press *U
 
 - **Brands.** Save a name, logo, colors, font, contact details, voice and the facts AI should know. Pick the brand when you start a clip. Editing a brand later does not change finished clips.
 - **Sizes.** Export landscape 1920×1080, portrait 1080×1920, 4:5 1080×1350 and square 1080×1080 in one go.
+- **Export queue.** *Add to queue* in the export window makes the files in the background, one at a time, while you edit other clips. In *Projects*, select several clips and press *Export selected*. Each file uses the clip as it was when you added it. Closing the app stops the files that are left, and it asks first.
 - **Short clips.** *Short clip from this one* in the *Whole clip* tab lists every part of the clip with its length. Tick the ones you want, or let AI suggest versions with an opening headline. Diagram and code scenes can be cut between steps, and other scenes are used whole. Only a new opening line costs money to voice.
 - **Check before export.** The export window measures every scene at phone size and lists what to look at first. *Check the clip before export* in the *Whole clip* tab shows the same list. The check can't judge taste, and it can't read text inside your pictures.
 - **Openings.** Keep up to six first scenes for one clip, written by AI or drafted without it, and export them all to see which one works.
@@ -137,6 +141,7 @@ node tests/teach.mjs dist/admovio-dev
 node tests/tools.mjs dist/admovio-dev
 node tests/studio.mjs dist/admovio-dev
 node tests/polish.mjs dist/admovio-dev
+node tests/extra.mjs dist/admovio-dev
 node tests/site.mjs dist/site
 ```
 
@@ -165,6 +170,9 @@ Release: change `version` in `main.go` and the text in `.github/release.md`, com
 | `ui/short.js` | Short clips from a long one |
 | `ui/table.js` | Charts from a table |
 | `ui/check.js` | The check before export |
+| `ui/quiz.js` | The closing question and its answer |
+| `ui/handout.js` | The PDF handout |
+| `ui/queue.js` | The export queue |
 | `ui/say.js` `ui/words.js` | Pronunciation and the second voice, and the list of Thai words |
 | `ui/shelf.js` | The picture library |
 | `ui/fit.js` | Keeping a clip to the length the user chose |

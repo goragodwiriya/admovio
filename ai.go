@@ -9,6 +9,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"mime"
 	"net/http"
@@ -58,6 +59,7 @@ type ai struct {
 var (
 	errStop   = errors.New("stop")
 	errSlow   = bad("AI ตอบช้าเกินไป ลองอีกครั้ง")
+	errShape  = bad("โมเดลนี้รับแบบคำตอบของโปรแกรมไม่ได้ เลือกโมเดลอื่นในหน้าตั้งค่า")
 	chatWait  = 6 * time.Minute // คลิปสอนยาวสามนาทีตอบยาวกว่าคลิปสั้นมาก
 	voiceWait = 2 * time.Minute
 )
@@ -224,8 +226,16 @@ func (a *App) call(ctx context.Context, path string, body any) (*http.Response, 
 		return r, nil
 	}
 	defer r.Body.Close()
-	var e struct{ Error struct{ Message string } }
+	var e struct {
+		Error struct {
+			Message  string
+			Metadata struct{ Raw any }
+		}
+	}
 	json.NewDecoder(io.LimitReader(r.Body, 1<<16)).Decode(&e)
+	if raw := fmt.Sprint(e.Error.Message, e.Error.Metadata.Raw); r.StatusCode == 400 && (strings.Contains(raw, "grammar") || strings.Contains(raw, "schema")) {
+		return nil, errShape
+	}
 	return nil, httpErr(r.StatusCode, e.Error.Message)
 }
 
@@ -265,19 +275,29 @@ func (a *App) chat(body io.Reader) (any, error) {
 		return nil, err
 	}
 	s := a.load()
-	model := s.Edit
+	model, limit := s.Edit, min(max(in.Max, 500), 16000)
 	if in.Kind == "draft" || in.Kind == "draw" {
 		model = s.Draft
+	} else {
+		// โมเดลแก้คิดก่อนตอบ และโทเค็นที่ใช้คิดนับรวมในเพดาน งานสั้นยังใช้คิดได้หลายพัน
+		limit += 8000
 	}
 	ctx, done := a.begin(chatWait)
 	defer done()
-	r, err := a.call(ctx, "/chat/completions", obj{
-		"model": model, "max_tokens": min(max(in.Max, 500), 16000),
+	req := obj{
+		"model": model, "max_tokens": limit,
 		"messages":        []obj{{"role": "system", "content": in.System}, {"role": "user", "content": in.User}},
 		"response_format": obj{"type": "json_schema", "json_schema": obj{"name": "plan", "strict": true, "schema": in.Schema}},
 		"provider":        obj{"require_parameters": true},
 		"usage":           obj{"include": true},
-	})
+	}
+	r, err := a.call(ctx, "/chat/completions", req)
+	if err == errShape && model != s.Draft {
+		// โมเดลแก้รับแบบคำตอบนี้ไม่ได้ ให้โมเดลร่างทำแทน ดีกว่าให้ผู้ใช้แก้คลิปไม่ได้
+		model = s.Draft
+		req["model"] = model
+		r, err = a.call(ctx, "/chat/completions", req)
+	}
 	if err == errStop || err == errSlow {
 		return lost(ctx, err, ""), nil
 	}

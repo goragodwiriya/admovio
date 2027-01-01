@@ -16,7 +16,7 @@ import (
 	"github.com/wailsapp/wails/v2/pkg/options/windows"
 )
 
-var version = "0.13.0"
+var version = "0.14.0"
 
 //go:embed all:ui
 var embedded embed.FS
@@ -83,6 +83,7 @@ func main() {
 		AssetServer:      &assetserver.Options{Assets: ui, Handler: app},
 		BackgroundColour: &options.RGBA{R: 255, G: 255, B: 255, A: 255},
 		OnStartup:        func(ctx context.Context) { app.ctx = ctx },
+		OnBeforeClose:    app.keepOpen,
 		OnShutdown: func(context.Context) {
 			app.enc.cancel()
 			app.kb.close()
