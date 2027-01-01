@@ -2,6 +2,17 @@
 
 Admovio makes short promo videos for people who don't edit video. Tell AI what clip you want, or pick one of 32 templates and type your own words. You get an MP4 in landscape, portrait, 4:5 or square.
 
+## New in 0.11.0
+
+- **Clips that fit the length you asked for.** When a clip runs over, the app says by how much. Press *Fit to length* and AI shortens only the longest scenes and voices only those again. In a real test, a 108-second clip came down to 89 seconds for a 90-second target, for under 1 baht.
+- **Translate a clip.** Turn a Thai clip into English, or the other way round. Titles, labels, subtitles and narration are translated into a new project that uses the same pictures. Your original stays as it is.
+- **Subtitle files.** Save subtitles as `.srt` and upload them with your video on YouTube or Facebook. No AI needed.
+- **Picture library.** Keep the pictures AI drew and use them in other clips. Their colors follow the new clip. For explainers, AI looks there first, so the same thing is not drawn and paid for twice.
+- **Fact check.** AI reads an explainer again, points out what is wrong or uncertain and suggests new text. Add links you trust and it compares the clip with them. You decide on each point.
+- **Quiet sounds** when pictures appear and arrows arrive in new explainers. Turn them off in the *Whole clip* tab.
+- **Explainers in the week plan.** Each topic can be a promo or an explainer.
+- **Explainers from Kit and other AI assistants.** They can now ask for an explainer, with their own SVG pictures or ones from your library.
+
 ## New in 0.10.0
 
 - **Animated explainers.** Choose *Explainer, fully animated* and say what you want to teach. AI plans the lesson, draws one set of moving pictures for the whole clip, and shows them step by step with the narration: what sends what to where, and which part is being talked about. You need no pictures or videos of your own.
@@ -73,6 +84,17 @@ This is an early version. On Windows it passes automated tests but has had littl
 **[หน้าแนะนำ มีคลิปให้ลองทำในหน้าเว็บ](https://goragodwiriya.github.io/admovio/)**
 
 Admovio เป็นโปรแกรมทำวิดีโอสั้นสำหรับคนที่ตัดต่อไม่เป็น เล่าให้ AI ฟังว่าอยากได้คลิปอะไร หรือเลือกจาก 32 แม่แบบแล้วใส่ข้อความเอง ได้ไฟล์ MP4 แนวนอน แนวตั้ง 4:5 หรือจัตุรัส
+
+### ใหม่ในรุ่น 0.11.0
+
+- **คลิปยาวพอดีกับที่ตั้งไว้** ถ้าคลิปยาวเกิน โปรแกรมบอกว่าเกินเท่าไร กด *ย่อให้พอดี* แล้ว AI ย่อบทเฉพาะฉากที่ยาวที่สุดและพากย์ใหม่เฉพาะฉากนั้น ลองจริงกับคลิปยาว 108 วินาทีที่ตั้งไว้ 90 ได้ 89 วินาที ราคาไม่ถึง 1 บาท
+- **แปลทั้งคลิป** จากไทยเป็นอังกฤษหรืออังกฤษเป็นไทย หัวข้อ ป้าย ซับ และบทพากย์ถูกแปลทั้งหมดเป็นโปรเจ็คใหม่ที่ใช้ภาพชุดเดิม คลิปต้นฉบับไม่เปลี่ยน
+- **ไฟล์ซับ** บันทึกซับเป็น `.srt` ไปอัปโหลดคู่กับวิดีโอใน YouTube หรือ Facebook ไม่ใช้ AI
+- **คลังภาพ** เก็บภาพที่ AI วาดแล้วไว้ใช้กับคลิปอื่น สีเปลี่ยนตามคลิปให้เอง ตอนทำคลิปสอน AI เลือกจากคลังก่อน จึงไม่ต้องจ่ายค่าวาดของเดิมซ้ำ
+- **ตรวจข้อเท็จจริง** AI อ่านคลิปสอนทวนอีกรอบ ชี้ข้อที่ผิดหรือไม่แน่ใจพร้อมข้อความใหม่ให้เลือก ใส่ลิงก์ที่เชื่อถือได้ให้เทียบก็ได้ คุณตัดสินเองทีละข้อ
+- **เสียงเบา ๆ** ตอนภาพโผล่และลูกศรไปถึงในคลิปสอนที่ทำใหม่ ปิดได้ในแท็บ *ทั้งคลิป*
+- **แผนโพสต์มีคลิปสอนได้** เลือกได้ทีละหัวข้อว่าจะเป็นคลิปโปรโมตหรือคลิปสอน
+- **Kit และผู้ช่วย AI อื่นสั่งคลิปสอนได้** ใช้ภาพ SVG ที่ผู้ช่วยเขียนมาหรือภาพในคลังของคุณ
 
 ### ใหม่ในรุ่น 0.10.0
 

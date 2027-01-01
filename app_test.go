@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"encoding/binary"
 	"encoding/json"
+	"fmt"
 	"math"
 	"net/http"
 	"net/http/httptest"
@@ -176,11 +177,15 @@ func TestMCPNames(t *testing.T) {
 		for _, m := range regexp.MustCompile(`(?m)^([a-z]+):\{`).FindAllStringSubmatch(s, -1) {
 			have = append(have, m[1])
 		}
-		var p map[string]struct{ Enum []string }
+		var p map[string]struct{ Enum []any }
 		if err := json.Unmarshal([]byte("{"+videoProps+"}"), &p); err != nil {
 			t.Fatal(err)
 		}
-		if !slices.Equal(have, p[c.prop].Enum) {
+		var got []string
+		for _, v := range p[c.prop].Enum {
+			got = append(got, fmt.Sprint(v))
+		}
+		if !slices.Equal(have, got) {
 			t.Errorf("%s ในโปรแกรม %v\nใน mcp.go %v", c.prop, have, p[c.prop].Enum)
 		}
 	}

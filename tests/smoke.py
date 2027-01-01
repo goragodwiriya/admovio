@@ -60,6 +60,22 @@ assert not r.get("isError"), r
 (out / "brand.jpg").write_bytes(base64.b64decode(r["content"][0]["data"]))
 r = call("tools/call", name="preview_video", arguments=dict(name="x", brand="ไม่มี", scenes=video["scenes"]))
 assert r.get("isError") and "ร้านทดสอบ" in r["content"][0]["text"], r
+# คลิปสอน: ชิ้นส่วนเป็น SVG ในคำขอและไฟล์ รหัสชิ้นที่ผิดต้องบอกกลับ และได้ไฟล์ซับ
+svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect x="30" y="30" width="140" height="140" rx="20" fill="#0b7285"><animate attributeName="opacity" values="1;.5;1" dur="1s" repeatCount="indefinite"/></rect></svg>'
+teach = dict(name="nginx", kind="teach", about="nginx รับคำขออย่างไร", length=15, direction="h", parts=[
+    dict(id="web", label="เบราว์เซอร์", col=1, row=1, svg=svg), dict(id="srv", label="nginx", col=2, row=1, media=str(pathlib.Path(__file__).with_name("laisen.svg").resolve()))], scenes=[
+    dict(type="hook", title="ใครตอบเรา", voice="กดเข้าเว็บแล้วใครเป็นคนตอบ", sec=3),
+    dict(type="board", title="ด่านหน้า", beats=[dict(say="เบราว์เซอร์ส่งคำขอออกไป", show=["web"]), dict(say="nginx เป็นคนรับ", show=["web", "srv"], focus=["srv"], flow=[{"from": "web", "to": "srv", "label": "ขอหน้าเว็บ"}])])])
+r = call("tools/call", name="preview_video", arguments=teach)
+assert not r.get("isError"), r
+(out / "teach.jpg").write_bytes(base64.b64decode(r["content"][0]["data"]))
+r = call("tools/call", name="preview_video", arguments=dict(teach, scenes=[dict(type="board", title="x", beats=[dict(say="x", show=["ngnix"])])]))
+assert r.get("isError") and "ngnix" in r["content"][0]["text"] and "web, srv" in r["content"][0]["text"], r
+r = call("tools/call", name="create_video", arguments=dict(teach, output=str(out / "คลิปสอน.mp4"), subtitle_file=True, overwrite=True))
+print(r["content"][0]["text"])
+assert not r.get("isError") and (out / "คลิปสอน.mp4").stat().st_size > 30000, r
+srt = (out / "คลิปสอน.srt").read_text(encoding="utf-8")
+assert srt.startswith("1\n00:00:0") and "nginx เป็นคนรับ" in srt, srt
 for d in "hvps":
     f = out / f"คลิป {d}.mp4"
     r = call("tools/call", name="create_video", arguments=dict(video, direction=d, output=str(f), overwrite=True))

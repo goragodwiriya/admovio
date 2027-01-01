@@ -23,7 +23,7 @@ Every clip is saved on its own as a project. Open one from *Projects* to change 
 
 *AI spending log* on the same page shows the cost by month and by brand, deleted projects included. You can set a monthly limit there.
 
-To move one clip to another computer, save it as an `.admovio` file. To move everything, or to be safe if the computer breaks, use *Back up* on the same page. It puts all projects, brands, AI memory, post plans and the spending log in one file. Restoring adds them to what is already there. If a project was changed on both sides, the newer one is used and the other goes to *Trash*. The backup has no AI key and no exported MP4 files.
+To move one clip to another computer, save it as an `.admovio` file. To move everything, or to be safe if the computer breaks, use *Back up* on the same page. It puts all projects, brands, the picture library, AI memory, post plans and the spending log in one file. Restoring adds them to what is already there. If a project was changed on both sides, the newer one is used and the other goes to *Trash*. The backup has no AI key and no exported MP4 files.
 
 ## Animated explainers
 
@@ -32,7 +32,15 @@ Choose *Explainer, fully animated* on the first page and type what you want to t
 - **One set of parts for the whole clip.** Each part is an SVG with its own movement. Change a part once, in *Edit the diagram and SVG files*, and every scene that uses it follows.
 - **Steps.** A diagram scene has up to eight steps. Each one has its narration, the parts on screen, the arrows that run between them, and a callout. Steps follow the recorded narration. Edit them by hand or in the chat.
 - **Keep and edit the SVG.** Save one part, or the whole diagram in one file. Edit it in Inkscape, [Laisen](https://goragodwiriya.github.io/laisen/) or another editor and bring it back. Keep the group IDs that start with `part-`, which tell the app what each part is. Scripts and links to outside files are removed.
+- **Picture library.** In the diagram window, press *Save all to picture library* and use the same pictures in other clips. Their main and accent colors change to match the new clip. AI looks in the library first when it plans an explainer, so you don't pay to draw the same thing twice. You can add your own SVG and picture files on the *Pictures* page.
+- **Fact check.** *Check facts* makes AI read every line again. It lists what is wrong, misleading or uncertain, with new text you can accept or ignore. Add up to two links you trust and it compares the clip with those pages. A quote is shown only if it really appears on the page. AI can still miss mistakes.
+- **Sounds.** New explainers have quiet sounds when pictures appear and arrows arrive. Turn them off in the *Whole clip* tab.
 - **Without AI.** *Build a diagram yourself* starts with three empty parts. Add your own SVG or picture to each.
+
+## Length and language
+
+- **Fit to length.** If a clip runs more than a few seconds over the length you chose, the app says so. *Fit to length* first cuts silence, then AI shortens the longest scenes and only those are voiced again. Sound you recorded yourself is never replaced. One undo brings everything back.
+- **Translate.** *Translate* in the *Whole clip* tab makes a Thai clip English, or an English clip Thai, as a new project. Titles, labels, subtitles and narration are translated. The pictures stay the same, so text inside a screenshot or a photo is not translated.
 
 ## Brands, sizes and batches
 
@@ -40,7 +48,7 @@ Choose *Explainer, fully animated* on the first page and type what you want to t
 - **Sizes.** Export landscape 1920×1080, portrait 1080×1920, 4:5 1080×1350 and square 1080×1080 in one go.
 - **Openings.** Keep up to six first scenes for one clip, written by AI or drafted without it, and export them all to see which one works.
 - **Results.** After you post, enter the views each opening got on TikTok, Facebook, Instagram or YouTube (*Record views* in the *Whole clip* tab). AI remembers what worked and uses it for the next clip.
-- **Week plan.** In *Post plan*, pick a brand and AI suggests 5 to 7 topics with an opening line and points to cover. Edit them, add your own, then have the clips made one after another.
+- **Week plan.** In *Post plan*, pick a brand and AI suggests 5 to 7 topics with an opening line and points to cover. Each topic can be a promo or an animated explainer. Edit them, add your own, then have the clips made one after another.
 - **Posting days.** On the day a topic is due, the first page shows it with the video file and captions ready to copy. Mark it as posted or skip it. *Send to calendar* saves the plan as an `.ics` file that Google Calendar, Outlook and Apple Calendar can import. Admovio has no access to your calendar, so import the file again if you change the plan.
 - **Captions.** AI writes a caption and hashtags for Facebook, Instagram, TikTok, YouTube and LINE. You edit and copy them.
 - **Batches.** Make a clip for one product, then add a table (`.xlsx`, `.csv` or pasted cells). Row 1 holds the headings and row 2 is the product already in the clip. The app finds those words in the clip and swaps in every other row, pictures included. You can also type `{heading}` anywhere in the clip. Each row becomes an MP4 and a project, up to 100 rows.
@@ -50,6 +58,7 @@ Choose *Explainer, fully animated* on the first page and type what you want to t
 - **Your own video.** Add a screen recording or a phone video of any length up to 8 GB. If it is longer than 30 seconds, you choose the part to use, and can take several parts from one file. Only those parts are kept. They keep their own sound, which you can make louder, quieter or silent in each scene. It gets quieter while narration speaks.
 - **Subtitles from speech.** *Make subtitles from speech* turns what is said in a video into subtitles that follow it. Listen to each line and correct what AI misheard. It costs less than 0.1 baht for 30 seconds.
 - **Subtitles from the script.** Show the narration as subtitles, or as large words with the one being spoken in color. The timing comes from the pauses in the real sound, so a word can be slightly early or late.
+- **Subtitle files.** *Save subtitles as .srt* makes a file you can upload with the video on YouTube or Facebook, without AI. The file name ends in `.th_TH.srt` or `.en_US.srt`, which is how Facebook reads the language.
 
 ## Web pages and memory
 
@@ -63,6 +72,7 @@ Choose *Explainer, fully animated* on the first page and type what you want to t
 - When you use AI, your story, the script and the words in the scenes go to OpenRouter and the model provider. Pictures you attach in the chat are reduced and sent too, unless you untick *Show my pictures to AI*.
 - The sound of a video goes to OpenRouter to be turned into text when you press *Make subtitles from speech*. In the chat it also happens for videos you attach. The box then reads *Send pictures and video sound to AI*, and no sound is sent if you untick it.
 - What the AI remembers about the topic, the text and pictures of a web page you link to, and what it finds in your knowledge base are sent the same way.
+- A fact check also sends the text of the pages you link to for it. The names of the pictures in your library are sent when AI plans an explainer.
 - The facts you save with a brand are sent when a clip or post plan of that brand uses AI. A plan also sends the titles of that brand's earlier clips.
 - Without AI, nothing leaves your computer, with two exceptions: the app opens a web page when you ask for pictures of it, and once a day it asks GitHub for the latest version. That request carries none of your data, and you can turn it off by clicking the version number at the bottom left. Videos are always made on your computer.
 - The key is kept in your user settings folder: encrypted for your account on Windows, in a file only you can read on Linux.
@@ -70,7 +80,7 @@ Choose *Explainer, fully animated* on the first page and type what you want to t
 
 ## Let an AI assistant make clips
 
-`admovio mcp` is an MCP server over stdio with the tools `preview_video`, `create_video` and `read_project`. Give `brand` the name of a saved brand to use its look, `media_start` to begin partway through a long video, and `subtitle_words` for word-by-word subtitles. Videos are silent unless you set `media_sound`, and `ai_subtitles` makes subtitles from what is said in them, which uses AI. Admovio draws in a hidden window, so you need to be logged in to the desktop. On a Linux computer without a screen, install `xvfb`.
+`admovio mcp` is an MCP server over stdio with the tools `preview_video`, `create_video` and `read_project`. Give `brand` the name of a saved brand to use its look, `media_start` to begin partway through a long video, and `subtitle_words` for word-by-word subtitles. Videos are silent unless you set `media_sound`, and `ai_subtitles` makes subtitles from what is said in them, which uses AI. Set `kind` to `teach` for an animated explainer: list the pictures in `parts`, as SVG text, a file, or the name of a picture in the user's library, and show them step by step in scenes of type `board`. `ai_draw` lets Admovio's AI draw the parts that have no picture, and `subtitle_file` also saves an `.srt`. Admovio draws in a hidden window, so you need to be logged in to the desktop. On a Linux computer without a screen, install `xvfb`.
 
 ```json
 {"mcpServers": {"admovio": {"command": "/usr/bin/admovio", "args": ["mcp"]}}}
@@ -99,6 +109,7 @@ node tests/more.mjs dist/admovio-dev
 node tests/manage.mjs dist/admovio-dev
 node tests/daily.mjs dist/admovio-dev
 node tests/teach.mjs dist/admovio-dev
+node tests/tools.mjs dist/admovio-dev
 node tests/site.mjs dist/site
 ```
 
@@ -117,6 +128,11 @@ Release: change `version` in `main.go` and the text in `.github/release.md`, com
 | `ui/library.js` `projects.go` | The project library, the trash and real AI cost |
 | `ui/spend.js` `spend.go` | The AI spending log and the monthly limit |
 | `ui/board.js` | Diagram scenes of explainer clips, and saving them as SVG |
+| `ui/shelf.js` | The picture library |
+| `ui/fit.js` | Keeping a clip to the length the user chose |
+| `ui/text.js` | Translating a clip, and `.srt` files |
+| `ui/fact.js` | The fact check |
+| `ui/sfx.js` | Quiet sounds in diagram scenes |
 | `ui/plan.js` | The week plan |
 | `ui/day.js` `backup.go` | Posting days, the calendar file, and backup |
 | `ui/hear.js` | Subtitles from speech |

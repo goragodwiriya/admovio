@@ -14,7 +14,7 @@ import (
 	"time"
 )
 
-// สำรองทั้งหมดเป็น zip ไฟล์เดียว: โปรเจ็ค ถังขยะ แบรนด์ ความจำ แผนโพสต์ สมุดค่าใช้จ่าย และสื่อที่งานเหล่านั้นใช้
+// สำรองทั้งหมดเป็น zip ไฟล์เดียว: โปรเจ็ค ถังขยะ แบรนด์ คลังภาพ ความจำ แผนโพสต์ สมุดค่าใช้จ่าย และสื่อที่งานเหล่านั้นใช้
 // ไม่มี settings.json จึงไม่มีคีย์ AI และรหัสของ kb ติดไป กู้คืนเป็นการรวมเข้ากับของในเครื่อง ไม่ลบอะไร
 const (
 	backupApp  = "admovio-backup"
@@ -23,7 +23,7 @@ const (
 	backupHead = "backup.json"
 )
 
-var backupFiles = []string{"brands.json", "memory.json", "plans.json", "spend.jsonl"}
+var backupFiles = []string{"brands.json", "memory.json", "plans.json", "pieces.json", "spend.jsonl"}
 
 func (a *App) backupRoute(p string, q url.Values) (any, error) {
 	switch p {
@@ -274,7 +274,7 @@ func (a *App) restoreAll(path string) (any, error) {
 	brands, plans := 0, 0
 	for n, f := range b.files {
 		in, err := readZip(f, maxJSON)
-		if err == nil && n == "brands.json" {
+		if err == nil && (n == "brands.json" || n == "pieces.json") {
 			in, err = a.takeAssets(in, b.media, media)
 		}
 		if err != nil {
@@ -347,7 +347,7 @@ func mergeLines(old, in []byte) []byte {
 	return out
 }
 
-// mergeList รวมรายการ list ของแบรนด์ ความจำ และแผนโพสต์ ของในเครื่องมาก่อนเสมอ
+// mergeList รวมรายการ list ของแบรนด์ ความจำ คลังภาพ และแผนโพสต์ ของในเครื่องมาก่อนเสมอ
 // แผนของแบรนด์เดียวกันที่เริ่มวันเดียวกันรวมหัวข้อเข้าด้วยกัน ถ้าคนละสัปดาห์ แผนในเครื่องที่ยังมีหัวข้อค้างอยู่ต่อ
 // แล้วนับแผนในไฟล์สำรองที่ไม่ได้ใช้ใน plans แผนในเครื่องที่ทำครบแล้วเปลี่ยนเป็นแผนที่ใหม่กว่าได้
 func mergeList(name string, old, in []byte, brands, plans *int) ([]byte, error) {
@@ -360,7 +360,7 @@ func mergeList(name string, old, in []byte, brands, plans *int) ([]byte, error) 
 	}
 	lx, _ := x["list"].([]any)
 	ly, _ := y["list"].([]any)
-	key := map[string]string{"brands.json": "id", "memory.json": "t", "plans.json": "b"}[name]
+	key := map[string]string{"brands.json": "id", "memory.json": "t", "plans.json": "b", "pieces.json": "asset"}[name]
 	get := func(v any, k string) string { m, _ := v.(map[string]any); s, _ := m[k].(string); return s }
 	at := map[string]int{}
 	for i, v := range lx {
@@ -414,7 +414,7 @@ func mergeList(name string, old, in []byte, brands, plans *int) ([]byte, error) 
 		lx = []any{}
 	}
 	x["list"] = lx
-	if ay, ok := y["assets"].(map[string]any); ok { // โลโก้และฟอนต์ของแบรนด์
+	if ay, ok := y["assets"].(map[string]any); ok { // โลโก้และฟอนต์ของแบรนด์ และภาพในคลังภาพ
 		ax, _ := x["assets"].(map[string]any)
 		if ax == nil {
 			ax = map[string]any{}

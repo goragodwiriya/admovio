@@ -168,10 +168,10 @@ func (a *App) route(w http.ResponseWriter, r *http.Request, p string) (any, erro
 		w.Header().Set("Content-Type", "application/octet-stream")
 		w.Write(b)
 		return nil, nil
-	case "x/cal":
+	case "x/cal", "x/srt":
 		f := q.Get("path")
-		if strings.ToLower(filepath.Ext(f)) != ".ics" {
-			return nil, bad("ชื่อไฟล์ปฏิทินไม่ถูกต้อง")
+		if ext := map[string]string{"x/cal": ".ics", "x/srt": ".srt"}[p]; strings.ToLower(filepath.Ext(f)) != ext {
+			return nil, bad("ชื่อไฟล์ต้องลงท้ายด้วย %s", ext)
 		}
 		return obj{}, writeUser(f, io.LimitReader(r.Body, 1<<20))
 	case "have":
@@ -232,8 +232,8 @@ func (a *App) route(w http.ResponseWriter, r *http.Request, p string) (any, erro
 		return a.openProject(f)
 	case "spend":
 		return a.spendRoute(r)
-	case "memory", "brands", "plans":
-		// ความจำของ AI ชุดแบรนด์ และแผนโพสต์ หน้าจอเป็นผู้อ่านและเขียนทั้งก้อน
+	case "memory", "brands", "plans", "pieces":
+		// ความจำของ AI ชุดแบรนด์ แผนโพสต์ และคลังภาพ หน้าจอเป็นผู้อ่านและเขียนทั้งก้อน
 		f := a.dir(p + ".json")
 		if r.Method == http.MethodPost {
 			b, err := io.ReadAll(io.LimitReader(r.Body, 1<<20))
@@ -301,6 +301,10 @@ func (a *App) route(w http.ResponseWriter, r *http.Request, p string) (any, erro
 		}
 		if q.Get("k") == "cal" {
 			f, err := a.ask("cal", q.Get("name")+".ics", ".ics")
+			return obj{"path": f}, err
+		}
+		if q.Get("k") == "srt" {
+			f, err := a.ask("srt", q.Get("name")+".srt", ".srt")
 			return obj{"path": f}, err
 		}
 		if q.Get("k") == "svg" {
@@ -395,6 +399,9 @@ func (a *App) ask(kind, name, ext string) (string, error) {
 	}
 	if kind == "cal" {
 		proj = wr.FileFilter{DisplayName: tr("ปฏิทิน (*.ics)"), Pattern: "*.ics"}
+	}
+	if kind == "srt" {
+		proj = wr.FileFilter{DisplayName: tr("ไฟล์ซับ (*.srt)"), Pattern: "*.srt"}
 	}
 	if kind == "svg" {
 		proj = wr.FileFilter{DisplayName: tr("ภาพ SVG (*.svg)"), Pattern: "*.svg"}
@@ -500,7 +507,7 @@ func assetFiles(doc []byte) ([]string, error) {
 	return out, nil
 }
 
-// tidy ลบภาพและเสียงในที่พักของโปรแกรมที่ไม่มีโปรเจ็คหรือแบรนด์ไหนใช้แล้วเกิน 7 วัน
+// tidy ลบภาพและเสียงในที่พักของโปรแกรมที่ไม่มีโปรเจ็ค แบรนด์ หรือคลังภาพใช้แล้วเกิน 7 วัน
 func (a *App) tidy(doc []byte) {
 	files, err := assetFiles(doc)
 	if err != nil {
@@ -725,10 +732,10 @@ func renameAssets(doc []byte, to map[string]string) ([]byte, error) {
 		}
 	}
 	keys(d["assets"])
-	brands, _ := d["list"].([]any) // ชุดแบรนด์ใน brands.json
-	for _, x := range brands {
+	list, _ := d["list"].([]any) // ชุดแบรนด์ใน brands.json และคลังภาพใน pieces.json
+	for _, x := range list {
 		m, _ := x.(map[string]any)
-		set(m, "logo", "font")
+		set(m, "logo", "font", "asset")
 	}
 	s, _ := d["S"].(map[string]any)
 	keys(s["blur"])
