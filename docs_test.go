@@ -170,3 +170,11 @@ func TestRenameCover(t *testing.T) {
 		t.Error(err)
 	}
 }
+
+// รหัสเสียงชนกับของในเครื่อง จุดตัดประโยคต้องตามเสียงไปด้วย
+func TestRenameCut(t *testing.T) {
+	b, err := renameAssets([]byte(`{"S":{"scenes":[{"snd":"aaaaaa","cut":{"id":"aaaaaa","v":"aaaaaa"}},{"snd":"cccccc"}]}}`), map[string]string{"aaaaaa": "bbbbbb"})
+	if err != nil || !strings.Contains(string(b), `"cut":{"id":"bbbbbb","v":"aaaaaa"}`) || !strings.Contains(string(b), `"snd":"bbbbbb"`) {
+		t.Fatal(string(b), err)
+	}
+}

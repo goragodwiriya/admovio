@@ -2,6 +2,14 @@
 
 Admovio makes short promo videos for people who don't edit video. Tell AI what clip you want, or pick one of 32 templates and type your own words. You get an MP4 in landscape, portrait, 4:5 or square.
 
+## New in 0.13.0
+
+- **Fix one sentence of the narration.** Play the voice part by part. When AI reads a name or a phrase wrong, voice only that part again. Everything else stays as it was, and you pay for that part only. You can go back to the old voice.
+- **Short clips from a long one.** Pick the best parts of an explainer, or let AI suggest two or three versions. You get new portrait clips of 15 to 60 seconds that reuse the pictures and the voice you already have.
+- **Charts from your table.** Add an Excel or CSV file and choose the columns for a bar, line or pie chart. The numbers come straight from the file, and AI cannot change them. The chart highlights the value the voice is talking about.
+- **A check before you export.** The app draws every scene and tells you about text too small for a phone, colors that are hard to read, text that goes by too fast, scenes with no voice, and numbers that are not in your table. It can fix the timing for you. No AI, no cost.
+- AI assistants can use tables in charts too, and get the results of the check.
+
 ## New in 0.12.0
 
 - **Clips from a document.** Add a PDF, Word, PowerPoint or text file and choose the pages to use. AI plans an explainer or a promo from them. Scanned pages are read as pictures.
@@ -96,6 +104,14 @@ This is an early version. On Windows it passes automated tests but has had littl
 **[หน้าแนะนำ มีคลิปให้ลองทำในหน้าเว็บ](https://goragodwiriya.github.io/admovio/)**
 
 Admovio เป็นโปรแกรมทำวิดีโอสั้นสำหรับคนที่ตัดต่อไม่เป็น เล่าให้ AI ฟังว่าอยากได้คลิปอะไร หรือเลือกจาก 32 แม่แบบแล้วใส่ข้อความเอง ได้ไฟล์ MP4 แนวนอน แนวตั้ง 4:5 หรือจัตุรัส
+
+### ใหม่ในรุ่น 0.13.0
+
+- **แก้เสียงพากย์ทีละประโยค** กดฟังทีละช่วง ตรงไหน AI อ่านชื่อหรือคำเพี้ยน พากย์ใหม่เฉพาะช่วงนั้น ส่วนอื่นคงเดิม จ่ายเฉพาะช่วงที่แก้ และกลับไปใช้เสียงเดิมได้
+- **คลิปสั้นจากคลิปยาว** เลือกช่วงเด่นของคลิปสอนเอง หรือให้ AI เสนอสองสามแบบ ได้คลิปแนวตั้งใหม่ยาว 15 ถึง 60 วินาที ใช้ภาพและเสียงที่มีอยู่แล้ว
+- **กราฟจากตารางของคุณ** ใส่ไฟล์ Excel หรือ CSV แล้วเลือกคอลัมน์ ได้กราฟแท่ง เส้น หรือวงกลม ตัวเลขมาจากไฟล์ตรง ๆ AI แก้ไม่ได้ กราฟเน้นค่าที่เสียงกำลังพูดถึง
+- **ตรวจคลิปก่อนส่งออก** โปรแกรมวาดทุกฉากแล้วบอกว่าตรงไหนตัวหนังสือเล็กเกินบนมือถือ สีอ่านยาก ข้อความขึ้นเร็วจนอ่านไม่ทัน ฉากไหนไม่มีเสียง และตัวเลขไหนไม่มีในตาราง เรื่องเวลากดให้แก้ได้เลย ไม่ใช้ AI ไม่เสียเงิน
+- ผู้ช่วย AI ที่สั่งงานผ่าน MCP ใช้ตารางทำกราฟได้ และได้ผลตรวจกลับไปด้วย
 
 ### ใหม่ในรุ่น 0.12.0
 

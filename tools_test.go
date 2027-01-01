@@ -3,6 +3,8 @@ package main
 import (
 	"bytes"
 	"encoding/json"
+	"net/http"
+	"net/http/httptest"
 	"net/url"
 	"os"
 	"path/filepath"
@@ -136,5 +138,53 @@ func TestMCPParts(t *testing.T) {
 	}
 	if b, _ := os.ReadFile(a.result); !strings.Contains(string(b), "ไม่มี.svg") {
 		t.Errorf("บอกผู้ช่วยว่า %q", b)
+	}
+}
+
+// พากย์ประโยคเดิมซ้ำต้องได้ไฟล์ใหม่ ไม่ใช่ไฟล์ที่จำไว้ และไม่ทับของเดิม
+func TestVoiceTake(t *testing.T) {
+	n := 0
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		n++
+		w.Header().Set("Content-Type", "audio/pcm")
+		w.Write(bytes.Repeat([]byte{byte(n), 1}, 4000))
+	}))
+	defer srv.Close()
+	t.Setenv("ADMOVIO_AI", srv.URL)
+	t.Setenv("OPENROUTER_API_KEY", "test")
+	a := testApp(t)
+	id := func(body string) string {
+		t.Helper()
+		v, err := a.voice(strings.NewReader(body))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return v.(obj)["id"].(string)
+	}
+	first, again := id(`{"Text":"สวัสดี"}`), id(`{"Text":"สวัสดี","Take":0}`)
+	one, same, two := id(`{"Text":"สวัสดี","Take":1}`), id(`{"Text":"สวัสดี","Take":1}`), id(`{"Text":"สวัสดี","Take":2}`)
+	if first != again || one == first || same != one || two == one || n != 3 {
+		t.Fatal(first, again, one, same, two, n)
+	}
+}
+
+// ตารางที่แผนของ MCP อ้างถึง หน้าจอขอได้ด้วยเลขไฟล์ ไฟล์ที่ไม่มีบอกชื่อกลับไป
+func TestJobTables(t *testing.T) {
+	d := t.TempDir()
+	csv, f := filepath.Join(d, "a.csv"), filepath.Join(d, "job")
+	os.WriteFile(csv, []byte("a,b\nx,1\n"), 0o600)
+	plan := func(p string) error {
+		b, _ := json.Marshal(obj{"Plan": obj{"name": "x", "scenes": []any{}, "tables": []string{p}}})
+		os.WriteFile(f, b, 0o600)
+		return nil
+	}
+	a := testApp(t)
+	plan(csv)
+	if err := a.readJob(f); err != nil || len(a.job.Files) != 1 || a.job.Files[0] != csv || !strings.Contains(string(a.job.Plan), `"tables":[0]`) {
+		t.Fatal(err, a.job)
+	}
+	plan(filepath.Join(d, "no.csv"))
+	if err := a.readJob(f); err == nil {
+		t.Fatal("ไฟล์ที่ไม่มีต้องไม่ผ่าน")
 	}
 }

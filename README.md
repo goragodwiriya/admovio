@@ -46,6 +46,14 @@ Choose *Explainer, fully animated* on the first page and type what you want to t
 - **Cover picture.** In the *Whole clip* tab, AI writes four headlines and draws a background, and shows the estimated price first. The app sets the headline itself, so you can edit it and it stays sharp. The background can also be your own picture, a part of your diagram or a whole scene, which needs no AI. Save it as a JPG in landscape, portrait, 4:5 or square.
 - **YouTube chapters.** *Captions and chapters* lists the time of each topic, ready to paste into the video description. YouTube needs at least three chapters of 10 seconds or more.
 
+## Charts from a table
+
+Press *Add a document* and choose an `.xlsx`, `.csv` or `.tsv` file, or press *Use numbers from a table* in a chart scene. The first row is the header. Choose the labels, the values, the rows and a bar, line or pie chart.
+
+- **The numbers stay true.** They are read from the file. AI only says which columns to use, so it cannot change a value. If you edit a value by hand, the chart is no longer linked to the table.
+- **It follows the voice.** When the narration says a label that is in the chart, that bar, point or slice is highlighted.
+- **Limits.** A clip can have up to 3 tables of 100 rows. Bars show the 8 highest values, lines the last 24 rows, and a pie adds the small ones up as *Other*. Rows named *Total* are left out.
+
 ## Length, language and voice
 
 - **Fit to length.** If a clip runs more than a few seconds over the length you chose, the app says so. *Fit to length* first cuts silence, then AI shortens the longest scenes and only those are voiced again. Sound you recorded yourself is never replaced. One undo brings everything back.
@@ -53,12 +61,15 @@ Choose *Explainer, fully animated* on the first page and type what you want to t
 
 - **Two voices.** Tick *Two voices talking* before you send and AI writes the narration as a conversation: one person asks, the other explains. You can also choose the voice of each scene yourself.
 - **Pronunciation.** In *Pronunciation and special words*, write how a name or term is said, such as nginx = engine x. Only the narration changes. The text on screen and the subtitles keep your spelling. With a brand, the list is used in its next clips too.
+- **Fix one sentence.** *Fix one sentence at a time*, under the voice of a scene, plays the narration part by part. Change the text, or write only how it should be said, and voice that part again. The app finds the pauses in the sound and replaces the part between them. Parts with no pause between them are kept together. This works for voices made by AI, not for sound you recorded.
 - **Thai line breaks.** Thai has no spaces between words, so the app uses a list of 26,000 words to avoid breaking a line inside one. Words you add to the list above are never split.
 
 ## Brands, sizes and batches
 
 - **Brands.** Save a name, logo, colors, font, contact details, voice and the facts AI should know. Pick the brand when you start a clip. Editing a brand later does not change finished clips.
 - **Sizes.** Export landscape 1920×1080, portrait 1080×1920, 4:5 1080×1350 and square 1080×1080 in one go.
+- **Short clips.** *Short clip from this one* in the *Whole clip* tab lists every part of the clip with its length. Tick the ones you want, or let AI suggest versions with an opening headline. Diagram and code scenes can be cut between steps, and other scenes are used whole. Only a new opening line costs money to voice.
+- **Check before export.** The export window measures every scene at phone size and lists what to look at first. *Check the clip before export* in the *Whole clip* tab shows the same list. The check can't judge taste, and it can't read text inside your pictures.
 - **Openings.** Keep up to six first scenes for one clip, written by AI or drafted without it, and export them all to see which one works.
 - **Results.** After you post, enter the views each opening got on TikTok, Facebook, Instagram or YouTube (*Record views* in the *Whole clip* tab). AI remembers what worked and uses it for the next clip.
 - **Week plan.** In *Post plan*, pick a brand and AI suggests 5 to 7 topics with an opening line and points to cover. Each topic can be a promo or an animated explainer. Edit them, add your own, then have the clips made one after another.
@@ -94,7 +105,7 @@ Choose *Explainer, fully animated* on the first page and type what you want to t
 
 ## Let an AI assistant make clips
 
-`admovio mcp` is an MCP server over stdio with the tools `preview_video`, `create_video` and `read_project`. Give `brand` the name of a saved brand to use its look, `media_start` to begin partway through a long video, and `subtitle_words` for word-by-word subtitles. Videos are silent unless you set `media_sound`, and `ai_subtitles` makes subtitles from what is said in them, which uses AI. Set `kind` to `teach` for an animated explainer: list the pictures in `parts`, as SVG text, a file, or the name of a picture in the user's library, and show them step by step in scenes of type `board`. `ai_draw` lets Admovio's AI draw the parts that have no picture, and `subtitle_file` also saves an `.srt`. `look` sets the layout of a diagram, and a scene of type `code` takes `code` and the `lines` to highlight. `pronounce` says how words are read, `speaker` and `second_voice` give a scene another voice, and `cover` saves a cover picture next to the video. The result also lists YouTube chapters. Admovio draws in a hidden window, so you need to be logged in to the desktop. On a Linux computer without a screen, install `xvfb`.
+`admovio mcp` is an MCP server over stdio with the tools `preview_video`, `create_video` and `read_project`. Give `brand` the name of a saved brand to use its look, `media_start` to begin partway through a long video, and `subtitle_words` for word-by-word subtitles. Videos are silent unless you set `media_sound`, and `ai_subtitles` makes subtitles from what is said in them, which uses AI. Set `kind` to `teach` for an animated explainer: list the pictures in `parts`, as SVG text, a file, or the name of a picture in the user's library, and show them step by step in scenes of type `board`. `ai_draw` lets Admovio's AI draw the parts that have no picture, and `subtitle_file` also saves an `.srt`. `look` sets the layout of a diagram, and a scene of type `code` takes `code` and the `lines` to highlight. `pronounce` says how words are read, `speaker` and `second_voice` give a scene another voice, and `cover` saves a cover picture next to the video. Scenes of type `chart` take a `shape`, and `tables` with `data` such as `T1:1:2` fills them from a spreadsheet. The result also lists YouTube chapters and what the check found. Admovio draws in a hidden window, so you need to be logged in to the desktop. On a Linux computer without a screen, install `xvfb`.
 
 ```json
 {"mcpServers": {"admovio": {"command": "/usr/bin/admovio", "args": ["mcp"]}}}
@@ -125,6 +136,7 @@ node tests/daily.mjs dist/admovio-dev
 node tests/teach.mjs dist/admovio-dev
 node tests/tools.mjs dist/admovio-dev
 node tests/studio.mjs dist/admovio-dev
+node tests/polish.mjs dist/admovio-dev
 node tests/site.mjs dist/site
 ```
 
@@ -149,6 +161,10 @@ Release: change `version` in `main.go` and the text in `.github/release.md`, com
 | `ui/doc.js` `docs.go` | Reading PDF, Word and PowerPoint files |
 | `ui/series.js` | Series of episodes |
 | `ui/cover.js` | Cover pictures |
+| `ui/line.js` | Voicing one sentence again, and cutting and joining sound |
+| `ui/short.js` | Short clips from a long one |
+| `ui/table.js` | Charts from a table |
+| `ui/check.js` | The check before export |
 | `ui/say.js` `ui/words.js` | Pronunciation and the second voice, and the list of Thai words |
 | `ui/shelf.js` | The picture library |
 | `ui/fit.js` | Keeping a clip to the length the user chose |

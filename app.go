@@ -759,6 +759,8 @@ func renameAssets(doc []byte, to map[string]string) ([]byte, error) {
 		for _, x := range scenes {
 			m, _ := x.(map[string]any)
 			set(m, "asset", "asset2", "snd")
+			cut, _ := m["cut"].(map[string]any) // จุดตัดประโยคของเสียงนั้น
+			set(cut, "id")
 		}
 	}
 	board, _ := s["board"].(map[string]any) // ชิ้นส่วนของแผนภาพในคลิปสอน

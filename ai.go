@@ -325,7 +325,11 @@ func (a *App) chat(body io.Reader) (any, error) {
 
 // voice สร้างเสียงพากย์หนึ่งฉาก บทกับเสียงเดิมใช้ไฟล์เดิม ไม่เสียเงินซ้ำ
 func (a *App) voice(body io.Reader) (any, error) {
-	var in struct{ Text, Lang, Name string } // Name คือเสียงประจำแบรนด์ ว่างไว้ใช้เสียงในตั้งค่า
+	// Name คือเสียงประจำแบรนด์ ว่างไว้ใช้เสียงในตั้งค่า Take คือครั้งที่พากย์ซ้ำ ได้เสียงใหม่แม้บทเดิม
+	var in struct {
+		Text, Lang, Name string
+		Take             int
+	}
 	if err := json.NewDecoder(io.LimitReader(body, 1<<16)).Decode(&in); err != nil {
 		return nil, err
 	}
@@ -340,7 +344,11 @@ func (a *App) voice(body io.Reader) (any, error) {
 	if in.Name = clipText(strings.TrimSpace(in.Name), 60); in.Name != "" {
 		s.Name = in.Name
 	}
-	h := sha256.Sum256([]byte(strings.Join([]string{s.Voice, s.Name, s.Tone, in.Text}, "\x00")))
+	key := []string{s.Voice, s.Name, s.Tone, in.Text}
+	if in.Take > 0 {
+		key = append(key, strconv.Itoa(in.Take))
+	}
+	h := sha256.Sum256([]byte(strings.Join(key, "\x00")))
 	id := "v" + hex.EncodeToString(h[:12])
 	f := a.dir("assets", id+".snd")
 	if b, err := os.ReadFile(f); err == nil && len(b) > 44 {
