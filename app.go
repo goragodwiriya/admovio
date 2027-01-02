@@ -259,7 +259,7 @@ func (a *App) route(w http.ResponseWriter, r *http.Request, p string) (any, erro
 			return obj{}, nil
 		}
 		return json.RawMessage(b), nil
-	case "memory", "brands", "plans", "pieces", "faces", "series", "pace", "bumps":
+	case "memory", "brands", "plans", "pieces", "faces", "series", "pace", "bumps", "tpls":
 		// ความจำของ AI ชุดแบรนด์ แผนโพสต์ คลังภาพ คนพูด ชุดคลิปหลายตอน และอินโทร/ปิดท้าย หน้าจอเป็นผู้อ่านและเขียนทั้งก้อน
 		f := a.dir(p + ".json")
 		if r.Method == http.MethodPost {
@@ -793,42 +793,57 @@ func renameAssets(doc []byte, to map[string]string) ([]byte, error) {
 			}
 		}
 	}
+	own := func(m map[string]any) { // ตัวละครของผู้ใช้เอง
+		mas, _ := m["mas"].(map[string]any)
+		o, _ := mas["own"].(map[string]any)
+		set(o, "id")
+	}
+	work := func(s map[string]any) {
+		keys(s["blur"])
+		keys(s["said"])
+		set(s, "logo", "music", "font")
+		bump, _ := s["bump"].(map[string]any) // อินโทรและปิดท้ายที่ใช้ในงานนี้
+		for _, k := range []string{"i", "o"} {
+			m, _ := bump[k].(map[string]any)
+			set(m, "logo", "art", "snd")
+		}
+		pics, _ := s["pics"].([]any)
+		for i := range pics {
+			pics[i] = name(pics[i])
+		}
+		for _, k := range []string{"scenes", "opens"} { // opens คือฉากเปิดแบบอื่น
+			scenes, _ := s[k].([]any)
+			for _, x := range scenes {
+				m, _ := x.(map[string]any)
+				set(m, "asset", "asset2", "snd")
+				cut, _ := m["cut"].(map[string]any) // จุดตัดประโยคของเสียงนั้น
+				set(cut, "id")
+				cam, _ := m["cam"].(map[string]any) // คนพูดในกรอบเล็กกับเสียงที่ใช้ทำ
+				set(cam, "a", "snd")
+			}
+		}
+		board, _ := s["board"].(map[string]any) // ชิ้นส่วนของแผนภาพในคลิปสอน
+		parts, _ := board["parts"].([]any)
+		for _, x := range parts {
+			m, _ := x.(map[string]any)
+			set(m, "asset")
+		}
+		cover, _ := s["cover"].(map[string]any)
+		set(cover, "img", "pic")
+		own(s)
+	}
 	keys(d["assets"])
 	list, _ := d["list"].([]any) // ชุดแบรนด์ใน brands.json คลังภาพใน pieces.json คนพูดใน faces.json และอินโทร/ปิดท้ายใน bumps.json
 	for _, x := range list {
 		m, _ := x.(map[string]any)
 		set(m, "logo", "font", "asset", "art", "snd")
-	}
-	s, _ := d["S"].(map[string]any)
-	keys(s["blur"])
-	keys(s["said"])
-	set(s, "logo", "music", "font")
-	bump, _ := s["bump"].(map[string]any) // อินโทรและปิดท้ายที่ใช้ในงานนี้
-	for _, k := range []string{"i", "o"} {
-		m, _ := bump[k].(map[string]any)
-		set(m, "logo", "art", "snd")
-	}
-	pics, _ := s["pics"].([]any)
-	for i := range pics {
-		pics[i] = name(pics[i])
-	}
-	for _, k := range []string{"scenes", "opens"} { // opens คือฉากเปิดแบบอื่น
-		scenes, _ := s[k].([]any)
-		for _, x := range scenes {
-			m, _ := x.(map[string]any)
-			set(m, "asset", "asset2", "snd")
-			cut, _ := m["cut"].(map[string]any) // จุดตัดประโยคของเสียงนั้น
-			set(cut, "id")
+		own(m)
+		if s, ok := m["S"].(map[string]any); ok { // แม่แบบของผู้ใช้ใน tpls.json
+			work(s)
 		}
 	}
-	board, _ := s["board"].(map[string]any) // ชิ้นส่วนของแผนภาพในคลิปสอน
-	parts, _ := board["parts"].([]any)
-	for _, x := range parts {
-		m, _ := x.(map[string]any)
-		set(m, "asset")
-	}
-	cover, _ := s["cover"].(map[string]any)
-	set(cover, "img", "pic")
+	s, _ := d["S"].(map[string]any)
+	work(s)
 	return json.Marshal(d)
 }
 

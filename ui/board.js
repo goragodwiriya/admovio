@@ -138,7 +138,7 @@ const[vx,vy,vw,vh]=viewOf(out),b=m.box();m.close();if(b.width>0&&(b.x<vx-vw*.1||
 if(!set.length)throw Error(tr('ไฟล์นี้ไม่ใช่ SVG ที่ใช้ได้'));mark();for(const[id,a]of set){const p=partOf(id);if(p)p.asset=a}if($('#bdc'))boardView();light();toast(tr`นำเข้าแล้ว ${set.length} ชิ้น`)}catch(e){fail(e)}};
 const svgWrite=async(name,x)=>{const r=await api('where?k=svg&name='+q(name));if(!r.path)return;await api('x/image?path='+q(r.path),new Blob([x]));toast(tr`บันทึก ${base(r.path)} แล้ว`)};
 Object.assign(D,{
-clipKind:v=>{mark();S.kind=v;if(v==='teach'&&S.len===45)S.len=90;else if(v==='promo'&&S.len===90)S.len=45;if(v==='teach')S.tpl=null;render()},
+clipKind:v=>{mark();S.kind=v;if(v==='teach'&&S.len===45)S.len=90;else if(v==='promo'&&S.len===90)S.len=45;if(v==='teach')S.tpl=null;S.mine=null;render()},
 board:()=>boardView(),
 // เริ่มเองโดยไม่ใช้ AI: สามชิ้นกับหนึ่งฉากให้แก้ต่อ
 bdStart:()=>{mark();S.kind='teach';S.tpl=null;if(!S.board.parts.length)S.board={parts:[['one','ต้นทาง'],['two','ตรงกลาง'],['three','ปลายทาง']].map(([id,l],i)=>cleanPart({id,label:tc(l),col:i+1,row:1}))};const I=S.board.parts.map(p=>p.id);S.scenes=[mk({type:'board',title:tc('ใส่หัวข้อของฉาก'),sec:8,beats:[newBeat({show:I.slice(0,1)}),newBeat({show:I,flow:I.length>1?[{a:I[0],b:I[1],t:''}]:[]})]})];S.sel=0;S.tab='scene';go('edit')},

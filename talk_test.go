@@ -191,3 +191,29 @@ func TestBumps(t *testing.T) {
 		}
 	}
 }
+
+// แม่แบบของผู้ใช้: สื่อในฉากที่เก็บไว้ไม่ถูกกวาดทิ้ง รวมตามรหัสตอนกู้สำรอง และเปลี่ยนชื่อสื่อครบทุกช่อง
+func TestTemplates(t *testing.T) {
+	a := testApp(t)
+	in := []byte(`{"list":[{"id":"tplone","n":"pic001","S":{"music":"snd001","blur":{"pic001":[]},"mas":{"own":{"id":"own001"}},"bump":{"i":{"art":"art001"}},"scenes":[{"asset":"pic001","asset2":"pic002","title":"pic001"}]}}],"assets":{"pic001":{"K":"image"},"pic002":{"K":"image"},"snd001":{"K":"sound"},"own001":{"K":"image"},"art001":{"K":"image"}}}`)
+	if code, b := call(a, "POST", "tpls", in); code != 200 {
+		t.Fatal(code, string(b))
+	}
+	keep := map[string]bool{}
+	if !a.kept(keep) || !keep["pic001.img"] || !keep["snd001.snd"] {
+		t.Fatal(keep)
+	}
+	out, err := mergeList("tpls.json", in, []byte(`{"list":[{"id":"tplone","n":"x"},{"id":"tpltwo"}]}`), new(int), new(int))
+	if err != nil || strings.Count(string(out), `"id":"tpl`) != 2 || strings.Contains(string(out), `"n":"x"`) {
+		t.Fatal(string(out), err)
+	}
+	b, err := renameAssets(in, map[string]string{"pic001": "newpic", "pic002": "newtwo", "snd001": "newsnd", "own001": "newown", "art001": "newart"})
+	if err != nil || strings.Count(string(b), "pic001") != 2 { // เหลือเฉพาะชื่อแม่แบบและข้อความของผู้ใช้
+		t.Fatal(string(b), err)
+	}
+	for _, k := range []string{"pic002", "snd001", "own001", "art001"} {
+		if strings.Contains(string(b), k) {
+			t.Error(k, string(b))
+		}
+	}
+}
