@@ -97,6 +97,18 @@ func TestLongList(t *testing.T) {
 	}
 }
 
+// ภาพกลางของชุดหลายตอนที่วาดแล้วไม่ถูกกวาดทิ้ง แม้ยังไม่มีตอนไหนใช้
+func TestSeriesArt(t *testing.T) {
+	a := testApp(t)
+	in := []byte(`{"list":[{"id":"seraaa","name":"ชุด","S":{"board":{"parts":[{"id":"web","asset":"art002"},{"id":"db","asset":null}]}},"list":[{"id":"e1","title":"หนึ่ง","pid":""}]}],"assets":{"art002":{"K":"image","svg":true}}}`)
+	if code, b := call(a, "POST", "series", in); code != 200 {
+		t.Fatal(code, string(b))
+	}
+	if keep := map[string]bool{}; !a.kept(keep) || !keep["art002.img"] {
+		t.Fatal(keep)
+	}
+}
+
 // คำสั่งต่อคลิปผ่าน MCP ตรวจก่อนเปิดโปรแกรม
 func TestMCPJoin(t *testing.T) {
 	a, d := testApp(t), t.TempDir()

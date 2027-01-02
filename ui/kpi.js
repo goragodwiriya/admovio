@@ -5,7 +5,7 @@ const KPF={sum:'รวม',avg:'เฉลี่ย',max:'สูงสุด',min
 const readKp=(x,raw)=>{const m=/^\s*T?(\d)\s*:\s*(sum|avg|max|min|last)\s*:\s*(\d{1,2})(?:\s*\+\s*(\d{1,2}))?\s*$/i.exec(String(x||''));if(!m)return null;const k={n:m[1]-1,f:m[2].toLowerCase(),v:m[3]-1,...(m[4]&&m[4]!==m[3]?{w:m[4]-1}:{})};if(k.n<0||k.v<0)return null;if(raw)return k;const T=S.tabs[k.n];if(!T)return null;const{nums}=tabCols(T.rows);if(!nums.includes(k.v))return null;if(!nums.includes(k.w))delete k.w;return k};
 const kpStr=k=>`T${k.n+1}:${k.f}:${k.v+1}${k.w>=0?`+${k.w+1}`:''}`;
 const cleanKp=L=>{const K=(Array.isArray(L)?L:[]).map(x=>readKp(x,1)).filter(Boolean).slice(0,4).map(kpStr);return K.length?K:null};
-const usesTab=(s,i)=>s.tb?.n===i||!!s.kp?.some(x=>readKp(x,1)?.n===i);
+const usesTab=(s,i)=>s.tb?.n===i||s.tv?.n===i||!!s.kp?.some(x=>readKp(x,1)?.n===i);
 const f2=v=>{const x=String(+Math.abs(v).toFixed(2)),[a,b]=x.split('.');return(v<0?'-':'')+Number(a).toLocaleString('en-US')+(b?'.'+b:'')};
 // แถวที่ใช้คิด เทียบสองคอลัมน์ใช้เฉพาะแถวที่มีครบทั้งคู่
 const kpRows=(rows,v,w)=>{const{lab}=tabCols(rows);return rows.slice(1).filter(r=>isNum(r[v]||'')&&!isSum((r[lab]||'').trim())&&(w===undefined||isNum(r[w]||''))).map(r=>({a:(r[lab]||'').trim(),n:numIn(r[v]),m:w===undefined?0:numIn(r[w])}))};

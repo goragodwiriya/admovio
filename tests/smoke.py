@@ -52,6 +52,7 @@ r = call("tools/call", name="preview_video", arguments=dict(name="คิวด�
     dict(type="full", title="ภาพเต็มจอ", media=pic), dict(type="duo", title="สองภาพ", media=pic, media2=pic),
     dict(type="steps", title="เริ่มใช้", items=["โหลด", "สมัคร", "ใช้เลย"]), dict(type="cards", title="ช่วยอะไร", items=["เร็ว: ไม่ต้องรอ", "ง่าย: ใช้ได้ทันที"]),
     dict(type="chat", items=["ใช้ยากไหม", "ไม่ยากเลย"]), dict(type="chart", title="ผู้ใช้", items=["ม.ค.: 40", "ก.พ.: 90"]),
+    dict(type="table", title="เมนูขายดี", items=["เมนู | ราคา", "ลาเต้ | 65", "ชาเขียวนม | 55"], voice="ลาเต้ราคาหกสิบห้าบาท", data="R1C2 @ หกสิบห้า"),
     dict(type="quote", title="ใช้ดีมาก", sub="ร้านตัวอย่าง"), dict(type="price", title="รายเดือน", sub="99 บาท", items=["ใช้ได้ทุกฟีเจอร์"])]))
 assert not r.get("isError"), r
 (out / "templates.jpg").write_bytes(base64.b64decode(r["content"][0]["data"]))

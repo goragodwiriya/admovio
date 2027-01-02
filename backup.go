@@ -274,7 +274,7 @@ func (a *App) restoreAll(path string) (any, error) {
 	brands, plans := 0, 0
 	for n, f := range b.files {
 		in, err := readZip(f, maxJSON)
-		if err == nil && (n == "brands.json" || n == "pieces.json" || n == "faces.json" || n == "bumps.json" || n == "tpls.json" || n == "longs.json") {
+		if err == nil && (n == "brands.json" || n == "pieces.json" || n == "faces.json" || n == "bumps.json" || n == "tpls.json" || n == "longs.json" || n == "series.json") {
 			in, err = a.takeAssets(in, b.media, media)
 		}
 		if err != nil {
