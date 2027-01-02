@@ -14,7 +14,7 @@ import (
 	"time"
 )
 
-// สำรองทั้งหมดเป็น zip ไฟล์เดียว: โปรเจ็ค ถังขยะ แบรนด์ คลังภาพ ความจำ แผนโพสต์ สมุดค่าใช้จ่าย และสื่อที่งานเหล่านั้นใช้
+// สำรองทั้งหมดเป็น zip ไฟล์เดียว: โปรเจ็ค ถังขยะ แบรนด์ คลังภาพ อินโทร ความจำ แผนโพสต์ สมุดค่าใช้จ่าย และสื่อที่งานเหล่านั้นใช้
 // ไม่มี settings.json จึงไม่มีคีย์ AI และรหัสของ kb ติดไป กู้คืนเป็นการรวมเข้ากับของในเครื่อง ไม่ลบอะไร
 const (
 	backupApp  = "admovio-backup"
@@ -23,7 +23,7 @@ const (
 	backupHead = "backup.json"
 )
 
-var backupFiles = []string{"brands.json", "memory.json", "plans.json", "pieces.json", "faces.json", "series.json", "spend.jsonl"}
+var backupFiles = []string{"brands.json", "memory.json", "plans.json", "pieces.json", "faces.json", "series.json", "bumps.json", "spend.jsonl"}
 
 func (a *App) backupRoute(p string, q url.Values) (any, error) {
 	switch p {
@@ -274,7 +274,7 @@ func (a *App) restoreAll(path string) (any, error) {
 	brands, plans := 0, 0
 	for n, f := range b.files {
 		in, err := readZip(f, maxJSON)
-		if err == nil && (n == "brands.json" || n == "pieces.json" || n == "faces.json") {
+		if err == nil && (n == "brands.json" || n == "pieces.json" || n == "faces.json" || n == "bumps.json") {
 			in, err = a.takeAssets(in, b.media, media)
 		}
 		if err != nil {
@@ -360,7 +360,7 @@ func mergeList(name string, old, in []byte, brands, plans *int) ([]byte, error) 
 	}
 	lx, _ := x["list"].([]any)
 	ly, _ := y["list"].([]any)
-	key := map[string]string{"brands.json": "id", "memory.json": "t", "plans.json": "b", "pieces.json": "asset", "faces.json": "asset", "series.json": "id"}[name]
+	key := map[string]string{"brands.json": "id", "memory.json": "t", "plans.json": "b", "pieces.json": "asset", "faces.json": "asset", "series.json": "id", "bumps.json": "id"}[name]
 	get := func(v any, k string) string { m, _ := v.(map[string]any); s, _ := m[k].(string); return s }
 	at := map[string]int{}
 	for i, v := range lx {

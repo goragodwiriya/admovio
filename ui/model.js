@@ -11,6 +11,7 @@ posts:{kind:'edit',of:()=>OBJ({posts:{type:'array',items:OBJ({ch:E(Object.keys(C
 quiz:{kind:'draft',of:()=>OBJ({list:{type:'array',items:OBJ({question:T_S,options:T_L,right:T_I,ask:T_S,why:T_S,tell:T_S})}})},
 series:{kind:'draft',of:()=>OBJ({name:T_S,about:T_S,episodes:{type:'array',items:OBJ({title:T_S,points:T_L})}})},
 short:{kind:'draft',of:()=>OBJ({list:{type:'array',items:OBJ({title:T_S,say:T_S,picks:{type:'array',items:T_I},why:T_S})}})},
+bump:{kind:'edit',of:()=>OBJ({options:{type:'array',items:OBJ({name:T_S,title:T_S,sub:T_S,lines:T_L,move:E(Object.keys(BMOVE)),deco:E(Object.keys(BDECO)),back:E(Object.keys(BBACK)),main:T_S,accent:T_S,sound:E(Object.keys(BJING)),sec:T_N,picture:T_S})}})},
 lingo:{kind:'draft',of:()=>OBJ({list:{type:'array',items:OBJ({n:T_I,text:T_S})}})}};
 // ที่ปุ่มในหน้าตั้งค่าลอง: แบบที่ใหญ่ที่สุดของแต่ละโมเดล แบบเล็กกว่านั้นผ่านตามไปด้วย
 const MDTEST=[['teach','ร่างบท'],['promoEdit','แก้คลิปโปรโมต'],['teachEdit','แก้คลิปสอน']],MDCOST=.014;

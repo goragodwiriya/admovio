@@ -16,7 +16,7 @@ const isThai=L=>{const t=L.map(x=>x.t).join('');return(t.match(/[ก-๙]/g)||[]
 const lingoCost=L=>.003+L.reduce((a,x)=>a+x.t.length+30,0)*1.1e-5;
 // ประโยคที่แปลแล้วกระจายเวลาไปตามคำ ซับของเสียงพูดในคลิปจึงยังขึ้นตรงช่วงที่พูด
 const spread=(x,a,b)=>{const W=words(x,1),n=W.reduce((v,w)=>v+sayLen(w),0)||1;let t=a;return W.map(w=>{const z=t,l=sayLen(w)/n*(b-a);t+=l;return[w,z,t]})};
-const lingoSlots=N=>{const L=textSlots(N),said=[];for(const k of Object.keys(N.said)){if(!N.scenes.some(s=>s.asset===k&&!s.voice.trim()&&ownSnd(s)))continue;const R=saidLines(N.said[k],60);said.push([k,R]);R.forEach(l=>L.push({key:'said',s:null,t:l.x,w:'คำพูดในคลิป',max:0,set:v=>{l.y=v}}))}L.forEach((x,i)=>x.n=i+1);return{L,said}};
+const lingoSlots=N=>{const L=textSlots(N),said=[];for(const k of Object.keys(N.said)){if(!N.scenes.some(s=>s.asset===k&&!s.voice.trim()&&ownSnd(s)))continue;const R=saidLines(N.said[k],60);said.push([k,R]);R.forEach(l=>L.push({key:'said',s:null,t:l.x,w:'คำพูดในคลิป',max:0,set:v=>{l.y=v}}))}for(const[k,w]of[['i','อินโทร'],['o','ฉากปิดท้าย']]){const b=N.bump?.[k];if(!b)continue;for(const[f,l,max]of[['title',' หัวข้อ',38],['sub',' บรรทัดรอง',60]])if(b[f].trim())L.push({key:`bump/${k}/${f}`,s:null,t:b[f],w:w+l,max,set:v=>{b[f]=v}});b.items.forEach((t,j)=>L.push({key:`bump/${k}/${j}`,s:null,t,w:`${w} ข้อ ${j+1}`,max:40,set:v=>{b.items[j]=v}}))}L.forEach((x,i)=>x.n=i+1);return{L,said}};
 // เวลาของบทแต่ละท่อน บอก AI ตอนแปลเพื่อให้คลิปยาวเท่าเดิม ฉากที่แบ่งจังหวะแบ่งเวลาตามความยาวของบท
 const saySecs=(L,N)=>{const P=new Map;for(const x of L)if(x.say)P.set(x.s,(P.get(x.s)||0)+sayLen(x.t));for(const x of L)if(x.say&&!x.s.trim)x.sec=+n1(Math.max(1,(x.s.sec-.4)*sayLen(x.t)/(P.get(x.s)||1)))};
 // แปลงานที่เปิดอยู่ คืนงานใหม่ที่ยังไม่ได้พากย์ งานเดิมไม่เปลี่ยน ค่า AI ของการแปลย้ายไปอยู่กับงานใหม่
@@ -27,7 +27,7 @@ L.forEach(x=>x.to&&x.set(x.to));for(const[k,R]of said)N.said[k]=cleanSaid(R.flat
 src.bill=Object.fromEntries(Object.keys(bill0).map(k=>{N.bill[k]=src.bill[k]-bill0[k];return[k,bill0[k]]}));N.cost=src.cost-cost0;src.cost=cost0;N.owe=src.owe.splice(owe0);return{N,miss}};
 /* ---------- ซับเป็นไฟล์ .srt ---------- */
 // เวลาของแต่ละบรรทัดตามเสียงจริง ฉากที่ไม่มีบทใช้คำพูดในคลิปที่ถอดไว้ บรรทัดยาวไม่เกิน 42 ตัวอักษรตามที่ YouTube แนะนำ
-const srtCues=(L=S.scenes)=>{const out=[];let t0=0;for(const s of L){if(s.voice.trim()){const d=Math.min(s.sec,speak(s)),m=A[s.snd]&&voiced(A[s.snd]),at=p=>{const i=m?m.findIndex(x=>x>=p-1e-6):-1;return Math.min(s.sec,m&&i>=0?i*.02:p*d)};let a=m?Math.max(0,m.findIndex(x=>x>0))*.02:0;for(const q of isB(s)?beatSubs(s,42):subsOf(s.voice,42)){const b=at(q.to);if(b>a)out.push({a:t0+a,b:t0+b,x:q.x});a=Math.max(a,b)}}
+const srtCues=(L=reel())=>{const out=[];let t0=0;for(const s of L){if(s.voice.trim()){const d=Math.min(s.sec,speak(s)),m=A[s.snd]&&voiced(A[s.snd]),at=p=>{const i=m?m.findIndex(x=>x>=p-1e-6):-1;return Math.min(s.sec,m&&i>=0?i*.02:p*d)};let a=m?Math.max(0,m.findIndex(x=>x>0))*.02:0;for(const q of isB(s)?beatSubs(s,42):subsOf(s.voice,42)){const b=at(q.to);if(b>a)out.push({a:t0+a,b:t0+b,x:q.x});a=Math.max(a,b)}}
 else if(saidOf(s)){const from=s.trim?.[0]||0;for(const l of saidLines(saidIn(s),42)){const a=Math.max(0,l.a-from),b=Math.min(s.sec,l.b-from);if(b>a)out.push({a:t0+a,b:t0+b,x:l.x})}}t0+=s.sec}
 // บรรทัดสั้นค้างไว้ให้อ่านทัน แต่ไม่ล้ำบรรทัดถัดไป
 out.forEach((c,i)=>{c.b=Math.min(out[i+1]?.a??t0,Math.max(c.b+.25,c.a+1))});return out};

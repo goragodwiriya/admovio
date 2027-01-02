@@ -167,3 +167,27 @@ func TestFacesKept(t *testing.T) {
 		t.Error(l)
 	}
 }
+
+// อินโทรและปิดท้ายที่เก็บไว้: สื่อของมันไม่ถูกกวาดทิ้ง รวมตามรหัสตอนกู้สำรอง และเปลี่ยนชื่อสื่อได้ทั้งในคลังและในงาน
+func TestBumps(t *testing.T) {
+	a := testApp(t)
+	in := []byte(`{"list":[{"id":"intro1","k":"i","art":"art1","snd":"snd1","logo":"logo1"}],"assets":{"art1":{"K":"image","svg":true},"snd1":{"K":"sound"},"logo1":{"K":"image"}}}`)
+	if code, b := call(a, "POST", "bumps", in); code != 200 {
+		t.Fatal(code, string(b))
+	}
+	keep := map[string]bool{}
+	if !a.kept(keep) || !keep["art1.img"] || !keep["snd1.snd"] || !keep["logo1.img"] {
+		t.Fatal(keep)
+	}
+	out, err := mergeList("bumps.json", in, []byte(`{"list":[{"id":"intro1","k":"i","n":"x"},{"id":"end001","k":"o"}]}`), new(int), new(int))
+	if err != nil || strings.Count(string(out), `"id"`) != 2 || strings.Contains(string(out), `"n":"x"`) {
+		t.Fatal(string(out), err)
+	}
+	to := map[string]string{"art1": "artN", "snd1": "sndN", "logo1": "logoN"}
+	for _, doc := range []string{string(in), `{"S":{"bump":{"i":{"art":"art1"},"o":{"snd":"snd1","logo":"logo1"}}}}`} {
+		b, err := renameAssets([]byte(doc), to)
+		if err != nil || strings.Contains(string(b), "art1") || strings.Contains(string(b), "snd1") || strings.Contains(string(b), "logo1") {
+			t.Fatal(string(b), err)
+		}
+	}
+}

@@ -259,8 +259,8 @@ func (a *App) route(w http.ResponseWriter, r *http.Request, p string) (any, erro
 			return obj{}, nil
 		}
 		return json.RawMessage(b), nil
-	case "memory", "brands", "plans", "pieces", "faces", "series", "pace":
-		// ความจำของ AI ชุดแบรนด์ แผนโพสต์ คลังภาพ คนพูด และชุดคลิปหลายตอน หน้าจอเป็นผู้อ่านและเขียนทั้งก้อน
+	case "memory", "brands", "plans", "pieces", "faces", "series", "pace", "bumps":
+		// ความจำของ AI ชุดแบรนด์ แผนโพสต์ คลังภาพ คนพูด ชุดคลิปหลายตอน และอินโทร/ปิดท้าย หน้าจอเป็นผู้อ่านและเขียนทั้งก้อน
 		f := a.dir(p + ".json")
 		if r.Method == http.MethodPost {
 			b, err := io.ReadAll(io.LimitReader(r.Body, 1<<20))
@@ -794,15 +794,20 @@ func renameAssets(doc []byte, to map[string]string) ([]byte, error) {
 		}
 	}
 	keys(d["assets"])
-	list, _ := d["list"].([]any) // ชุดแบรนด์ใน brands.json คลังภาพใน pieces.json และคนพูดใน faces.json
+	list, _ := d["list"].([]any) // ชุดแบรนด์ใน brands.json คลังภาพใน pieces.json คนพูดใน faces.json และอินโทร/ปิดท้ายใน bumps.json
 	for _, x := range list {
 		m, _ := x.(map[string]any)
-		set(m, "logo", "font", "asset")
+		set(m, "logo", "font", "asset", "art", "snd")
 	}
 	s, _ := d["S"].(map[string]any)
 	keys(s["blur"])
 	keys(s["said"])
 	set(s, "logo", "music", "font")
+	bump, _ := s["bump"].(map[string]any) // อินโทรและปิดท้ายที่ใช้ในงานนี้
+	for _, k := range []string{"i", "o"} {
+		m, _ := bump[k].(map[string]any)
+		set(m, "logo", "art", "snd")
+	}
 	pics, _ := s["pics"].([]any)
 	for i := range pics {
 		pics[i] = name(pics[i])

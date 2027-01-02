@@ -26,7 +26,7 @@ if(voice&&!s.snd&&!own&&s.cite===undefined)add(i,'mute',talk?tr('มีบทแ
 const say=s.snd||talk?speak(s):0;if(say>s.sec+.4)add(i,'over',s.snd?tr`เสียงพากย์ถูกตัดก่อนจบ ${n1(say-s.sec)} วินาที`:tr`บทพากย์ยาวกว่าเวลาฉากราว ${n1(say-s.sec)} วินาที`,!s.trim);else if(s.snd&&!s.trim&&s.sec-waitOf(s)-Math.max(say,readSec(s))>3)add(i,'tail',tr`พูดจบแล้วภาพนิ่งเงียบอีก ${n1(s.sec-say)} วินาที`,1);
 if(isB(s)){const T=beatT(s);beatsOf(s).forEach((b,k)=>{const d=(T[k+1]??s.sec)-T[k],x=b.note?.text||'';if(x&&d<.8+x.replace(/\s/g,'').length/16)add(i,'quick',tr`ข้อความชี้ "${esc(quoteT(x))}" ขึ้นแค่ ${n1(d)} วินาที อ่านไม่ทัน`)})}else{const n=readSec(s);if([s.title,s.sub,...s.items].join('').trim()&&s.sec<n*.72)add(i,'quick',tr`ข้อความบนจอขึ้นแค่ ${n1(s.sec)} วินาที ควรได้ราว ${n1(n)} วินาที`,!s.trim&&n<=maxSec(s)+.5)}
 const f=strayFigs(s);if(f.length)add(i,'figure',tr`ตัวเลข ${f.slice(0,4).join(', ')} ไม่มีในตารางที่แนบ`)});
-citeCheck(add);if(!voice&&!S.music&&!L.some(ownSnd))add(-1,'silent',tr('ทั้งคลิปไม่มีเสียงเลย'));if(L===S.scenes&&overLen())add(-1,'long',overText());return out};
+citeCheck(add);if(!voice&&!S.music&&!L.some(ownSnd)&&![S.bump?.i,S.bump?.o].some(b=>b&&(b.snd||b.jing!=='none')))add(-1,'silent',tr('ทั้งคลิปไม่มีเสียงเลย'));if(L===S.scenes&&overLen())add(-1,'long',overText());return out};
 let ckRun=0;
 // dirs สัดส่วนที่จะตรวจ say รายงานความคืบหน้า คืน null เมื่อถูกแทนด้วยรอบใหม่
 const checkClip=async(dirs,L=S.scenes,say)=>{const me=++ckRun,out=checkText(L),seen=new Map,cv=stage(8,8);for(const s of L)if(s.snd&&(isB(s)||s.type==='chart'))await sndBuf(s.snd).catch(()=>{});await A[S.font]?.ok;
