@@ -2,6 +2,14 @@
 
 Admovio makes short promo videos for people who don't edit video. Tell AI what clip you want, or pick one of 32 templates and type your own words. You get an MP4 in landscape, portrait, 4:5 or square.
 
+## New in 0.23.0
+
+- **A whole long video in one go.** Type a topic, choose 3 to 12 episodes and set a total budget. The app outlines, writes, draws, voices and joins everything, then opens the long video for you to watch. It can export the file too. It stops before an episode it can't afford, and you can raise the budget and go on from there.
+- **Series cost less to make.** Pictures used in several episodes are drawn once. From the second episode on, a cheaper model writes the script, and the main model writes it again if it comes back too short or with too few diagrams. In our test, three one-minute episodes with voices cost 11.5 baht instead of 14.7. This is on by default, and you can turn it off in each series.
+- **Tables that follow the voice.** A new *Table* scene shows a real table, and the row, column or cell lights up as the narration mentions it. Type it, or fill it from Excel or CSV. It needs no AI, and AI uses it in explainers instead of drawing tables as code.
+- **Short clips to promote a long video.** Get one portrait clip for each chapter, with its own headline and the same pictures and voice. AI can write the headlines and pick the parts, or you can do it yourself. Each clip can end by inviting people to the full video.
+- **For AI assistants over MCP.** Scenes of type `table`, with `data` that says what to light up and when.
+
 ## New in 0.22.0
 
 - **Join clips into a long video.** Pick up to 30 projects, put them in order and get one MP4. There is one intro at the start, one end screen at the end, an optional card before each chapter, and music that plays across every clip.
@@ -189,6 +197,14 @@ This is an early version. On Windows it passes automated tests but has had littl
 **[หน้าแนะนำ มีคลิปให้ลองทำในหน้าเว็บ](https://goragodwiriya.github.io/admovio/)**
 
 Admovio เป็นโปรแกรมทำวิดีโอสั้นสำหรับคนที่ตัดต่อไม่เป็น เล่าให้ AI ฟังว่าอยากได้คลิปอะไร หรือเลือกจาก 32 แม่แบบแล้วใส่ข้อความเอง ได้ไฟล์ MP4 แนวนอน แนวตั้ง 4:5 หรือจัตุรัส
+
+### ใหม่ในรุ่น 0.23.0
+
+- **สั่งครั้งเดียวได้วิดีโอยาวทั้งเรื่อง** พิมพ์หัวข้อ เลือก 3 ถึง 12 ตอน แล้วตั้งงบรวม โปรแกรมวางเค้า เขียนบท วาด พากย์ และต่อเป็นเรื่องเดียว แล้วเปิดให้ดู เลือกให้ทำไฟล์วิดีโอต่อเลยก็ได้ โปรแกรมหยุดก่อนเริ่มตอนที่งบไม่พอ เพิ่มงบแล้วทำต่อจากตรงนั้นได้
+- **ทำชุดหลายตอนถูกลง** ภาพที่ใช้หลายตอนวาดครั้งเดียว ตั้งแต่ตอนที่ 2 ใช้โมเดลที่ถูกกว่าเขียนบท ถ้าบทสั้นหรือมีแผนภาพน้อยเกินไป โมเดลหลักจะเขียนใหม่ให้ ในการทดสอบของเรา 3 ตอน ตอนละหนึ่งนาทีพร้อมเสียง ใช้ 11.5 บาท จากเดิม 14.7 บาท เปิดไว้ให้ตั้งแต่แรก และปิดได้ในแต่ละชุด
+- **ตารางที่เด่นขึ้นตามเสียง** ฉาก *ตาราง* แบบใหม่แสดงตารางจริง แถว คอลัมน์ หรือช่องเด่นขึ้นตอนที่เสียงพากย์พูดถึง พิมพ์เองหรือเติมจาก Excel หรือ CSV ก็ได้ ไม่ต้องใช้ AI ในคลิปสอน AI ใช้ฉากนี้แทนการวาดตารางเป็นโค้ด
+- **คลิปสั้นโปรโมตวิดีโอยาว** ได้คลิปแนวตั้งบทละคลิป มีพาดหัวของตัวเอง ใช้ภาพและเสียงเดิม ให้ AI คิดพาดหัวและเลือกช่วง หรือทำเองก็ได้ ปิดท้ายชวนดูเรื่องเต็มได้
+- **ผู้ช่วย AI สั่งผ่าน MCP ได้** ฉากแบบ `table` ใช้ `data` บอกว่าจะเน้นตรงไหนตอนพูดคำไหน
 
 ### ใหม่ในรุ่น 0.22.0
 
