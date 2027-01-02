@@ -88,6 +88,20 @@ for d in "hvps":
         assert info["codec"] == "webcodecs", info  # ต้องไม่พึ่ง ffmpeg
     b = f.read_bytes()
     assert b"avc1" in b and b"mp4a" in b and b[4:8] == b"ftyp"
+# ต่อสองงานที่เพิ่งทำเป็นคลิปยาว ครั้งที่สองเปลี่ยนแค่ชื่อบท เนื้อคลิปต้องไม่ถูกวาดใหม่
+join = dict(name="เรื่องยาว", projects=[str(out / "คลิป h.admovio"), str(out / "คลิปสอน.admovio")], intro=dict(title="เรื่องยาว", sec=2), end=dict(title="ขอบคุณ", sec=2), subtitle_file=True, output=str(out / "คลิปยาว.mp4"), overwrite=True)
+for titles, drawn in ((["หนึ่ง", "สอง"], 4), (["หนึ่ง", "ชื่อใหม่"], 0)):
+    r = call("tools/call", name="join_videos", arguments=dict(join, titles=titles))
+    text = r["content"][0]["text"]
+    print(text)
+    assert not r.get("isError"), r
+    info = json.loads(text.splitlines()[-1])
+    assert info["parts"] == 4 and info["drawn_parts"] == drawn and info["frames"] > 600, info
+    if os.name == "nt":
+        assert info["codec"] == "web", info
+b = (out / "คลิปยาว.mp4").read_bytes()
+assert b"avc1" in b and b"mp4a" in b and b[4:8] == b"ftyp"
+assert "nginx เป็นคนรับ" in (out / "คลิปยาว.srt").read_text(encoding="utf-8")
 if os.name != "nt":
     # ผู้ช่วย AI บางตัวไม่ส่ง DISPLAY มา โปรแกรมต้องหาจอเอง หรือใช้ xvfb
     p.stdin.close()

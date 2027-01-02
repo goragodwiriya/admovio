@@ -131,11 +131,18 @@ func (e *encoder) start(path string, w, h, fps int, soft bool, mix string) (any,
 		return nil, err
 	}
 	a := append([]string{"-v", "error", "-nostdin", "-y"}, c.pre...)
-	a = append(a, "-f", "rawvideo", "-pix_fmt", "yuv420p", "-color_range", "tv", "-colorspace", "bt709", "-s", fmt.Sprintf("%dx%d", w, h), "-r", strconv.Itoa(fps), "-i", "pipe:0",
-		"-f", "s16le", "-ar", "48000", "-ac", "2", "-i", mix,
-		"-map", "0:v", "-map", "1:a", "-vf", c.vf, "-c:v", c.name)
-	a = append(append(a, c.out...), "-g", strconv.Itoa(fps*2), "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv",
-		"-c:a", "aac", "-b:a", "160k", "-shortest", "-movflags", "+faststart", partOf(path))
+	a = append(a, "-f", "rawvideo", "-pix_fmt", "yuv420p", "-color_range", "tv", "-colorspace", "bt709", "-s", fmt.Sprintf("%dx%d", w, h), "-r", strconv.Itoa(fps), "-i", "pipe:0")
+	if mix != "" {
+		a = append(a, "-f", "s16le", "-ar", "48000", "-ac", "2", "-i", mix, "-map", "0:v", "-map", "1:a")
+	}
+	a = append(a, "-vf", c.vf, "-c:v", c.name)
+	a = append(append(a, c.out...), "-g", strconv.Itoa(fps*2), "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", "-color_range", "tv")
+	if mix != "" {
+		a = append(a, "-c:a", "aac", "-b:a", "160k", "-shortest")
+	} else {
+		a = append(a, "-bf", "0") // ไม่มีเฟรมที่อ้างอนาคต เวลาของแต่ละชิ้นจึงต่อกันพอดีโดยไม่เข้ารหัสใหม่
+	}
+	a = append(a, "-movflags", "+faststart", partOf(path))
 	e.errs.Reset()
 	e.cmd = exec.Command("ffmpeg", a...)
 	quiet(e.cmd)
@@ -229,14 +236,15 @@ func (e *encoder) drop() {
 }
 
 // chunk รับ MP4 ที่หน้าจอเข้ารหัสเองแล้ว (ทางของ Windows) ก้อนสุดท้ายคืนชื่อไฟล์ที่บันทึกจริง
-func (e *encoder) chunk(path string, off int64, r io.Reader, last bool) (string, error) {
+// keep คือเขียนทับบางช่วงของไฟล์เดิม ใช้ตอนต่อคลิปยาวที่ต้องกลับไปแก้หัวไฟล์
+func (e *encoder) chunk(path string, off int64, r io.Reader, last, keep bool) (string, error) {
 	e.mu.Lock()
 	defer e.mu.Unlock()
 	if err := checkOut(path); err != nil {
 		return "", err
 	}
 	flag := os.O_WRONLY | os.O_CREATE
-	if off == 0 {
+	if off == 0 && !keep {
 		flag |= os.O_TRUNC
 	}
 	f, err := os.OpenFile(partOf(path), flag, 0o644)

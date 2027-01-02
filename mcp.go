@@ -28,11 +28,15 @@ const sceneSchema = `{"type":"array","minItems":1,"maxItems":40,"items":{"type":
 // partSchema คือชิ้นส่วนของแผนภาพในคลิปสอน
 const partSchema = `{"type":"array","maxItems":14,"description":"Pictures of the diagram, used by board scenes","items":{"type":"object","properties":{"id":{"type":"string","description":"Short id in a-z, 0-9, - or _"},"label":{"type":"string","description":"Shown with the picture, up to 16 characters"},"col":{"type":"integer","description":"Step from source to destination, starting at 1. Left to right, or top to bottom in a vertical video"},"row":{"type":"integer","description":"Order within the same step, starting at 1"},"svg":{"type":"string","description":"A complete <svg> element with xmlns and a viewBox. SMIL animation is kept. No scripts, nothing loaded from outside"},"media":{"type":"string","description":"Full path of an SVG or picture file, instead of svg"},"library":{"type":"string","description":"Name of a picture the user saved in the picture library of Admovio, instead of svg. An unknown name is answered with the saved names"},"draw":{"type":"string","description":"What to draw and how it moves, for ai_draw"}},"required":["id","label","col","row"]}}`
 
-const videoProps = `"kind":{"type":"string","enum":["promo","teach"],"description":"teach makes an animated explainer from parts and board scenes"},"parts":` + partSchema + `,"tables":{"type":"array","maxItems":3,"items":{"type":"string"},"description":"Full paths of .xlsx or .csv files with a header row, for chart scenes. Numbers are read from the file as they are"},"intro":{"type":"object","description":"Short branded intro, added outside the scene list. Use saved for one the user keeps, or design one. Drawn by the app, no AI cost. A saved brand can have its own","properties":{"saved":{"type":"string","description":"Name of one the user saved in Admovio. none leaves out the one of the brand"},"name":{"type":"string"},"title":{"type":"string","description":"Large text. The name of the clip is used if left out"},"sub":{"type":"string","description":"Tagline"},"lines":{"type":"array","maxItems":3,"items":{"type":"string"},"description":"For end: contact channels or things to do"},"motion":{"type":"string","enum":["rise","zoom","wipe","drop","turn"]},"decor":{"type":"string","enum":["rings","rays","shapes","wave","dots","confetti","stripes","none"]},"back":{"type":"string","enum":["pri","acc","grad","dark","light"]},"sound":{"type":"string","enum":["chime","bell","pop","whoosh","none"]},"sec":{"type":"number","minimum":2,"maximum":10},"qr":{"type":"boolean","description":"For end: QR code of the web address in link"},"svg":{"type":"string","description":"One complete <svg> element shown above the text, no scripts and nothing loaded from outside"}}},"end":{"type":"object","description":"Branded end screen after the last scene. Same fields as intro. With it, a cta scene is often not needed","properties":{"saved":{"type":"string","description":"Name of one the user saved in Admovio. none leaves out the one of the brand"},"name":{"type":"string"},"title":{"type":"string","description":"Large text. The name of the clip is used if left out"},"sub":{"type":"string","description":"Tagline"},"lines":{"type":"array","maxItems":3,"items":{"type":"string"},"description":"For end: contact channels or things to do"},"motion":{"type":"string","enum":["rise","zoom","wipe","drop","turn"]},"decor":{"type":"string","enum":["rings","rays","shapes","wave","dots","confetti","stripes","none"]},"back":{"type":"string","enum":["pri","acc","grad","dark","light"]},"sound":{"type":"string","enum":["chime","bell","pop","whoosh","none"]},"sec":{"type":"number","minimum":2,"maximum":10},"qr":{"type":"boolean","description":"For end: QR code of the web address in link"},"svg":{"type":"string","description":"One complete <svg> element shown above the text, no scripts and nothing loaded from outside"}}},"intro_after_opening":{"type":"boolean","description":"Play the intro after the first scene, so the hook comes first. Good for short vertical clips"},"mascot":{"type":"string","enum":["bot","cat","bear","bun","bird","none"],"description":"A cartoon character that stands in a free corner, points at new things, nods and moves its mouth with the narration. Drawn by the app, no AI cost. Scenes without room leave it out. A saved brand can have its own, and none turns it off"},"mascot_color":{"type":"string","description":"Hex color of the mascot. The main color is used if left out"},"sources":{"type":"array","maxItems":40,"items":{"type":"object","properties":{"figure":{"type":"string","description":"The number as it appears in the video, such as 375"},"url":{"type":"string"},"name":{"type":"string","description":"Name of the source, when there is no link"},"date":{"type":"string","description":"Day the number was true, as YYYY-MM-DD. Today if left out"}},"required":["figure"]},"description":"Where the numbers in the video come from. The app adds a closing scene that lists them and warns about numbers older than 90 days. Only give sources you have really read"},"second_mascot":{"type":"string","enum":["bot","cat","bear","bun","bird","none"],"description":"Who speaks the scenes with speaker set to second. Picked by the app if left out"},"about":{"type":"string","description":"What the video is about, in a few sentences. Kept in the project for later edits"},"length":{"type":"integer","enum":[15,30,45,60,90,120,180],"description":"Length in seconds the user asked for. With ai_voice, narration that runs over is shortened by AI in the longest scenes and spoken again, which adds a small cost"},"sound_effects":{"type":"boolean","description":"Quiet sounds when parts appear and arrows arrive in board scenes. On unless set to false"},"name":{"type":"string","description":"Name of the app being promoted, or the topic of an explainer"},"scenes":` + sceneSchema + `,"pronounce":{"type":"array","maxItems":60,"description":"How to say names and terms in the narration. Text on screen stays as written","items":{"type":"object","properties":{"word":{"type":"string"},"say":{"type":"string"}},"required":["word","say"]}},"second_voice":{"type":"string","description":"Voice name for scenes with speaker second. Admovio picks one that differs from the main voice if left out"},"brand":{"type":"string","description":"Name of a brand the user saved in Admovio. Fills in the logo, colors, font, style and voice that you leave out"},"direction":{"type":"string","enum":["h","v","p","s"],"description":"h is 1920x1080, v is 1080x1920, p is 1080x1350 for feeds, s is 1080x1080"},"style":{"type":"string","enum":["clean","dark","bold","grad","soft","tech","paper","mini","neon","split","wave","stripe","lux","film","ray","pop","leaf","memo","party","city"]},"my_template":{"type":"string","description":"Name of a template the user saved in Admovio. Fills in the style, colors, music, subtitles, size, mascot, intro and end that you leave out. A brand comes first"},"template":{"type":"string","enum":["launch","modern","howto","story","chat","tech","promo","review","update","shop","data","neon","cafe","food","flash","beauty","fashion","home","travel","fit","unbox","pitch","hiring","folio","notice","thanks","brand","course","tips","event","invite","cause"],"description":"Ready-made look: sets style, colors, music and transitions that you leave out"},"primary":{"type":"string","description":"Main color, #rrggbb"},"accent":{"type":"string","description":"Second color, #rrggbb"},"logo":{"type":"string","description":"Full path of the logo picture"},"music":{"type":"string","description":"bright, calm, beat, none, or the full path of a sound file"},"subtitles":{"type":"boolean","description":"Show the narration as subtitles"},"subtitle_words":{"type":"boolean","description":"Show subtitles in short, large pieces and color each word as it is spoken, as on TikTok and Reels"},"language":{"type":"string","enum":["th","en"],"description":"Language of the labels the app adds to the clip, such as Before and After. Left out, it is th when the scenes have Thai text and en otherwise"}`
+// อินโทรและปิดท้าย ใช้ทั้งตอนทำคลิปและตอนต่อหลายคลิป
+const bumpProps = `"intro":{"type":"object","description":"Short branded intro, added outside the scene list. Use saved for one the user keeps, or design one. Drawn by the app, no AI cost. A saved brand can have its own","properties":{"saved":{"type":"string","description":"Name of one the user saved in Admovio. none leaves out the one of the brand"},"name":{"type":"string"},"title":{"type":"string","description":"Large text. The name of the clip is used if left out"},"sub":{"type":"string","description":"Tagline"},"lines":{"type":"array","maxItems":3,"items":{"type":"string"},"description":"For end: contact channels or things to do"},"motion":{"type":"string","enum":["rise","zoom","wipe","drop","turn"]},"decor":{"type":"string","enum":["rings","rays","shapes","wave","dots","confetti","stripes","none"]},"back":{"type":"string","enum":["pri","acc","grad","dark","light"]},"sound":{"type":"string","enum":["chime","bell","pop","whoosh","none"]},"sec":{"type":"number","minimum":2,"maximum":10},"qr":{"type":"boolean","description":"For end: QR code of the web address in link"},"svg":{"type":"string","description":"One complete <svg> element shown above the text, no scripts and nothing loaded from outside"}}},"end":{"type":"object","description":"Branded end screen after the last scene. Same fields as intro. With it, a cta scene is often not needed","properties":{"saved":{"type":"string","description":"Name of one the user saved in Admovio. none leaves out the one of the brand"},"name":{"type":"string"},"title":{"type":"string","description":"Large text. The name of the clip is used if left out"},"sub":{"type":"string","description":"Tagline"},"lines":{"type":"array","maxItems":3,"items":{"type":"string"},"description":"For end: contact channels or things to do"},"motion":{"type":"string","enum":["rise","zoom","wipe","drop","turn"]},"decor":{"type":"string","enum":["rings","rays","shapes","wave","dots","confetti","stripes","none"]},"back":{"type":"string","enum":["pri","acc","grad","dark","light"]},"sound":{"type":"string","enum":["chime","bell","pop","whoosh","none"]},"sec":{"type":"number","minimum":2,"maximum":10},"qr":{"type":"boolean","description":"For end: QR code of the web address in link"},"svg":{"type":"string","description":"One complete <svg> element shown above the text, no scripts and nothing loaded from outside"}}},`
+
+const videoProps = `"kind":{"type":"string","enum":["promo","teach"],"description":"teach makes an animated explainer from parts and board scenes"},"parts":` + partSchema + `,"tables":{"type":"array","maxItems":3,"items":{"type":"string"},"description":"Full paths of .xlsx or .csv files with a header row, for chart scenes. Numbers are read from the file as they are"},` + bumpProps + `"intro_after_opening":{"type":"boolean","description":"Play the intro after the first scene, so the hook comes first. Good for short vertical clips"},"mascot":{"type":"string","enum":["bot","cat","bear","bun","bird","none"],"description":"A cartoon character that stands in a free corner, points at new things, nods and moves its mouth with the narration. Drawn by the app, no AI cost. Scenes without room leave it out. A saved brand can have its own, and none turns it off"},"mascot_color":{"type":"string","description":"Hex color of the mascot. The main color is used if left out"},"sources":{"type":"array","maxItems":40,"items":{"type":"object","properties":{"figure":{"type":"string","description":"The number as it appears in the video, such as 375"},"url":{"type":"string"},"name":{"type":"string","description":"Name of the source, when there is no link"},"date":{"type":"string","description":"Day the number was true, as YYYY-MM-DD. Today if left out"}},"required":["figure"]},"description":"Where the numbers in the video come from. The app adds a closing scene that lists them and warns about numbers older than 90 days. Only give sources you have really read"},"second_mascot":{"type":"string","enum":["bot","cat","bear","bun","bird","none"],"description":"Who speaks the scenes with speaker set to second. Picked by the app if left out"},"about":{"type":"string","description":"What the video is about, in a few sentences. Kept in the project for later edits"},"length":{"type":"integer","enum":[15,30,45,60,90,120,180],"description":"Length in seconds the user asked for. With ai_voice, narration that runs over is shortened by AI in the longest scenes and spoken again, which adds a small cost"},"sound_effects":{"type":"boolean","description":"Quiet sounds when parts appear and arrows arrive in board scenes. On unless set to false"},"name":{"type":"string","description":"Name of the app being promoted, or the topic of an explainer"},"scenes":` + sceneSchema + `,"pronounce":{"type":"array","maxItems":60,"description":"How to say names and terms in the narration. Text on screen stays as written","items":{"type":"object","properties":{"word":{"type":"string"},"say":{"type":"string"}},"required":["word","say"]}},"second_voice":{"type":"string","description":"Voice name for scenes with speaker second. Admovio picks one that differs from the main voice if left out"},"brand":{"type":"string","description":"Name of a brand the user saved in Admovio. Fills in the logo, colors, font, style and voice that you leave out"},"direction":{"type":"string","enum":["h","v","p","s"],"description":"h is 1920x1080, v is 1080x1920, p is 1080x1350 for feeds, s is 1080x1080"},"style":{"type":"string","enum":["clean","dark","bold","grad","soft","tech","paper","mini","neon","split","wave","stripe","lux","film","ray","pop","leaf","memo","party","city"]},"my_template":{"type":"string","description":"Name of a template the user saved in Admovio. Fills in the style, colors, music, subtitles, size, mascot, intro and end that you leave out. A brand comes first"},"template":{"type":"string","enum":["launch","modern","howto","story","chat","tech","promo","review","update","shop","data","neon","cafe","food","flash","beauty","fashion","home","travel","fit","unbox","pitch","hiring","folio","notice","thanks","brand","course","tips","event","invite","cause"],"description":"Ready-made look: sets style, colors, music and transitions that you leave out"},"primary":{"type":"string","description":"Main color, #rrggbb"},"accent":{"type":"string","description":"Second color, #rrggbb"},"logo":{"type":"string","description":"Full path of the logo picture"},"music":{"type":"string","description":"bright, calm, beat, none, or the full path of a sound file"},"subtitles":{"type":"boolean","description":"Show the narration as subtitles"},"subtitle_words":{"type":"boolean","description":"Show subtitles in short, large pieces and color each word as it is spoken, as on TikTok and Reels"},"language":{"type":"string","enum":["th","en"],"description":"Language of the labels the app adds to the clip, such as Before and After. Left out, it is th when the scenes have Thai text and en otherwise"}`
 
 var mcpTools = json.RawMessage(`[
 {"name":"create_video","description":` + quote("Make an app promo video or an animated explainer on this computer and save it as MP4, with a project file next to it that the user can open and edit in Admovio. Use preview_video first and look at the picture. "+sceneHelp+" "+boardHelp) + `,"inputSchema":{"type":"object","properties":{` + videoProps + `,"output":{"type":"string","description":"Full path of the MP4 file to write"},"overwrite":{"type":"boolean","description":"Replace the files if they exist"},"ai_voice":{"type":"boolean","description":"Have Admovio speak the narration with its own OpenRouter key. This costs the user money, so ask them first"},"ai_draw":{"type":"boolean","description":"Have Admovio draw the parts that have no picture from their draw text, with its own OpenRouter key. This costs the user about 0.012 US dollars a part, so ask them first"},"cover":{"type":"object","description":"Also write a cover picture as a .jpg next to the MP4","properties":{"title":{"type":"string","description":"Headline, up to 26 characters"},"highlight":{"type":"string","description":"Words copied from title to show in the accent color"},"small":{"type":"string","description":"Short line above the headline"},"layout":{"type":"string","enum":["left","bottom","panel"]},"background":{"type":"string","enum":["pic","art","scene"],"description":"pic uses a picture from the scenes, art uses diagram parts on the clip colors, scene uses a whole scene"}}},"handout":{"type":"boolean","description":"Also save an A4 PDF with the pictures and the narration next to the video, for the audience to keep"},"subtitle_file":{"type":"boolean","description":"Also write the narration as an .srt file next to the MP4, for uploading to YouTube or Facebook"},"ai_subtitles":{"type":"boolean","description":"Write subtitles from the speech in scenes that have media_sound, using Admovio's own OpenRouter key. The sound is sent to OpenRouter and costs the user about 0.2 US dollars an hour of speech, so ask them first"}},"required":["name","scenes","output"]},"annotations":{"title":"Create video","readOnlyHint":false,"destructiveHint":true,"openWorldHint":false}},
 {"name":"preview_video","description":` + quote("Draw one picture of every scene, without saving a video. Same fields as create_video. "+sceneHelp+" "+boardHelp) + `,"inputSchema":{"type":"object","properties":{` + videoProps + `},"required":["name","scenes"]},"annotations":{"title":"Preview video","readOnlyHint":true,"openWorldHint":false}},
+{"name":"join_videos","description":"Join 2 to 30 Admovio projects into one long MP4, in order, with one intro, one end screen, a card before each chapter and one music track across the whole video. Use this for videos longer than about 90 seconds: make each chapter with create_video, 30 to 90 seconds each, without intro and end, then join the .admovio files it saved. Chapters are drawn one at a time, so there is no limit from memory. The user can find it in Admovio under Projects, play it from start to end, reorder it and export again. To change one chapter, make it again, then call this with the same name and overwrite: chapters that did not change are not drawn again. No AI cost","inputSchema":{"type":"object","properties":{"name":{"type":"string","description":"Name of the long video"},"projects":{"type":"array","minItems":2,"maxItems":30,"items":{"type":"string"},"description":"Full paths of .admovio files in playing order. If the user edited a project in Admovio, the edited one is used"},"titles":{"type":"array","maxItems":30,"items":{"type":"string"},"description":"Chapter titles, in the same order. The name of each project is used if left out"},"chapter_cards":{"type":"boolean","description":"Show a short card with the chapter number and title before each chapter. Default true"},"direction":{"type":"string","enum":["v","h","p","s"],"description":"v 9:16, h 16:9, p 4:5, s 1:1. The one of the first project is used if left out"},"music":{"type":"string","description":"bright, calm, beat, none, own to keep the music of each project, or the full path of an audio file. The music of the first project is used if left out"},` + bumpProps + `"subtitle_file":{"type":"boolean","description":"Also save a .srt next to the video, timed for the whole video"},"output":{"type":"string","description":"Full path of the MP4 file to write"},"overwrite":{"type":"boolean","description":"Replace the files if they exist"}},"required":["name","projects","output"]},"annotations":{"title":"Join videos","readOnlyHint":false,"destructiveHint":false,"openWorldHint":false}},
 {"name":"read_project","description":"Read the scenes of a Admovio project file (.admovio).","inputSchema":{"type":"object","properties":{"path":{"type":"string"}},"required":["path"]},"annotations":{"title":"Read project","readOnlyHint":true,"openWorldHint":false}}
 ]`)
 
@@ -109,6 +113,40 @@ func (a *App) tool(name string, args json.RawMessage) ([]obj, error) {
 			return nil, err
 		}
 		return []obj{say(string(b))}, nil
+	case "join_videos":
+		var in struct {
+			Output    string
+			Overwrite bool
+			Srt       bool `json:"subtitle_file"`
+			Projects  []string
+		}
+		if err := json.Unmarshal(args, &in); err != nil {
+			return nil, err
+		}
+		if len(in.Projects) < 2 || len(in.Projects) > 30 {
+			return nil, errors.New("projects needs 2 to 30 .admovio files")
+		}
+		for _, f := range in.Projects {
+			if !isProject(f) {
+				return nil, fmt.Errorf("projects must be .admovio files: %s", f)
+			}
+		}
+		files := []string{in.Output}
+		if in.Srt {
+			files = append(files, srtName(in.Output))
+		}
+		if err := canWrite(in.Output, files, in.Overwrite); err != nil {
+			return nil, err
+		}
+		res, err := a.runPlan(jobFile{Plan: args, Out: in.Output}, 2*time.Hour)
+		if err != nil {
+			return nil, err
+		}
+		var done struct{ Path string }
+		if json.Unmarshal([]byte(res), &done) == nil && done.Path != "" {
+			in.Output = done.Path // ไฟล์เดิมถูกล็อก โปรแกรมจึงใช้ชื่ออื่น
+		}
+		return []obj{say("Saved " + in.Output + "\nThe user can open it in Admovio under Projects, Long videos\n" + res)}, nil
 	case "create_video", "preview_video":
 		var in struct {
 			Output    string
@@ -129,12 +167,6 @@ func (a *App) tool(name string, args json.RawMessage) ([]obj, error) {
 		if name == "preview_video" {
 			j.Sheet = filepath.Join(t, "sheet.jpg")
 		} else {
-			if !filepath.IsAbs(in.Output) || !strings.EqualFold(filepath.Ext(in.Output), ".mp4") {
-				return nil, errors.New("output must be a full path that ends in .mp4")
-			}
-			if st, err := os.Stat(filepath.Dir(in.Output)); err != nil || !st.IsDir() {
-				return nil, errors.New("the folder of output does not exist")
-			}
 			j.Out = in.Output
 			j.Save = strings.TrimSuffix(in.Output, filepath.Ext(in.Output)) + ".admovio"
 			files := []string{j.Out, j.Save}
@@ -147,18 +179,11 @@ func (a *App) tool(name string, args json.RawMessage) ([]obj, error) {
 			if in.Cover != nil {
 				files = append(files, coverName(j.Save))
 			}
-			for _, f := range files {
-				if _, err := os.Stat(f); err == nil && !in.Overwrite {
-					return nil, fmt.Errorf("%s exists. Choose another name, or set overwrite when the user agrees", f)
-				}
+			if err := canWrite(in.Output, files, in.Overwrite); err != nil {
+				return nil, err
 			}
 		}
-		b, _ := json.Marshal(j)
-		f := filepath.Join(t, "job.json")
-		if err := os.WriteFile(f, b, 0o600); err != nil {
-			return nil, err
-		}
-		res, err := runSelf(f)
+		res, err := a.runPlan(j, 15*time.Minute)
 		if err != nil {
 			return nil, err
 		}
@@ -188,6 +213,37 @@ func (a *App) tool(name string, args json.RawMessage) ([]obj, error) {
 	return nil, errors.New("unknown tool " + name)
 }
 
+// canWrite ตรวจที่เก็บวิดีโอก่อนเริ่มงาน ไม่เขียนทับไฟล์ที่มีอยู่ถ้าผู้ใช้ไม่ได้บอก
+func canWrite(out string, files []string, overwrite bool) error {
+	if !filepath.IsAbs(out) || !strings.EqualFold(filepath.Ext(out), ".mp4") {
+		return errors.New("output must be a full path that ends in .mp4")
+	}
+	if st, err := os.Stat(filepath.Dir(out)); err != nil || !st.IsDir() {
+		return errors.New("the folder of output does not exist")
+	}
+	for _, f := range files {
+		if _, err := os.Stat(f); err == nil && !overwrite {
+			return fmt.Errorf("%s exists. Choose another name, or set overwrite when the user agrees", f)
+		}
+	}
+	return nil
+}
+
+// runPlan เปิดโปรแกรมอีกตัวมาทำงานตามแผนจนจบ
+func (a *App) runPlan(j jobFile, limit time.Duration) (string, error) {
+	t, err := os.MkdirTemp("", "admovio-")
+	if err != nil {
+		return "", err
+	}
+	defer os.RemoveAll(t)
+	b, _ := json.Marshal(j)
+	f := filepath.Join(t, "job.json")
+	if err := os.WriteFile(f, b, 0o600); err != nil {
+		return "", err
+	}
+	return runSelf(f, limit)
+}
+
 // srtName คือไฟล์ซับข้างไฟล์งาน หน้าจอตั้งชื่อด้วยกฎเดียวกัน
 func srtName(project string) string {
 	return strings.TrimSuffix(project, filepath.Ext(project)) + ".srt"
@@ -203,29 +259,29 @@ func coverName(project string) string {
 	return strings.TrimSuffix(project, filepath.Ext(project)) + ".jpg"
 }
 
-func runSelf(job string) (string, error) {
+func runSelf(job string, limit time.Duration) (string, error) {
 	exe, err := os.Executable()
 	if err != nil {
 		return "", err
 	}
-	s, err := runJob(hidden(false, exe, "--job", job), job)
+	s, err := runJob(hidden(false, exe, "--job", job), job, limit)
 	if errors.Is(err, errNoScreen) {
 		if c := hidden(true, exe, "--job", job); c != nil {
-			return runJob(c, job)
+			return runJob(c, job, limit)
 		}
 	}
 	return s, err
 }
 
 // runJob อ่านผลจากไฟล์ เพราะโปรแกรมหน้าต่างบน Windows อาจไม่มี stdout
-func runJob(c *exec.Cmd, job string) (string, error) {
+func runJob(c *exec.Cmd, job string, limit time.Duration) (string, error) {
 	quiet(c)
 	var e bytes.Buffer
 	c.Stderr = &e
 	if err := c.Start(); err != nil {
 		return "", err
 	}
-	t := time.AfterFunc(15*time.Minute, func() { c.Process.Kill() })
+	t := time.AfterFunc(limit, func() { c.Process.Kill() })
 	err := c.Wait()
 	t.Stop()
 	b, rerr := os.ReadFile(job + ".result")
@@ -286,6 +342,14 @@ func (a *App) readJob(f string) error {
 			return err
 		}
 		tabs[i] = m["tables"]
+	}
+	docs, _ := p["projects"].([]any)
+	for i, x := range docs {
+		m := map[string]any{"projects": x}
+		if err := ref(m, "projects"); err != nil {
+			return err
+		}
+		docs[i] = m["projects"]
 	}
 	parts, _ := p["parts"].([]any)
 	for _, x := range parts {

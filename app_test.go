@@ -129,7 +129,7 @@ func TestRenderKeptWhenLocked(t *testing.T) {
 	out := filepath.Join(d, "คลิป.mp4")
 	os.MkdirAll(filepath.Join(out, "x"), 0o755)
 	os.WriteFile(filepath.Join(d, "คลิป (2).mp4"), []byte("OLD"), 0o600)
-	got, err := a.enc.chunk(out, 0, strings.NewReader("DATA"), true)
+	got, err := a.enc.chunk(out, 0, strings.NewReader("DATA"), true, false)
 	if err != nil || got != filepath.Join(d, "คลิป (3).mp4") {
 		t.Fatal(got, err)
 	}

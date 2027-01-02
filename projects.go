@@ -171,7 +171,7 @@ func (a *App) kept(keep map[string]bool) bool {
 	}
 	t, _ := filepath.Glob(a.dir("trash", "*.json"))
 	l = append(l, t...)
-	for _, n := range []string{"brands.json", "pieces.json", "faces.json", "bumps.json", "tpls.json"} { // โลโก้และฟอนต์ของชุดแบรนด์ ภาพในคลังภาพ ภาพคนพูด และสื่อของอินโทร
+	for _, n := range []string{"brands.json", "pieces.json", "faces.json", "bumps.json", "tpls.json", "longs.json"} { // โลโก้และฟอนต์ของชุดแบรนด์ ภาพในคลังภาพ ภาพคนพูด และสื่อของอินโทร
 		if f := a.dir(n); exists(f) {
 			l = append(l, f)
 		}

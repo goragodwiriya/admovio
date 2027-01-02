@@ -173,6 +173,12 @@ func (a *App) route(w http.ResponseWriter, r *http.Request, p string) (any, erro
 		w.Header().Set("Content-Type", "application/octet-stream")
 		w.Write(b)
 		return nil, nil
+	case "job/open": // ไฟล์งานที่ MCP สั่งให้ต่อกัน
+		i, err := strconv.Atoi(q.Get("i"))
+		if err != nil || a.job == nil || i < 0 || i >= len(a.job.Files) || !isProject(a.job.Files[i]) {
+			return nil, bad("ไม่พบไฟล์ของงาน")
+		}
+		return a.openProject(a.job.Files[i])
 	case "x/cal", "x/srt", "x/pdf":
 		f := q.Get("path")
 		if ext := map[string]string{"x/cal": ".ics", "x/srt": ".srt", "x/pdf": ".pdf"}[p]; strings.ToLower(filepath.Ext(f)) != ext {
@@ -259,7 +265,7 @@ func (a *App) route(w http.ResponseWriter, r *http.Request, p string) (any, erro
 			return obj{}, nil
 		}
 		return json.RawMessage(b), nil
-	case "memory", "brands", "plans", "pieces", "faces", "series", "pace", "bumps", "tpls":
+	case "memory", "brands", "plans", "pieces", "faces", "series", "pace", "bumps", "tpls", "longs":
 		// ความจำของ AI ชุดแบรนด์ แผนโพสต์ คลังภาพ คนพูด ชุดคลิปหลายตอน และอินโทร/ปิดท้าย หน้าจอเป็นผู้อ่านและเขียนทั้งก้อน
 		f := a.dir(p + ".json")
 		if r.Method == http.MethodPost {
@@ -367,7 +373,15 @@ func (a *App) route(w http.ResponseWriter, r *http.Request, p string) (any, erro
 		return nil, a.pcm(w, r.Body)
 	case "x/start":
 		n := func(k string) int { v, _ := strconv.Atoi(q.Get(k)); return v }
-		return a.enc.start(q.Get("path"), n("w"), n("h"), n("fps"), q.Get("soft") == "1", a.mix())
+		f, err := a.target(q)
+		if err != nil {
+			return nil, err
+		}
+		mix := a.mix()
+		if q.Get("part") != "" {
+			mix = "" // ชิ้นของคลิปยาวไม่มีเสียง
+		}
+		return a.enc.start(f, n("w"), n("h"), n("fps"), q.Get("soft") == "1", mix)
 	case "x/audio":
 		return obj{}, writeFrom(a.mix(), r.Body)
 	case "x/frame":
@@ -377,8 +391,13 @@ func (a *App) route(w http.ResponseWriter, r *http.Request, p string) (any, erro
 		return a.enc.end()
 	case "x/file":
 		off, _ := strconv.ParseInt(q.Get("off"), 10, 64)
-		f, err := a.enc.chunk(q.Get("path"), off, r.Body, q.Get("last") == "1")
+		f, err := a.target(q)
+		if err == nil {
+			f, err = a.enc.chunk(f, off, r.Body, q.Get("last") == "1", q.Get("keep") == "1")
+		}
 		return obj{"path": f}, err
+	case "long/codec", "long/has", "long/part", "long/pcm", "long/join", "long/end", "long/sweep":
+		return a.longRoute(w, r, p)
 	case "x/cancel":
 		a.enc.cancel()
 		return obj{}, nil
@@ -589,6 +608,7 @@ func (a *App) tidy(doc []byte) {
 		}
 	}
 	a.emptyOldTrash()
+	a.sweepParts()
 	// ไฟล์พักที่ค้างจากครั้งที่โปรแกรมดับกลางทาง
 	for _, p := range []string{"in-*", "mix-*.pcm", "mix.pcm"} {
 		l, _ := filepath.Glob(a.dir(p))

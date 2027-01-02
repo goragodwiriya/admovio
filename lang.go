@@ -142,4 +142,7 @@ var en = map[string]string{
 	"OpenRouter กันเงินไว้ให้งานที่ยังทำอยู่ รอให้งานนั้นเสร็จแล้วลองอีกครั้ง": "OpenRouter is holding credit for a job that is still running. Wait for it to finish, then try again",
 	"บอกก่อนว่าอยากได้ภาพอะไร":                                                 "Say what the picture should show first",
 	"AI ไม่ได้ส่งภาพกลับมา ลองอีกครั้ง":                                        "AI sent no picture back. Try again",
+	"ข้อมูลเสียงไม่ถูกต้อง":                                                    "The sound data is not valid",
+	"ชิ้นส่วนของคลิปยาวหายไป ลองส่งออกอีกครั้ง":                                "A part of the long video is missing. Export it again",
+	"ต่อคลิปไม่สำเร็จ %s":                                                      "The clips could not be joined. %s",
 }
