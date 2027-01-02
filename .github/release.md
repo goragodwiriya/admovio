@@ -2,6 +2,15 @@
 
 Admovio makes short promo videos for people who don't edit video. Tell AI what clip you want, or pick one of 32 templates and type your own words. You get an MP4 in landscape, portrait, 4:5 or square.
 
+## New in 0.21.0
+
+- **Point at the screen.** Add circles, arrows, boxes or a spotlight to a screenshot or screen recording, with a label and a zoom if you like. Each one appears with the sentence you choose. Drag on the picture to place them, or let AI look at the picture and point from the script, for no more than about 0.2 baht a screenshot.
+- **Your own templates.** Save a clip you like as a template. The next clip keeps its scene order, style, music, intro and end screen, and AI writes the new text. Or copy the old script and edit it without AI.
+- **12 ready-made intros and end screens.** Pick one and use it, no AI needed.
+- **See what the app buttons cover.** In portrait clips, show the areas that TikTok, Reels or Shorts cover, and get a warning before export when text may be hidden. The areas are approximate.
+- **Changed: portrait clips.** Subtitles and the text of full-screen scenes sit a little higher, clear of the app's caption area. Older projects get this too when you export them again.
+- **For AI assistants over MCP.** `points` points at parts of a picture, and `my_template` uses a template you saved.
+
 ## New in 0.20.0
 
 - **Intros and end screens you can reuse.** Design them once and use them in every clip. The name, logo and colors follow each clip. End screens can show your contacts and a QR code.
@@ -169,6 +178,15 @@ This is an early version. On Windows it passes automated tests but has had littl
 **[หน้าแนะนำ มีคลิปให้ลองทำในหน้าเว็บ](https://goragodwiriya.github.io/admovio/)**
 
 Admovio เป็นโปรแกรมทำวิดีโอสั้นสำหรับคนที่ตัดต่อไม่เป็น เล่าให้ AI ฟังว่าอยากได้คลิปอะไร หรือเลือกจาก 32 แม่แบบแล้วใส่ข้อความเอง ได้ไฟล์ MP4 แนวนอน แนวตั้ง 4:5 หรือจัตุรัส
+
+### ใหม่ในรุ่น 0.21.0
+
+- **ชี้จุดบนหน้าจอ** ใส่วงกลม ลูกศร กรอบ หรือส่องจุดบนภาพหน้าจอและคลิปหน้าจอ ใส่ป้ายและซูมเข้าได้ แต่ละจุดขึ้นตามประโยคที่เลือก ลากบนภาพเพื่อวาง หรือให้ AI ดูภาพแล้วชี้ตามบท ไม่เกินราว 0.2 บาทต่อภาพ
+- **แม่แบบของตัวเอง** เก็บคลิปที่ชอบเป็นแม่แบบ คลิปหน้าใช้ลำดับฉาก สไตล์ เพลง อินโทร และฉากปิดท้ายเดิม ให้ AI เขียนเนื้อหาใหม่ หรือใช้บทเดิมแล้วแก้เองโดยไม่ใช้ AI
+- **อินโทรและปิดท้ายสำเร็จรูป 12 แบบ** เลือกแล้วใช้ได้เลย ไม่ใช้ AI
+- **ดูว่าปุ่มของแอปบังตรงไหน** คลิปแนวตั้งแสดงส่วนที่ปุ่มของ TikTok, Reels หรือ Shorts บังได้ และเตือนก่อนส่งออกเมื่อข้อความอาจโดนบัง เป็นตำแหน่งโดยประมาณ
+- **คลิปแนวตั้งเปลี่ยนไปเล็กน้อย** ซับและข้อความของฉากเต็มจอขยับสูงขึ้นให้พ้นแคปชันของแอป งานเก่าที่ส่งออกใหม่ก็เปลี่ยนด้วย
+- **ผู้ช่วย AI สั่งผ่าน MCP ได้** `points` ชี้จุดบนภาพ และ `my_template` ใช้แม่แบบที่เก็บไว้
 
 ### ใหม่ในรุ่น 0.20.0
 
