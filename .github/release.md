@@ -2,6 +2,17 @@
 
 Admovio makes short promo videos for people who don't edit video. Tell AI what clip you want, or pick one of 32 templates and type your own words. You get an MP4 in landscape, portrait, 4:5 or square.
 
+## New in 0.22.0
+
+- **Join clips into a long video.** Pick up to 30 projects, put them in order and get one MP4. There is one intro at the start, one end screen at the end, an optional card before each chapter, and music that plays across every clip.
+- **Watch it all before you export.** Play every clip in a row with the real music and narration, go to any scene and change the order.
+- **Only the clip you changed is drawn again.** Finished clips are kept for 30 days. Changing the order or a chapter title only draws the chapter cards again.
+- **Chapters and subtitles for the whole video.** Copy the YouTube chapters, or save one `.srt`.
+- **Series of up to 12 episodes.** You can ask AI to write them as chapters of one long video, and join them with one button.
+- **For AI assistants over MCP.** `join_videos` joins several `.admovio` files into one long video.
+
+It joins clips made in Admovio, not videos from other programs.
+
 ## New in 0.21.0
 
 - **Point at the screen.** Add circles, arrows, boxes or a spotlight to a screenshot or screen recording, with a label and a zoom if you like. Each one appears with the sentence you choose. Drag on the picture to place them, or let AI look at the picture and point from the script, for no more than about 0.2 baht a screenshot.
@@ -178,6 +189,17 @@ This is an early version. On Windows it passes automated tests but has had littl
 **[หน้าแนะนำ มีคลิปให้ลองทำในหน้าเว็บ](https://goragodwiriya.github.io/admovio/)**
 
 Admovio เป็นโปรแกรมทำวิดีโอสั้นสำหรับคนที่ตัดต่อไม่เป็น เล่าให้ AI ฟังว่าอยากได้คลิปอะไร หรือเลือกจาก 32 แม่แบบแล้วใส่ข้อความเอง ได้ไฟล์ MP4 แนวนอน แนวตั้ง 4:5 หรือจัตุรัส
+
+### ใหม่ในรุ่น 0.22.0
+
+- **ต่อหลายคลิปเป็นวิดีโอยาว** เลือกได้ถึง 30 โปรเจ็ค เรียงลำดับ แล้วได้ MP4 ไฟล์เดียว มีอินโทรครั้งเดียวตอนต้น ปิดท้ายครั้งเดียวตอนจบ เลือกใส่หน้าคั่นบทได้ และเพลงเล่นต่อเนื่องข้ามทุกคลิป
+- **ดูทั้งเรื่องก่อนทำวิดีโอ** เล่นทุกคลิปต่อกันพร้อมเพลงและเสียงพากย์จริง กดไปดูฉากไหนก็ได้ และสลับลำดับได้
+- **แก้คลิปไหน วาดใหม่แค่คลิปนั้น** คลิปที่วาดแล้วเก็บไว้ 30 วัน ถ้าสลับลำดับหรือเปลี่ยนชื่อบทจะวาดใหม่แค่หน้าคั่น
+- **สารบัญและซับของทั้งเรื่อง** คัดลอกสารบัญ YouTube หรือบันทึกเป็นไฟล์ `.srt` ไฟล์เดียว
+- **ชุดหลายตอนได้ถึง 12 ตอน** สั่งให้ AI เขียนเป็นบทของวิดีโอยาวเรื่องเดียว แล้วต่อทั้งชุดได้ในปุ่มเดียว
+- **ผู้ช่วย AI สั่งผ่าน MCP ได้** `join_videos` ต่อไฟล์ `.admovio` หลายคลิปเป็นวิดีโอยาว
+
+ต่อได้เฉพาะคลิปที่ทำจาก Admovio ไม่ใช่วิดีโอจากโปรแกรมอื่น
 
 ### ใหม่ในรุ่น 0.21.0
 
