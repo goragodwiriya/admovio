@@ -2,6 +2,15 @@
 
 Admovio makes short promo videos for people who don't edit video. Tell AI what clip you want, or pick one of 32 templates and type your own words. You get an MP4 in landscape, portrait, 4:5 or square.
 
+## New in 0.20.0
+
+- **Intros and end screens you can reuse.** Design them once and use them in every clip. The name, logo and colors follow each clip. End screens can show your contacts and a QR code.
+- **AI can design them.** Describe what you want and get three designs for about 0.2 baht. AI can also draw a moving picture for one, for about 1.7 baht. Or start without AI and choose the motion, pattern, background and sound.
+- **Saved with your brand.** Pick an intro and end screen in a brand and every new clip gets them. Changing a saved one later does not change clips you already made.
+- **The opening can still come first.** Play the intro after the opening scene, which suits short clips.
+- **For AI assistants over MCP.** `intro`, `end` and `intro_after_opening` use a saved design or a new one.
+- **Fixed: subtitles over boxes.** In landscape clips, subtitles no longer cover boxes, cards or picture frames, and *Before* and *After* labels no longer appear twice. Assistants are told when text they sent is not shown in that type of scene.
+
 ## New in 0.19.0
 
 - **The app listens to its own narration.** After narrating, it turns the sound back into text, compares it with your script and shows lines that were misread, skipped or changed. Narrate just that part again. The check costs less than 0.1 baht for 30 seconds and can be turned off.
@@ -160,6 +169,15 @@ This is an early version. On Windows it passes automated tests but has had littl
 **[หน้าแนะนำ มีคลิปให้ลองทำในหน้าเว็บ](https://goragodwiriya.github.io/admovio/)**
 
 Admovio เป็นโปรแกรมทำวิดีโอสั้นสำหรับคนที่ตัดต่อไม่เป็น เล่าให้ AI ฟังว่าอยากได้คลิปอะไร หรือเลือกจาก 32 แม่แบบแล้วใส่ข้อความเอง ได้ไฟล์ MP4 แนวนอน แนวตั้ง 4:5 หรือจัตุรัส
+
+### ใหม่ในรุ่น 0.20.0
+
+- **อินโทรและปิดท้ายที่ใช้ซ้ำได้** ออกแบบครั้งเดียว ใช้ได้ทุกคลิป ชื่อ โลโก้ และสีเปลี่ยนตามคลิปให้เอง ฉากปิดท้ายใส่ช่องทางติดต่อและ QR ได้
+- **ให้ AI ออกแบบให้** บอกแบบที่อยากได้ AI เสนอ 3 แบบ ราว 0.2 บาท ให้วาดภาพประกอบเคลื่อนไหวเพิ่มได้ ราว 1.7 บาท หรือเริ่มเองโดยไม่ใช้ AI เลือกการเข้าจอ ลวดลาย พื้นหลัง และเสียง
+- **เก็บไว้กับแบรนด์** เลือกอินโทรและปิดท้ายในแบรนด์ คลิปใหม่ใส่ให้เอง แก้แบบที่เก็บไว้ทีหลังไม่เปลี่ยนคลิปที่ทำไปแล้ว
+- **ให้ฉากเปิดขึ้นก่อนได้** วางอินโทรหลังฉากเปิด เหมาะกับคลิปสั้น
+- **ผู้ช่วย AI สั่งผ่าน MCP ได้** ด้วย `intro` `end` และ `intro_after_opening` ใช้แบบที่เก็บไว้หรือออกแบบใหม่
+- **แก้ซับทับกล่อง** ในคลิปแนวนอน ซับไม่ทับกล่อง การ์ด และกรอบภาพแล้ว ป้ายก่อนกับหลังไม่ขึ้นซ้ำ และผู้ช่วย AI ได้รับแจ้งเมื่อข้อความที่ส่งมาไม่แสดงในฉากแบบนั้น
 
 ### ใหม่ในรุ่น 0.19.0
 
